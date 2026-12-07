@@ -1,0 +1,22 @@
+:root {
+  /* Javad Mirbolouki — Instagram brand v0.1 */
+  --brand-blue-deep: #153F78;
+  --brand-blue-mid: #2866AC;
+  --brand-blue-light: #438FE0;
+  --brand-gold: #D8B66A;
+  --brand-white-cool: #F7F8FC;
+  --brand-white: #FFFFFF;
+  --brand-ink: #183153;
+  --brand-muted: #60718A;
+  --brand-blue-mist: #EAF2FC;
+  --brand-gold-mist: #F6F0E1;
+  --brand-line: #DCE5F0;
+
+  --brand-gradient: linear-gradient(135deg, var(--brand-blue-deep) 0%, var(--brand-blue-mid) 52%, var(--brand-blue-light) 100%);
+  --brand-gradient-soft: linear-gradient(135deg, #F7F8FC 0%, #EAF2FC 72%, #F6F0E1 100%);
+
+  --font-brand: "Vazirmatn", "Vazir", Tahoma, Arial, sans-serif;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 18px 52px rgba(21, 63, 120, 0.12);
+}

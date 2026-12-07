@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Brand Kit | جواد میربلوکی</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #f1f5fa;
+      color: var(--brand-ink);
+      font-family: var(--font-brand);
+      line-height: 1.75;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1240px, calc(100% - 36px)); margin: 0 auto; }
+    .hero {
+      margin: 24px auto 0;
+      min-height: 440px;
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+      padding: clamp(28px, 6vw, 70px);
+      color: white;
+      background: var(--brand-gradient);
+      box-shadow: 0 28px 76px rgba(21,63,120,.22);
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      align-items: center;
+      gap: 36px;
+    }
+    .hero::before, .hero::after { content:""; position:absolute; border:1px solid rgba(216,182,106,.58); border-radius:50%; pointer-events:none; }
+    .hero::before { width: 520px; height:520px; left:-170px; top:-180px; }
+    .hero::after { width: 330px; height:330px; left:-74px; top:-84px; }
+    .hero-copy, .hero-art { position:relative; z-index:1; }
+    .eyebrow { color:#f1dda7; font-weight:700; letter-spacing:.04em; font-size:.88rem; }
+    h1 { font-size:clamp(2.1rem, 5vw, 4rem); line-height:1.25; margin:14px 0 18px; }
+    .hero p { max-width: 660px; color:#edf4fc; font-size:1.08rem; margin:0 0 24px; }
+    .hero .message { border-right:3px solid var(--brand-gold); padding-right:16px; color:#fff; font-weight:700; }
+    .hero-art { justify-self:center; width:min(300px, 100%); padding:12px; border:1px solid rgba(216,182,106,.9); border-radius:32px; background:#f6f8fc; box-shadow:0 20px 55px rgba(3,26,61,.24); }
+    .hero-art img { width:100%; display:block; border-radius:23px; }
+    .nav { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 48px; }
+    .nav a { text-decoration:none; background:#fff; border:1px solid var(--brand-line); padding:9px 16px; border-radius:999px; font-size:.9rem; color:var(--brand-blue-deep); }
+    section { margin: 0 0 54px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:20px; margin:0 0 20px; }
+    .section-head h2 { margin:0; font-size:clamp(1.5rem,3vw,2.2rem); line-height:1.3; color:var(--brand-blue-deep); }
+    .section-head p { margin:0; color:var(--brand-muted); max-width:560px; font-size:.96rem; }
+    .card { background:#fff; border:1px solid var(--brand-line); border-radius:24px; box-shadow:0 12px 35px rgba(21,63,120,.06); }
+    .palette { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+    .swatch { overflow:hidden; padding:10px; }
+    .swatch-color { height:125px; border-radius:16px; border:1px solid rgba(24,49,83,.08); }
+    .swatch b { display:block; margin:10px 2px 0; font-size:.95rem; }
+    .swatch code { direction:ltr; display:block; text-align:left; color:var(--brand-muted); font-size:.83rem; }
+    .gradient-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+    .gradient { min-height:100px; border-radius:20px; display:flex; align-items:end; padding:18px 22px; color:#fff; font-weight:700; }
+    .gradient.soft { color:var(--brand-blue-deep); }
+    .type-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .type-card { padding:26px; }
+    .type-sample-title { font-size:2rem; line-height:1.4; font-weight:800; color:var(--brand-blue-deep); margin-bottom:6px; }
+    .type-sample-body { font-size:1.1rem; color:var(--brand-ink); }
+    .small-note { color:var(--brand-muted); font-size:.9rem; }
+    .template-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .photo-compare { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:0 0 18px; }
+    .photo-card { padding:16px; display:flex; gap:14px; align-items:center; }
+    .avatar-circle { flex:0 0 112px; width:112px; aspect-ratio:1; border-radius:50%; overflow:hidden; border:3px solid var(--brand-gold); box-shadow:0 6px 18px rgba(21,63,120,.14); background:#eaf2fc; }
+    .avatar-circle img { width:100%; height:100%; display:block; object-fit:cover; }
+    .signature-frame { flex:0 0 112px; width:112px; height:132px; display:grid; place-items:center; padding:6px; border:1px solid var(--brand-line); border-radius:18px; background:#f7f8fc; }
+    .signature-frame img { max-width:100%; max-height:100%; object-fit:contain; }
+    .photo-card h3 { margin:0 0 4px; color:var(--brand-blue-deep); font-size:1rem; }
+    .photo-card p { margin:0; color:var(--brand-muted); font-size:.84rem; line-height:1.65; }
+    .template-card { padding:14px; overflow:hidden; }
+    .template-card h3 { font-size:1rem; margin:12px 4px 2px; color:var(--brand-blue-deep); }
+    .template-card p { margin:0 4px 10px; color:var(--brand-muted); font-size:.85rem; }
+    .preview { width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:18px; background:#eef3f9; }
+    .preview img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+    .preview.reel { height:390px; }
+    .preview.carousel { height:320px; }
+    .preview.story { height:430px; }
+    .preview.profile { height:450px; }
+    .preview img.portrait { height:100%; width:auto; }
+    .preview img.landscape { width:100%; height:auto; }
+    .preview img.square { height:100%; width:auto; }
+    .template-actions { display:flex; gap:8px; flex-wrap:wrap; padding:0 4px 4px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; border:0; cursor:pointer; border-radius:999px; padding:8px 13px; font-size:.82rem; font-weight:700; font-family:inherit; background:var(--brand-blue-deep); color:#fff; }
+    .button.light { background:var(--brand-blue-mist); color:var(--brand-blue-deep); }
+    .highlight-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:14px; }
+    .highlight { text-align:center; font-size:.82rem; color:var(--brand-muted); }
+    .highlight img { width:100%; display:block; border-radius:50%; box-shadow:0 8px 24px rgba(21,63,120,.13); }
+    .highlight span { display:block; margin-top:8px; }
+    .highlight .button { margin-top:7px; padding:5px 9px; font-size:.72rem; }
+    button.button { appearance:none; }
+    .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .rule { padding:22px; }
+    .rule .num { color:var(--brand-gold); font-size:1.6rem; font-weight:800; }
+    .rule h3 { margin:4px 0 8px; color:var(--brand-blue-deep); }
+    .rule p { margin:0; color:var(--brand-muted); font-size:.93rem; }
+    .callout { padding:24px 28px; background:linear-gradient(135deg,#eaf2fc,#fff); border-right:4px solid var(--brand-gold); border-radius:20px; }
+    .callout strong { color:var(--brand-blue-deep); }
+    footer { color:var(--brand-muted); padding:10px 0 48px; font-size:.88rem; }
+    @media (max-width:900px) {
+      .hero { grid-template-columns:1fr .55fr; }
+      .photo-compare { grid-template-columns:repeat(2,1fr); }
+      .palette { grid-template-columns:repeat(3,1fr); }
+      .template-grid { grid-template-columns:repeat(2,1fr); }
+      .highlight-grid { grid-template-columns:repeat(4,1fr); }
+    }
+    @media (max-width:620px) {
+      .wrap { width:min(100% - 20px, 540px); }
+      .hero { grid-template-columns:1fr; min-height:auto; padding:28px 22px; gap:22px; }
+      .hero-art { width:220px; }
+      .nav { margin-bottom:34px; }
+      .section-head { display:block; }
+      .section-head p { margin-top:8px; }
+      .palette { grid-template-columns:repeat(2,1fr); }
+      .gradient-row, .type-grid, .rules { grid-template-columns:1fr; }
+      .template-grid { grid-template-columns:1fr 1fr; gap:10px; }
+      .photo-compare { grid-template-columns:1fr; }
+      .template-card { padding:9px; }
+      .preview.reel { height:260px; }
+      .preview.carousel { height:230px; }
+      .preview.story { height:320px; }
+      .preview.profile { height:350px; }
+      .highlight-grid { grid-template-columns:repeat(4,1fr); gap:10px; }
+      .template-actions .button { font-size:.75rem; padding:7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">BRAND SYSTEM · INSTAGRAM · V0.1</div>
+        <h1>جواد میربلوکی<br>روان‌شناسی روابط</h1>
+        <p>سیستم بصری آبی گرادیانی و طلایی برای محتوایی آرام، علمی و انسانی؛ از شناخت الگوها تا تمرین و پیگیری.</p>
+        <div class="message">«فهمیدن الگوها، ساختن رابطه‌های سالم‌تر.»</div>
+      </div>
+      <div class="hero-art"><img src="assets/owl-main.png" alt="جغد دانای برند؛ برش از شیت موجود"></div>
+    </header>
+
+    <nav class="nav" aria-label="راهنمای صفحه">
+      <a href="#palette">رنگ‌ها</a><a href="#type">تایپوگرافی</a><a href="#templates">قالب‌ها</a><a href="#highlights">هایلایت‌ها</a><a href="#profile">ویترین پیج</a><a href="#pinned">سه پست سنجاق‌شده</a><a href="README-fa.md">راهنمای کامل</a>
+    </nav>
+
+    <section id="palette">
+      <div class="section-head"><h2>۱ · پالت و گرادیان</h2><p>کدهای اصلی از سند مرجع پروژه گرفته شده‌اند. رنگ‌های خنثی و مه‌آلود فقط برای خوانایی و فضای تنفس اضافه شده‌اند.</p></div>
+      <div class="palette">
+        <div class="card swatch"><div class="swatch-color" style="background:#153F78"></div><b>آبی عمیق</b><code>#153F78</code></div>
+        <div class="card swatch"><div class="swatch-color" style="background:#438FE0"></div><b>آبی روشن</b><code>#438FE0</code></div>
+        <div class="card swatch"><div class="swatch-color" style="background:#D8B66A"></div><b>طلایی</b><code>#D8B66A</code></div>
+        <div class="card swatch"><div class="swatch-color" style="background:#F7F8FC"></div><b>سفید سرد</b><code>#F7F8FC</code></div>
+        <div class="card swatch"><div class="swatch-color" style="background:#183153"></div><b>متن آبی</b><code>#183153</code></div>
+      </div>
+      <div class="gradient-row">
+        <div class="gradient" style="background:linear-gradient(135deg,#153F78 0%,#2866AC 52%,#438FE0 100%)">گرادیان امضای برند</div>
+        <div class="gradient soft" style="background:linear-gradient(135deg,#F7F8FC 0%,#EAF2FC 72%,#F6F0E1 100%)">زمینهٔ آموزشی ملایم</div>
+      </div>
+      <div class="callout" style="margin-top:14px"><strong>قاعدهٔ کنتراست:</strong> طلایی برای جزئیات و تأکید است؛ برای متن طولانی یا ریز روی سفید استفاده نشود.</div>
+    </section>
+
+    <section id="type">
+      <div class="section-head"><h2>۲ · تایپوگرافی و خوانایی</h2><p>Vazirmatn در اولویت است؛ اگر نصب نبود، وزیر یا تاهوما جایگزین می‌شود. RTL در تمام قالب‌ها حفظ شده است.</p></div>
+      <div class="type-grid">
+        <div class="card type-card"><div class="small-note">تیتر · Bold</div><div class="type-sample-title">فهمیدن الگوها،<br>شروع تغییر است.</div><div class="small-note">کاور کوتاه، یک ایدهٔ اصلی، حداکثر ۳–۵ خط.</div></div>
+        <div class="card type-card"><div class="small-note">متن · Regular / Medium</div><div class="type-sample-body">گاهی ذهن ما از یک اتفاق، معنایی می‌سازد که هنوز مطمئن نیستیم درست باشد. یک مکث کوتاه می‌تواند کمک کند واقعیت و برداشت را از هم جدا کنیم.</div><div class="small-note" style="margin-top:10px">برای هر اسلاید یک نکته؛ جزئیات بیشتر در کپشن یا اسلاید بعد.</div></div>
+      </div>
+    </section>
+
+    <section id="templates">
+      <div class="section-head"><h2>۳ · قالب‌های قابل‌ویرایش</h2><p>فایل‌های SVG برای تغییر متن/چیدمان‌اند. کاور چهره‌محور عکس واقعی ندارد و بخش مشخص‌شده باید با پرترهٔ تأییدشده جایگزین شود.</p></div>
+      <div class="template-grid">
+        <article class="card template-card"><div class="preview reel"><img class="portrait" src="templates/reel-cover-face.svg" alt="کاور ریلز چهره‌محور"></div><h3>کاور ریلز · چهره‌محور</h3><p>جای عکس مدرس خالی است؛ تیتر در حاشیهٔ امن.</p><div class="template-actions"><a class="button" href="templates/reel-cover-face.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/reel-cover-face.svg" data-width="1080" data-height="1920">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview reel"><img class="portrait" src="templates/reel-cover-concept.svg" alt="کاور ریلز مفهومی"></div><h3>کاور ریلز · مفهومی</h3><p>استعارهٔ تصویری برای قلاب‌های آموزشی.</p><div class="template-actions"><a class="button" href="templates/reel-cover-concept.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/reel-cover-concept.svg" data-width="1080" data-height="1920">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview reel"><img class="portrait" src="templates/reel-cover-series.svg" alt="کاور ریلز سریالی"></div><h3>کاور ریلز · سریالی</h3><p>جای ثابت برای نام مجموعه و شمارهٔ قسمت.</p><div class="template-actions"><a class="button" href="templates/reel-cover-series.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/reel-cover-series.svg" data-width="1080" data-height="1920">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/carousel-cover.svg" alt="کاور کاروسل آموزشی"></div><h3>کاروسل · کاور آموزشی</h3><p>نمونهٔ هفتهٔ اول؛ با یادآوریِ «این تشخیص نیست».</p><div class="template-actions"><a class="button" href="templates/carousel-cover.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/carousel-cover.svg" data-width="1080" data-height="1350">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/carousel-education-slide.svg" alt="اسلاید آموزشی کاروسل"></div><h3>کاروسل · اسلاید آموزشی</h3><p>یک نکته، کارت محتوایی و نوار پیشرفت.</p><div class="template-actions"><a class="button" href="templates/carousel-education-slide.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/carousel-education-slide.svg" data-width="1080" data-height="1350">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/carousel-practice.svg" alt="اسلاید تمرینی کاروسل"></div><h3>کاروسل · تمرین</h3><p>تبدیل یادگیری به پرسش و تمرین کوتاه.</p><div class="template-actions"><a class="button" href="templates/carousel-practice.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/carousel-practice.svg" data-width="1080" data-height="1350">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview story"><img class="portrait" src="templates/story-poll.svg" alt="قالب استوری پرسش"></div><h3>استوری · پرسش امن</h3><p>برای رأی‌گیری از استیکر بومی اینستاگرام استفاده شود.</p><div class="template-actions"><a class="button" href="templates/story-poll.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/story-poll.svg" data-width="1080" data-height="1920">دریافت PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/service-couples.svg" alt="قالب معرفی زوج درمانی"></div><h3>معرفی خدمت · زوج‌درمانی</h3><p>توضیح روند و دعوت به آشنایی؛ بدون وعدهٔ نتیجه.</p><div class="template-actions"><a class="button" href="templates/service-couples.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/service-couples.svg" data-width="1080" data-height="1350">دریافت PNG</button></div></article>
+      </div>
+    </section>
+
+    <section id="highlights">
+      <div class="section-head"><h2>۴ · کاور هایلایت</h2><p>آیکون‌ها بدون متن داخل دایره‌اند؛ عنوان زیر هر کاور در خود اینستاگرام قرار می‌گیرد.</p></div>
+      <div class="card" style="padding:18px">
+        <div class="highlight-grid">
+          <div class="highlight"><img src="templates/highlights/about.svg" alt="آیکون درباره من"><span>درباره من</span><button class="button light" data-export data-src="templates/highlights/about.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/start-here.svg" alt="آیکون شروع از اینجا"><span>شروع از اینجا</span><button class="button light" data-export data-src="templates/highlights/start-here.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/relationships.svg" alt="آیکون روابط"><span>روابط</span><button class="button light" data-export data-src="templates/highlights/relationships.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/trust.svg" alt="آیکون اعتماد"><span>اعتماد</span><button class="button light" data-export data-src="templates/highlights/trust.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/schema.svg" alt="آیکون طرحواره"><span>طرحواره</span><button class="button light" data-export data-src="templates/highlights/schema.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/tests.svg" alt="آیکون بانک تست"><span>بانک تست</span><button class="button light" data-export data-src="templates/highlights/tests.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/joma.svg" alt="آیکون جوما"><span>جوما</span><button class="button light" data-export data-src="templates/highlights/joma.svg" data-width="1080" data-height="1080">PNG</button></div>
+          <div class="highlight"><img src="templates/highlights/questions.svg" alt="آیکون پرسش‌ها"><span>پرسش‌ها</span><button class="button light" data-export data-src="templates/highlights/questions.svg" data-width="1080" data-height="1080">PNG</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile">
+      <div class="section-head"><h2>۵ · ویترین پیج و انتخاب عکس</h2><p>ماکاپ زیر نمونهٔ ساختاری است، نه تصویر نهایی پیج. آمار با خط تیره آمده تا عدد قدیمی/ساختگی در طرح نماند.</p></div>
+      <div class="photo-compare">
+        <article class="card photo-card"><div class="avatar-circle"><img src="references/dr1.jpg" alt="عکس فعلی پروفایل"></div><div><h3>عکس فعلی · dr1.jpg</h3><p>صمیمی است، اما در دایرهٔ کوچک چهره کمی دور می‌افتد و صندلی/پس‌زمینه سهم زیادی می‌گیرند.</p></div></article>
+        <article class="card photo-card"><div class="avatar-circle"><img src="references/drmirbolouki.jpg" alt="عکس قدیمی‌تر سایت"></div><div><h3>عکس سایت · drmirbolouki.jpg</h3><p>پرترهٔ حرفه‌ای و پس‌زمینهٔ خوبی دارد؛ بازتاب سبز روی عینک نقطه‌ضعف آن است.</p></div></article>
+        <article class="card photo-card"><div class="avatar-circle"><img src="assets/avatar-profile.png" alt="کراپ پیشنهادی از نتیجهٔ جدید"></div><div><h3>نتیجهٔ جدید · javadmirbolouki.png</h3><p>بهترین گزینه تا اینجا: نگاه مستقیم، زمینهٔ خنثی و عینک بدون بازتاب آزاردهنده. کراپ پیشنهادی کمی بسته‌تر است.</p></div></article>
+        <article class="card photo-card"><div class="signature-frame"><img src="references/dr.png" alt="امضای تصویری پست‌ها"></div><div><h3>امضای پست · dr.png</h3><p>برای امضای پست‌های تصویری حفظ شود؛ برای آواتار دایره‌ای، قاب و اجزایش زیادی شلوغ است.</p></div></article>
+      </div>
+      <div class="template-grid" style="grid-template-columns:1fr 1fr">
+        <article class="card template-card"><div class="preview profile"><img class="portrait" src="templates/profile-storefront.svg" alt="ماکاپ ویترین پروفایل"></div><h3>ماکاپ پروفایل و سه پست سنجاق‌شده</h3><p>پیشنهاد اولیه برای نظم بیو، هایلایت‌ها و سه محتوای ورودی.</p><div class="template-actions"><a class="button" href="templates/profile-storefront.svg" download>دریافت SVG</a><button class="button light" data-export data-src="templates/profile-storefront.svg" data-width="1080" data-height="1920">دریافت PNG</button><a class="button light" href="templates/profile-avatar.svg" download>نمونهٔ آواتار</a><button class="button light" data-export data-src="templates/profile-avatar.svg" data-width="1080" data-height="1080">آواتار PNG</button></div></article>
+        <div class="card" style="padding:26px;align-self:stretch">
+          <div class="eyebrow" style="color:#438FE0">ترتیب پیشنهادی سه پست سنجاق‌شده</div>
+          <h3 style="font-size:1.45rem;color:#153F78;margin:12px 0">از «من کی هستم؟» تا «از کجا شروع کنم؟»</h3>
+          <ol style="padding-right:22px;margin:0;color:#183153">
+            <li>معرفی نگاه حرفه‌ای و محدودهٔ خدمات</li>
+            <li>چرا بعضی الگوهای رابطه تکرار می‌شوند؟</li>
+            <li>مسیر ارزیابی، تمرین و پیگیری؛ ابزارها چه نقشی دارند؟</li>
+          </ol>
+          <p class="small-note" style="margin-top:16px">عنوان‌ها و CTA باید با صلاحیت‌ها، روند واقعی رزرو و رضایت آگاهانه هماهنگ شوند.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pinned">
+      <div class="section-head"><h2>۶ · سه پست سنجاق‌شده</h2><p>این سه کاور، مسیر آشنایی مخاطب با تو، نگاه آموزشی برند و ابزارهای ارزیابی/تمرین را کامل می‌کنند.</p></div>
+      <div class="template-grid">
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/pinned-01-intro.svg" alt="کاور پست سنجاق‌شدهٔ معرفی"></div><h3>۱ · معرفی نگاه برند</h3><p>پرترهٔ واقعی، حوزهٔ صفحه و مرز محتوای آموزشی.</p><div class="template-actions"><a class="button" href="templates/pinned-01-intro.svg" download>SVG</a><button class="button light" data-export data-src="templates/pinned-01-intro.svg" data-width="1080" data-height="1350">PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/pinned-02-patterns.svg" alt="کاور پست سنجاق‌شدهٔ الگوهای رابطه"></div><h3>۲ · چرا الگوها تکرار می‌شوند؟</h3><p>مدل سادهٔ موقعیت، برداشت و واکنش؛ بدون تشخیص‌گذاری.</p><div class="template-actions"><a class="button" href="templates/pinned-02-patterns.svg" download>SVG</a><button class="button light" data-export data-src="templates/pinned-02-patterns.svg" data-width="1080" data-height="1350">PNG</button></div></article>
+        <article class="card template-card"><div class="preview carousel"><img class="portrait" src="templates/pinned-03-path.svg" alt="کاور مسیر ارزیابی، تمرین و پیگیری"></div><h3>۳ · شناخت تا تغییر</h3><p>نقش بانک تست و جوما، با مرزهای روشن و اخلاقی.</p><div class="template-actions"><a class="button" href="templates/pinned-03-path.svg" download>SVG</a><button class="button light" data-export data-src="templates/pinned-03-path.svg" data-width="1080" data-height="1350">PNG</button></div></article>
+      </div>
+      <div class="callout" style="margin-top:14px"><strong>متن کامل اسلایدها و کپشن‌ها:</strong> <a href="pinned-posts-fa.md">پروتکل محتوایی</a>. <a href="pinned-slides.html">پیش‌نمایش ۲۰ اسلاید و دریافت SVG/PNG ←</a>. پیش از انتشار، عنوان و مدرک با صلاحیت‌های واقعی تطبیق داده شود.</div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>۷ · قواعد استفاده</h2><p>سیستم باید تولید محتوا را سریع‌تر و منسجم‌تر کند؛ نه اینکه هر پست را شبیه تبلیغ یا پوستر شلوغ کند.</p></div>
+      <div class="rules">
+        <div class="card rule"><div class="num">۰۱</div><h3>یک ایده در هر قاب</h3><p>قلاب کوتاه، توضیح روشن، یک CTA. جزئیات را به کپشن/اسلاید بعد منتقل کنید.</p></div>
+        <div class="card rule"><div class="num">۰۲</div><h3>جغد با نقش مشخص</h3><p>برای همدلی، کنجکاوی یا راهنمایی؛ نه برای تزئین همهٔ اسلایدها و نه روی بحران حساس با حالت شوخی.</p></div>
+        <div class="card rule"><div class="num">۰۳</div><h3>علم همراه با فروتنی</h3><p>نشانه، آزمون یا الگوی رابطه به‌تنهایی تشخیص نیست؛ منبع پژوهشی و محدودیت را روشن کنید.</p></div>
+      </div>
+    </section>
+
+    <div class="callout"><strong>یادداشت نسخه:</strong> ماکاپ آواتار از کراپ نتیجهٔ جدید ساخته شده؛ فقط کراپ/تغییر اندازه است. کاور ریلز چهره‌محور جایگاه عکس قابل‌تعویض دارد. لوگوی مستقل در فایل‌های فعلی نبود و رنگ‌ها برای تطبیق پیکسلی با لوگوی نهایی آماده‌اند.</div>
+    <footer>Javad Mirbolouki · Instagram Brand System v0.1 · فایل‌های SVG داخل <code dir="ltr">brand/templates/</code></footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-export]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const source = button.dataset.src;
+        const width = Number(button.dataset.width);
+        const height = Number(button.dataset.height);
+        const original = button.textContent;
+        button.disabled = true;
+        button.textContent = 'در حال آماده‌سازی…';
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#F7F8FC';
+          context.fillRect(0, 0, width, height);
+          context.drawImage(image, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (!blob) { button.textContent = 'خطا در خروجی'; button.disabled = false; return; }
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = source.split('/').pop().replace(/\.svg$/i, '.png');
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            button.textContent = 'آماده شد ✓';
+            setTimeout(() => { button.textContent = original; button.disabled = false; }, 1800);
+          }, 'image/png');
+        };
+        image.onerror = () => { button.textContent = 'SVG را نتوانستم بخوانم'; setTimeout(() => { button.textContent = original; button.disabled = false; }, 2200); };
+        image.src = source;
+      });
+    });
+  </script>
+</body>
+</html>

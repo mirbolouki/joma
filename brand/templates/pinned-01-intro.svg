@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="پست سنجاق‌شدهٔ اول؛ معرفی نگاه برند">
+<title>پست سنجاق‌شدهٔ اول؛ معرفی نگاه برند</title>
+<defs>
+ <linearGradient id="brandBlue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#153F78"/><stop offset=".52" stop-color="#2866AC"/><stop offset="1" stop-color="#438FE0"/></linearGradient>
+ <linearGradient id="softBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset=".78" stop-color="#EAF2FC"/><stop offset="1" stop-color="#F6F0E1"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#438FE0" stop-opacity=".28"/><stop offset="1" stop-color="#438FE0" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#153F78" flood-opacity=".12"/></filter>
+ <clipPath id="portrait"><circle cx="260" cy="560" r="190"/></clipPath>
+</defs>
+<style>text { font-family:Vazirmatn, Vazir, Tahoma, Arial, sans-serif; }</style>
+<rect width="1080" height="1350" fill="url(#softBg)"/>
+<path d="M0 0 H1080 V580 C780 720 370 710 0 590 Z" fill="url(#brandBlue)"/>
+<circle cx="260" cy="560" r="218" fill="#D8B66A"/>
+<circle cx="260" cy="560" r="204" fill="#FFFFFF"/>
+<g clip-path="url(#portrait)"><image href="../assets/avatar-profile.png" x="70" y="370" width="380" height="380" preserveAspectRatio="xMidYMid slice"/></g>
+<circle cx="260" cy="560" r="192" fill="none" stroke="#D8B66A" stroke-width="5"/>
+<rect x="610" y="112" width="350" height="48" rx="24" fill="#FFFFFF" fill-opacity=".12" stroke="#D8B66A" stroke-opacity=".75"/>
+<text x="930" y="143" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="24" font-weight="600" fill="#FFFFFF">جواد میربلوکی · روان‌شناسی روابط</text><text x="962" y="264" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="65" font-weight="800" fill="#FFFFFF"><tspan x="962" dy="0">برای فهمیدن</tspan><tspan x="962" dy="78">رابطه‌ها، از</tspan><tspan x="962" dy="78">شناخت خود</tspan><tspan x="962" dy="78">شروع می‌کنیم.</tspan></text><text x="962" y="552" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="25" font-weight="500" fill="#EAF2FC">کارشناسی ارشد روان‌شناسی عمومی</text><path d="M82 846 H998" stroke="#D8B66A" stroke-width="3" stroke-linecap="round"/>
+<circle cx="82" cy="846" r="8" fill="#D8B66A"/>
+<text x="962" y="932" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="31" font-weight="700" fill="#153F78">اینجا دربارهٔ رابطه‌های عاطفی، تعارض،</text><text x="962" y="984" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="31" font-weight="700" fill="#153F78">اعتماد و الگوهای تکرارشونده حرف می‌زنیم.</text><text x="962" y="1078" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="25" font-weight="500" fill="#60718A">با زبان ساده، بدون برچسب‌زدن و بدون وعدهٔ قطعی.</text><rect x="82" y="1150" width="916" height="112" rx="28" fill="#FFFFFF" stroke="#DCE5F0" stroke-width="2" filter="url(#shadow)"/>
+<text x="950" y="1198" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="26" font-weight="700" fill="#153F78">تازه رسیدی؟ از هایلایت «شروع از اینجا» آغاز کن.</text><text x="950" y="1238" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="24" font-weight="500" fill="#60718A">برای خدمات و رزرو، لینک بیو را ببین.</text><text x="962" y="1306" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-size="19" font-weight="500" fill="#60718A">محتوای آموزشی جایگزین ارزیابی فردی نیست.  ·  ۱/۶</text>
+</svg>
