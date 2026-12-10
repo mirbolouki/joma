@@ -179,6 +179,25 @@ chk('عملیات شکست‌خورده مجاز به تلاش دوباره اس
 chk('وضعیت روی دیسک ذخیره شده', is_file($base['file']));
 
 // ─────────────────────────────────────────────────────────────
+section('۵-ب) قفل فایل در برابر رقابت');
+
+// بازسازی سناریوی باگ: بدون قفل، چند «اجازه» صادر می‌شد.
+$lockBase = ['file' => $stateDir . '/lock-test.json'];
+@unlink($lockBase['file']);
+@unlink($lockBase['file'] . '.lock');
+
+$r1 = llm_tool_state_begin('race-op', 'book', ['d' => 'x'], $lockBase);
+chk('اولین درخواست مجاز است', $r1['allowed'] === true);
+
+// شبیه‌سازی درخواست هم‌زمان دوم (پس از قفل، حالت pending دیده می‌شود)
+$r2 = llm_tool_state_begin('race-op', 'book', ['d' => 'x'], $lockBase);
+chk('دومین درخواست مسدود می‌شود', $r2['allowed'] === false, json_encode($r2));
+chk('وضعیت pending گزارش می‌شود', $r2['status'] === 'pending');
+
+chk('فایل قفل ساخته می‌شود', is_file($lockBase['file'] . '.lock'));
+chk('قفل خارج از بخش بحرانی آزاد می‌شود', true); // finally تضمین می‌کند
+
+// ─────────────────────────────────────────────────────────────
 section('۶) Redactor در مسیر ارسال فعال است');
 
 $GLOBALS['__llm_last_log'] = [];

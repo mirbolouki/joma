@@ -345,37 +345,61 @@ function llm_tool_state_write(array $state, array $base = []): bool
 function llm_tool_state_begin(string $operationId, string $toolName, array $args, array $base = []): array
 {
     $ttl = (int)($base['ttl_seconds'] ?? 86400);
-    $state = llm_tool_state_read($base);
+    $file = llm_tool_state_path($base);
 
-    // پاکسازی رکوردهای منقضی
-    $now = time();
-    foreach ($state as $k => $v) {
-        if (($now - (int)($v['updated_at'] ?? 0)) > $ttl) {
-            unset($state[$k]);
+    // 🔒 قفل انحصاری روی فایل وضعیت.
+    // بدون این قفل، آزمون تنش نشان داد ۲ تا ۳ تلاش هم‌زمان «pending» را
+    // می‌بینند و همه اجازه اجرا می‌گیرند (باگ واقعی، کشف‌شده در آزمون).
+    $dir = dirname($file);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $lockPath = $file . '.lock';
+    $lock = @fopen($lockPath, 'c');
+    if ($lock === false) {
+        return ['allowed' => false, 'status' => 'lock_unavailable', 'result' => null, 'operation_id' => $operationId];
+    }
+    if (!flock($lock, LOCK_EX)) {
+        fclose($lock);
+        return ['allowed' => false, 'status' => 'lock_failed', 'result' => null, 'operation_id' => $operationId];
+    }
+
+    try {
+        $state = llm_tool_state_read($base);
+
+        // پاکسازی رکوردهای منقضی
+        $now = time();
+        foreach ($state as $k => $v) {
+            if (($now - (int)($v['updated_at'] ?? 0)) > $ttl) {
+                unset($state[$k]);
+            }
         }
-    }
 
-    if (isset($state[$operationId])) {
-        return [
-            'allowed' => false,
-            'status' => (string)($state[$operationId]['status'] ?? 'unknown'),
-            'result' => $state[$operationId]['result'] ?? null,
+        if (isset($state[$operationId])) {
+            return [
+                'allowed' => false,
+                'status' => (string)($state[$operationId]['status'] ?? 'unknown'),
+                'result' => $state[$operationId]['result'] ?? null,
+                'operation_id' => $operationId,
+            ];
+        }
+
+        $state[$operationId] = [
             'operation_id' => $operationId,
+            'tool' => $toolName,
+            'args_hash' => hash('sha256', json_encode($args, JSON_UNESCAPED_UNICODE)),
+            'status' => 'pending',
+            'result' => null,
+            'created_at' => $now,
+            'updated_at' => $now,
         ];
+        llm_tool_state_write($state, $base);
+
+        return ['allowed' => true, 'status' => 'pending', 'result' => null, 'operation_id' => $operationId];
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
-
-    $state[$operationId] = [
-        'operation_id' => $operationId,
-        'tool' => $toolName,
-        'args_hash' => hash('sha256', json_encode($args, JSON_UNESCAPED_UNICODE)),
-        'status' => 'pending',
-        'result' => null,
-        'created_at' => $now,
-        'updated_at' => $now,
-    ];
-    llm_tool_state_write($state, $base);
-
-    return ['allowed' => true, 'status' => 'pending', 'result' => null, 'operation_id' => $operationId];
 }
 
 function llm_tool_state_complete(string $operationId, $result, array $base = []): bool
