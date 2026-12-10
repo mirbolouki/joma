@@ -322,3 +322,81 @@ function lines_to_array(string $text): array
     }
     return $out;
 }
+
+/**
+ * لوگوی اختصاصی هر برند را برمی‌گرداند.
+ * هیچ لوگوی پیش‌فرض مشترکی برگردانده نمی‌شود تا هویت برندها مخلوط نشود.
+ */
+function brand_logo_asset(array $brand): array
+{
+    $logo = (array)($brand['visual']['logo'] ?? []);
+    $asset = preg_replace('/[^a-zA-Z0-9._-]/', '', (string)($logo['asset'] ?? ''));
+    $desc = (string)($logo['description'] ?? '');
+    if ($asset === '' || !is_file(JOMA_ROOT . '/assets/' . $asset)) {
+        return ['asset' => '', 'url' => '', 'description' => $desc];
+    }
+    return [
+        'asset' => $asset,
+        'url' => JOMA_BASE_URL . '/assets/' . $asset,
+        'description' => $desc,
+    ];
+}
+
+/**
+ * بازرسی نشت هویت: آیا خروجی متنی/تصویری این برند، نشانه‌هایی از برند
+ * دیگر یا کلمات ممنوع خودش را دارد؟
+ * خروجی: ['ok'=>bool, 'findings'=>string[]]
+ */
+function brand_leak_check(array $brand, string $text, array $allBrands = []): array
+{
+    $findings = [];
+    $ownId = (string)($brand['_id'] ?? '');
+    $ownName = (string)($brand['name'] ?? '');
+
+    // نشانه‌های اختصاصی برندهای دیگر (نام، ماسکوت، لوگو)
+    foreach ($allBrands as $other) {
+        if ((string)($other['_id'] ?? '') === $ownId) {
+            continue;
+        }
+        $markers = array_filter([
+            (string)($other['name'] ?? ''),
+            (string)($other['visual']['mascot']['name'] ?? ''),
+        ]);
+        foreach ($markers as $marker) {
+            $marker = trim($marker);
+            if ($marker !== '' && mb_stripos($text, $marker, 0, 'UTF-8') !== false) {
+                $findings[] = 'نشانه برند دیگر در متن دیده شد: «' . $marker . '»';
+            }
+        }
+    }
+
+    // کلمات ممنوع خود برند
+    foreach ((array)($brand['banned_words'] ?? []) as $w) {
+        $w = trim((string)$w);
+        if ($w !== '' && mb_stripos($text, $w, 0, 'UTF-8') !== false) {
+            $findings[] = 'کلمه ممنوع همین برند در متن مانده است: «' . $w . '»';
+        }
+    }
+
+    if ($ownName === '') {
+        $findings[] = 'نام برند تعریف نشده است.';
+    }
+
+    return ['ok' => $findings === [], 'findings' => array_values(array_unique($findings))];
+}
+
+/** فهرست برندهای دیگر برای بازرسی نشت */
+function other_brands(string $currentId): array
+{
+    return array_values(array_filter(store_all('brands'), static fn($b) => (string)($b['_id'] ?? '') !== $currentId));
+}
+
+/**
+ * نشان «خود محصول پنل» (استودیو جوما) برای هدر و فاوآیکون.
+ * این با لوگوی برند فعال فرق دارد و هرگز در خروجی محتوای برندها استفاده نمی‌شود.
+ */
+function app_identity_logo(): string
+{
+    $asset = 'joma-owl-logo.png';
+    return is_file(JOMA_ROOT . '/assets/' . $asset) ? JOMA_BASE_URL . '/assets/' . $asset : '';
+}

@@ -3,6 +3,10 @@
  * داشبورد یکپارچه — نگاه کلی برند فعال، آخرین تولیدات و وضعیت موتورها
  * @var array|null $activeBrand
  */
+if (!$activeBrand) {
+    include __DIR__ . '/no_brand.php';
+    return;
+}
 $campaigns = array_filter(store_all('campaigns'), static fn($c) => ($c['brand_id'] ?? '') === (string)($activeBrand['_id'] ?? ''));
 $contents = array_filter(store_all('content'), static fn($c) => ($c['brand_id'] ?? '') === (string)($activeBrand['_id'] ?? ''));
 $seos = array_filter(store_all('seo'), static fn($s) => ($s['brand_id'] ?? '') === (string)($activeBrand['_id'] ?? ''));
@@ -56,7 +60,8 @@ include __DIR__ . '/layout_top.php';
 
     <?php if (!$contents): ?>
       <div class="empty">
-        <img src="<?= e(JOMA_BASE_URL) ?>/assets/joma-owl-logo.png" alt="">
+        <?php $dashLogo = brand_logo_asset($activeBrand ?? []); ?>
+        <?php if ($dashLogo['url'] !== ''): ?><img src="<?= e($dashLogo['url']) ?>" alt=""><?php endif; ?>
         <p>هنوز محتوایی ساخته نشده است. با یک موضوع ساده شروع کنید.</p>
         <a class="btn btn-primary" href="<?= e(url('index.php', ['p' => 'content'])) ?>">ساخت اولین محتوا</a>
       </div>
@@ -92,7 +97,7 @@ include __DIR__ . '/layout_top.php';
     </section>
 
     <section class="card">
-      <div class="card-head"><h3>هویت فعال</h3></div>
+      <div class="card-head"><h3>هویت فعال: <?= e((string)($activeBrand['name'] ?? '')) ?></h3></div>
       <?php $pal = (array)($activeBrand['visual']['palette'] ?? []); ?>
       <div class="swatches">
         <?php foreach (array_slice($pal, 0, 6, true) as $k => $v): ?>

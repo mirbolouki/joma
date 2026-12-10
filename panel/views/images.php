@@ -125,10 +125,15 @@ if ($lastFile !== '') {
           </div>
         </div>
         <div class="canvas" id="svg-canvas"><?= $lastSvg ?></div>
+        <?php if (!empty($last['warnings'])): ?>
+          <div class="alert alert-warn mt2"><?= e(implode(' • ', (array)$last['warnings'])) ?></div>
+        <?php endif; ?>
         <div class="kv mt2">
+          <div><span>برند</span><strong><?= e((string)($last['brand_name'] ?? $activeBrand['name'])) ?></strong></div>
           <div><span>قالب</span><strong><?= e((string)($last['format'] ?? '')) ?></strong></div>
           <div><span>ابعاد</span><strong><?= e(fa_num((int)($last['width'] ?? 0))) ?>×<?= e(fa_num((int)($last['height'] ?? 0))) ?></strong></div>
           <div><span>موتور</span><strong><?= e((string)($last['engine'] ?? 'svg')) === 'svg' ? 'برداری داخلی' : (string)($last['engine'] ?? '') ?></strong></div>
+          <div><span>توکن‌های رنگ استفاده‌شده</span><strong><?= e(implode('، ', array_keys((array)($last['used_tokens'] ?? []))) ?: 'خنثی') ?></strong></div>
         </div>
         <form method="post" class="mt2" data-confirm="این طرح حذف شود؟">
           <?= csrf_field() ?>

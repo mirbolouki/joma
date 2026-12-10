@@ -162,9 +162,15 @@ check('ورود با رمز صحیح هدایت شد', $r['stop'] === true, $r['
 check('نشست مدیر فعال است', auth_logged_in());
 
 $r = run_page('index.php', ['p' => 'dashboard']);
-check('داشبورد بارگذاری شد', $r['error'] === '' && str_contains($r['out'], 'داشبورد'), $r['error']);
+check('داشبورد بدون برند، صفحه انتخاب برند نشان می‌دهد', $r['error'] === '' && str_contains($r['out'], 'انتخاب برند فعال'), $r['error']);
+check('هیچ برندی خودکار فعال نشده است', empty($_SESSION['brand_id']));
 $csrf = csrf_from($r['out']);
 check('توکن CSRF پنل موجود است', $csrf !== '');
+
+// برند فعال باید صریح توسط مدیر انتخاب شود (بدون انتخاب خودکار)
+$r = follow(run_page('index.php', ['p' => 'brands'], ['_csrf' => $csrf, 'action' => 'switch_brand', 'brand_id' => 'brand-joma', 'back' => 'index.php']));
+check('انتخاب صریح برند فعال کار می‌کند', $r['error'] === '' && str_contains($r['out'], 'Business DNA'), $r['error']);
+check('برند فعال در نشست ثبت شد', ($_SESSION['brand_id'] ?? '') === 'brand-joma');
 
 /* ---------- ۳) همه صفحات ---------- */
 echo "\n۳) صفحات پنل\n";
@@ -358,6 +364,93 @@ check('برندها شناسه متفاوت دارند', ($joma['_id'] ?? '') !=
 check('پیام اصلی هر برند متفاوت است', ($joma['messages']['main_promise'] ?? '') !== ($mir['messages']['main_promise'] ?? ''));
 check('برند جوما به برند مادر متصل است', ($joma['parent_brand'] ?? '') === 'brand-mirbolouki');
 check('کلمات ممنوع هر برند تعریف شده', !empty($joma['banned_words']) && !empty($mir['banned_words']));
+
+
+/* ---------- ۱۴) جداسازی کامل هویت برندها ---------- */
+echo "\n۱۴) جداسازی هویت برندها (Anti-Leak)\n";
+
+// ورود مجدد: بخش ۱۲ نشست را بسته است
+auth_login('admin', 'TestPass123');
+check('ورود مجدد برای آزمون جداسازی', auth_logged_in());
+
+// برند فعال باید صریح انتخاب شود، نه خودکار
+unset($_SESSION['brand_id']);
+$blocked = run_page('index.php', ['p' => 'content']);
+check('بدون انتخاب برند، تولید محتوا مسدود می‌شود', $blocked['stop'] === true && str_contains($blocked['location'], 'p=brands'), $blocked['location']);
+$flashMsgs = json_encode($_SESSION['flash'] ?? [], JSON_UNESCAPED_UNICODE);
+check('پیام راهنمای انتخاب برند ثبت شد', str_contains($flashMsgs, 'برند فعال'));
+check('هیچ برندی خودکار فعال نمی‌شود', !isset($_SESSION['brand_id']));
+$_SESSION['brand_id'] = 'brand-joma';
+
+// نام «جویا» نباید وجود داشته باشد
+$allFiles = '';
+foreach (['brands', 'campaigns', 'content', 'seo', 'images'] as $col) {
+    foreach (glob($dataDir . '/' . $col . '/*.json') ?: [] as $f) {
+        $allFiles .= (string)file_get_contents($f);
+    }
+}
+foreach (glob($root . '/seeds/*.json') ?: [] as $f) {
+    $allFiles .= (string)file_get_contents($f);
+}
+foreach (glob($root . '/lib/*.php') ?: [] as $f) {
+    $allFiles .= (string)file_get_contents($f);
+}
+check('هیچ برندی به نام «جویا» وجود ندارد', !preg_match('/جویا(?!ن)/u', $allFiles));
+check('دقیقاً دو برند تعریف شده است', count(glob($dataDir . '/brands/*.json') ?: []) === 2);
+
+// لوگوی هر برند جداست
+$joma = json_decode((string)file_get_contents($dataDir . '/brands/brand-joma.json'), true);
+$mir = json_decode((string)file_get_contents($dataDir . '/brands/brand-mirbolouki.json'), true);
+check('لوگوی جوما ثبت شده است', (string)($joma['visual']['logo']['asset'] ?? '') !== '');
+check('لوگوی میربلوکی ثبت شده است', (string)($mir['visual']['logo']['asset'] ?? '') !== '');
+check('لوگوی دو برند یکسان نیست', ($joma['visual']['logo']['asset'] ?? 'x') !== ($mir['visual']['logo']['asset'] ?? 'y'));
+check('لوگوی میربلوکی جغد جوما نیست', ($mir['visual']['logo']['asset'] ?? '') !== 'joma-owl-logo.png');
+check('پالت دو برند مستقل است', json_encode($joma['visual']['palette'] ?? []) !== '' && ($joma['visual']['palette']['teal_400'] ?? '') !== ($mir['visual']['palette']['teal_400'] ?? 'x'));
+check('هشتگ‌های اختصاصی هر برند جداست', ($joma['content_defaults']['hashtags'] ?? []) !== ($mir['content_defaults']['hashtags'] ?? []));
+check('ماسکوت فقط متعلق به جوماست', !empty($joma['visual']['mascot']['name']) && empty($mir['visual']['mascot']['name']));
+
+// موتور محتوا: خروجی برند میربلوکی نباید «جغد دانا» یا هشتگ اختصاصی جوما را داشته باشد
+$mirContent = ai_generate($mir, 'content', ['topic' => 'طرحواره رهاشدگی', 'goal' => 'اعتمادسازی', 'audience' => 'بزرگسالان', 'channel' => 'reel']);
+check('ریلز برند میربلوکی «جغد دانا» ندارد', !str_contains((string)$mirContent['text'], 'جغد دانا'));
+$mirCap = ai_generate($mir, 'content', ['topic' => 'طرحواره رهاشدگی', 'goal' => 'اعتمادسازی', 'audience' => 'بزرگسالان', 'channel' => 'instagram_caption']);
+check('کپشن میربلوکی هشتگ عادت_سازی جوما را ندارد', !str_contains((string)$mirCap['text'], '#عادت_سازی'));
+check('کپشن میربلوکی هشتگ اختصاصی خودش را دارد', str_contains((string)$mirCap['text'], '#طرحواره_درمانی'));
+
+// خروجی جوما نباید هشتگ اختصاصی میربلوکی را داشته باشد
+$jomaCap = ai_generate($joma, 'content', ['topic' => 'عادت خواب', 'goal' => 'آگاهی', 'audience' => 'بزرگسالان', 'channel' => 'instagram_caption']);
+check('کپشن جوما هشتگ ارزیابی_روانشناختی میربلوکی را ندارد', !str_contains((string)$jomaCap['text'], '#ارزیابی_روانشناختی'));
+
+// تصویر: رنگ‌ها از پالت همان برند
+$imgJoma = image_create($joma, ['headline' => 'یک قدم کوچک', 'format' => 'post', 'cta' => 'شروع']);
+$imgMir = image_create($mir, ['headline' => 'الگو را ببین', 'format' => 'post', 'cta' => 'ارزیابی']);
+check('طرح جوما از توکن‌های خودش ساخته شد', !empty($imgJoma['used_tokens']));
+check('طرح میربلوکی از توکن‌های خودش ساخته شد', !empty($imgMir['used_tokens']));
+check('طرح دو برند یکسان نیست', $imgJoma['svg'] !== $imgMir['svg']);
+check('طرح میربلوکی رنگ فیروزه‌ای جوما (۲DD4BF) را استفاده نمی‌کند', !preg_match('/#2dd4bf/i', $imgMir['svg']));
+
+// برند تازه نباید داده‌های برند دیگر را به ارث ببرد
+$r = run_page('index.php', ['p' => 'brands', 'id' => 'new']);
+check('فرم برند جدید باز می‌شود', $r['error'] === '' && str_contains($r['out'], 'ساخت برند جدید'), $r['error'] ?: ('stop=' . $r['location']));
+$csrfNow = csrf_token();
+$r = run_page('index.php', ['p' => 'brands', 'id' => 'new'], [
+    '_csrf' => $csrfNow, 'action' => 'save_brand', 'brand_id' => '', 'name' => 'برند آزمایشی سوم',
+    'palette_raw' => 'primary=#111111, secondary=#222222', 'hashtags' => '#آزمایشی', 'logo_asset' => '',
+]);
+$newFiles = array_values(array_filter(glob($dataDir . '/brands/*.json') ?: [], static fn($f) => !str_contains($f, 'brand-joma') && !str_contains($f, 'brand-mirbolouki')));
+$newBrand = $newFiles ? json_decode((string)file_get_contents($newFiles[0]), true) : [];
+check('برند سوم ساخته شد', count($newFiles) === 1);
+check('برند تازه داده‌های جوما را به ارث نبرد', empty($newBrand['visual']['mascot']));
+check('برند تازه هشتگ جوما را ندارد', !in_array('#عادت_سازی', (array)($newBrand['content_defaults']['hashtags'] ?? []), true));
+check('برند تازه لوگوی برند دیگر را ندارد', empty($newBrand['visual']['logo']['asset']));
+check('برند تازه مخاطب برند دیگر را ندارد', empty($newBrand['audience']));
+
+// بازرسی نشت
+$leakTest = brand_leak_check($joma, 'این محتوا درباره دکتر جواد میربلوکی است', [$joma, $mir]);
+check('بازرس نشت، ارجاع به برند دیگر را می‌گیرد', $leakTest['ok'] === false);
+$leakMascot = brand_leak_check($mir, 'جغد دانا', [$joma, $mir]);
+check('بازرس نشت، ماسکوت برند دیگر را می‌گیرد', $leakMascot['ok'] === false);
+$clean = brand_leak_check($joma, 'یک قدم کوچک امروز', [$joma, $mir]);
+check('بازرس نشت، متن سالم را تأیید می‌کند', $clean['ok'] === true);
 
 echo "\n================\n";
 echo "نتیجه: \033[32m{$passes} موفق\033[0m، " . ($fails ? "\033[31m{$fails} ناموفق\033[0m" : "۰ ناموفق") . "\n";

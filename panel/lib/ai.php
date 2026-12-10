@@ -230,11 +230,22 @@ function offline_caption(array $brand, string $topic, string $goal): array
         . '➖➖➖➖➖' . "\n"
         . '👉 ' . $cta . "\n\n";
 
-    $tags = array_slice(array_unique(array_filter([
-        '#'.preg_replace('/\s+/u', '_', (string)($brand['name_en'] ?? 'JOMA')),
-        '#روانشناسی', '#خودشناسی', '#عادت_سازی', '#طرحواره', '#سلامت_روان',
-        '#'.preg_replace('/\s+/u', '_', $topic),
-    ])), 0, 8);
+    // هشتگ‌ها فقط از هویت همین برند ساخته می‌شوند (هیچ هشتگ عمومی مشترکی注入 نمی‌شود)
+    $tags = [];
+    $enName = (string)($brand['name_en'] ?? '');
+    if ($enName !== '') {
+        $tags[] = '#' . preg_replace('/\s+/u', '_', $enName);
+    }
+    foreach ((array)($brand['content_defaults']['hashtags'] ?? []) as $h) {
+        $h = trim((string)$h);
+        if ($h !== '') {
+            $tags[] = str_starts_with($h, '#') ? $h : '#' . $h;
+        }
+    }
+    if ($topic !== '') {
+        $tags[] = '#' . preg_replace('/\s+/u', '_', $topic);
+    }
+    $tags = array_slice(array_values(array_unique($tags)), 0, 8);
 
     $text .= implode(' ', $tags);
 
@@ -281,12 +292,32 @@ function offline_ad_copy(array $brand, string $topic, string $goal): array
 /** سناریوی ریلز / استوری */
 function offline_reel_script(array $brand, string $topic, string $goal): array
 {
-    $scenes = [
-        ['t' => '۰–۳ ثانیه', 'shot' => 'نمای نزدیک از جغد دانا در حال نگاه کردن به دفتر برنامه‌ریزی', 'voice' => 'چیزی که تکرار می‌شود، تصادفی نیست.'],
-        ['t' => '۳–۸ ثانیه', 'shot' => 'کات به صفحه موبایل: فهرست کارهای امروز', 'voice' => 'وقتی ' . $topic . ' را می‌نویسیم، از ذهن به کاغذ می‌آید.'],
-        ['t' => '۸–۱۵ ثانیه', 'shot' => 'نمای دست که یک کار را تیک می‌زند', 'voice' => 'یک قدم کوچک، همان چیزی است که ماندگار می‌شود.'],
-        ['t' => '۱۵–۲۰ ثانیه', 'shot' => 'جغد دانا در حال لبخند و اشاره به دکمه', 'voice' => (string)($brand['messages']['cta']['primary'] ?? 'شروع کن')],
+    // نماها از قالب اختصاصی همان برند خوانده می‌شوند؛ اگر تعریف نشده باشد،
+    // از یک قالب عمومیِ بدون ماسکوت و بدون ارجاع به برند دیگر استفاده می‌شود.
+    $shots = (array)($brand['content_defaults']['reel_shots'] ?? []);
+    if (count($shots) < 3) {
+        $shots = [
+            'نمای نزدیک از موضوع اصلی در فضایی آرام',
+            'کات به صفحه موبایل یا دفتر مرتبط با موضوع',
+            'نمای دست که یک اقدام کوچک را انجام می‌دهد',
+            'نمای پایانی با نشان برند',
+        ];
+    }
+    $times = ['۰–۳ ثانیه', '۳–۸ ثانیه', '۸–۱۵ ثانیه', '۱۵–۲۰ ثانیه'];
+    $voices = [
+        (string)($brand['content_defaults']['reel_hook'] ?? 'یک لحظه مکث کن.'),
+        'وقتی ' . $topic . ' را می‌نویسیم، از ذهن به کاغذ می‌آید.',
+        'یک قدم کوچک، همان چیزی است که ماندگار می‌شود.',
+        (string)($brand['messages']['cta']['primary'] ?? 'شروع کن'),
     ];
+    $scenes = [];
+    foreach (array_slice($shots, 0, 4) as $i => $shot) {
+        $scenes[] = [
+            't' => $times[$i],
+            'shot' => (string)$shot,
+            'voice' => $voices[$i] ?? '',
+        ];
+    }
     $text = '';
     foreach ($scenes as $i => $s) {
         $text .= ($i + 1) . ') ' . $s['t'] . ' | ' . $s['shot'] . "\n   گفتار: " . $s['voice'] . "\n";
@@ -305,10 +336,10 @@ function offline_web_page(array $brand, string $topic, string $goal): array
 {
     $h1 = $topic . ' | ' . ($brand['name'] ?? '');
     $sections = [
-        ['h2' => 'چرا ' . $topic . ' مهم است؟', 'p' => seeded_pick([
-            'الگوهای تکرارشونده در زندگی، معمولاً از تجربه‌های اولیه شکل می‌گیرند و بعدها در تصمیم‌ها بازتولید می‌شوند. دیدن این الگوها اولین گام برای تغییر است.',
-            'وقتی رفتاری بارها تکرار می‌شود، مغز آن را به مسیر پیش‌فرض تبدیل می‌کند. آگاهی از این مسیر، امکان انتخاب تازه می‌دهد.',
-        ], $topic, 3)],
+        ['h2' => 'چرا ' . $topic . ' مهم است؟', 'p' => seeded_pick(array_merge(
+            (array)($brand['content_defaults']['why_points'] ?? []),
+            ['آنچه تکرار می‌شود، تصادفی نیست؛ دیدن آن اولین گام تغییر است.']
+        ), $topic, 3)],
         ['h2' => 'چگونه شروع کنیم؟', 'p' => 'سه گام ساده: ۱) ثبت آنچه امروز رخ داد. ۲) انتخاب یک رفتار کوچک قابل اجرا. ۳) بررسی هفتگی نتیجه بدون قضاوت.'],
         ['h2' => 'چه چیزی به دست می‌آید؟', 'p' => 'ساختاری برای پیگیری، زبانی برای توصیف تجربه، و مسیری برای تبدیل آگاهی به رفتار.'],
     ];
@@ -443,7 +474,8 @@ function ai_generate(array $brand, string $taskType, array $input): array
             'website' => 'offline_web_page',
         ];
         $fn = $map[$channel] ?? 'offline_caption';
-        $engineResult = $fn($brand, $topic !== '' ? $topic : 'خودشناسی', $goal);
+        $defaultTopic = (string)($brand['content_defaults']['default_topic'] ?? ($brand['field'] ?? 'موضوع برند'));
+        $engineResult = $fn($brand, $topic !== '' ? $topic : $defaultTopic, $goal);
         $title = (string)$engineResult['title'];
         $text = (string)$engineResult['text'];
         $meta = (array)$engineResult['meta'];
@@ -463,6 +495,11 @@ function ai_generate(array $brand, string $taskType, array $input): array
     }
 
     $guarded = guard_output($text, $brand);
+    // بازرسی نشت هویت بین برندها
+    $leak = brand_leak_check($brand, $guarded['text'], other_brands((string)($brand['_id'] ?? '')));
+    if (!$leak['ok']) {
+        $guarded['warnings'] = array_merge($guarded['warnings'], $leak['findings']);
+    }
     $titleGuarded = guard_output($title, $brand);
     $title = $titleGuarded['text'] !== '' ? $titleGuarded['text'] : $title;
     $warnings = array_values(array_unique(array_merge($guarded['warnings'], $titleGuarded['warnings'])));

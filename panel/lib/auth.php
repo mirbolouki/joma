@@ -117,7 +117,9 @@ function auth_login(string $username, string $password): array
 
     if ($userOk && $passOk) {
         unset($_SESSION[$key]);
-        session_regenerate_id(true);
+        if (session_status() === PHP_SESSION_ACTIVE && !test_mode()) {
+            session_regenerate_id(true);
+        }
         $_SESSION['admin_user'] = (string)$a['username'];
         $_SESSION['admin_role'] = (string)($a['role'] ?? 'owner');
         $_SESSION['login_at'] = time();
@@ -165,6 +167,8 @@ function require_admin(): void
         redirect('install.php');
     }
     if (!auth_logged_in()) {
+        // در آزمون، هدایت به ورود هم باید قابل بررسی باشد ولی نشست را عوض نکند
+        $_SESSION['_auth_required'] = 1;
         redirect('index.php', ['p' => 'login']);
     }
 }

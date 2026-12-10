@@ -6,9 +6,35 @@
  */
 
 $editing = null;
-$editId = safe_id(q('id'));
+$isNewBrand = q('id') === 'new';
+$editId = $isNewBrand ? '' : safe_id(q('id'));
 if ($editId !== '' && is_file(store_path('brands', $editId))) {
     $editing = store_get('brands', $editId);
+} elseif ($editId !== '') {
+    flash('error', 'برند مورد نظر پیدا نشد.');
+}
+
+// در حالت «برند جدید» فرم با یک DNA خالی باز می‌شود (هیچ داده‌ای از برند دیگر کپی نمی‌شود)
+if ($isNewBrand) {
+    $editing = [
+        '_id' => '',
+        'name' => '',
+        'name_en' => '',
+        'tagline' => '',
+        'kind' => 'product',
+        'status' => 'draft',
+        'field' => '',
+        'summary' => '',
+        'audience' => [],
+        'values' => [],
+        'advantages' => [],
+        'approved_phrases' => [],
+        'banned_words' => [],
+        'tone' => ['voice' => '', 'do' => [], 'dont' => []],
+        'messages' => ['main_promise' => '', 'cta' => ['primary' => '', 'secondary' => '', 'soft' => '']],
+        'visual' => ['palette' => [], 'typography' => ['fa_font' => 'Vazirmatn'], 'logo_rules' => []],
+        'domains' => [],
+    ];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -80,6 +106,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'image_style' => post('image_style', (string)($existing['visual']['image_style'] ?? '')),
         ];
         $data['domains'] = lines_to_array(post('domains'));
+
+        // لوگوی اختصاصی این برند (نباید با برند دیگر مشترک باشد)
+        $logoAsset = preg_replace('/[^a-zA-Z0-9._-]/', '', post('logo_asset'));
+        $data['visual']['logo'] = [
+            'asset' => is_file(JOMA_ROOT . '/assets/' . $logoAsset) ? $logoAsset : '',
+            'mascot_asset' => preg_replace('/[^a-zA-Z0-9._-]/', '', post('mascot_asset')),
+            'brand_logo_asset' => $logoAsset,
+            'description' => post('logo_description', (string)($existing['visual']['logo']['description'] ?? '')),
+        ];
+
+        // قواعد محتوای اختصاصی این برند (هیچ مقدار مشترکی به‌صورت خودکار درج نمی‌شود)
+        $data['content_defaults'] = [
+            'hashtags' => lines_to_array(post('hashtags')),
+            'default_topic' => post('default_topic', ''),
+            'reel_hook' => post('reel_hook', ''),
+            'reel_shots' => lines_to_array(post('reel_shots')),
+            'why_points' => lines_to_array(post('why_points')),
+        ];
         $data['links'] = [
             'site' => (string)($existing['links']['site'] ?? ''),
             'test' => (string)($existing['links']['test'] ?? ''),
@@ -205,7 +249,7 @@ if ($editing) {
     <?php else: ?>
       <section class="card">
         <div class="card-head">
-          <h2><?= $editing ? 'ویرایش: ' . e((string)($editing['name'] ?? '')) : 'برند جدید' ?></h2>
+          <h2><?= $isNewBrand ? 'ساخت برند جدید' : 'ویرایش: ' . e((string)($editing['name'] ?? '')) ?></h2>
           <a class="btn btn-ghost btn-sm" href="<?= e(url('index.php', ['p' => 'brands'])) ?>">بازگشت</a>
         </div>
 
@@ -326,6 +370,34 @@ if ($editing) {
 
           <div class="field-row">
             <div class="field">
+              <label for="hashtags">هشتگ‌های اختصاصی برند (هر خط یک مورد)</label>
+              <textarea id="hashtags" name="hashtags"><?= e(implode("\n", (array)($editing['content_defaults']['hashtags'] ?? []))) ?></textarea>
+              <span class="hint">هیچ هشتگ عمومی مشترکی خودکار اضافه نمی‌شود.</span>
+            </div>
+            <div class="field">
+              <label for="default_topic">موضوع پیش‌فرض تولید محتوا</label>
+              <input id="default_topic" name="default_topic" value="<?= e((string)($editing['content_defaults']['default_topic'] ?? '')) ?>">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="reel_hook">قلاب ریلز این برند</label>
+              <input id="reel_hook" name="reel_hook" value="<?= e((string)($editing['content_defaults']['reel_hook'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="reel_shots">نماهای پیشنهادی ریلز (هر خط یک نما)</label>
+              <textarea id="reel_shots" name="reel_shots"><?= e(implode("\n", (array)($editing['content_defaults']['reel_shots'] ?? []))) ?></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="why_points">نکته‌های محتوایی اختصاصی (هر خط یک نکته)</label>
+            <textarea id="why_points" name="why_points"><?= e(implode("\n", (array)($editing['content_defaults']['why_points'] ?? []))) ?></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
               <label for="font_family">فونت برند</label>
               <input id="font_family" name="font_family" value="<?= e((string)($editing['visual']['typography']['fa_font'] ?? 'Vazirmatn')) ?>">
             </div>
@@ -345,6 +417,29 @@ if ($editing) {
             <textarea id="logo_rules" name="logo_rules"><?= e(implode("\n", (array)($editing['visual']['logo_rules'] ?? []))) ?></textarea>
           </div>
 
+          <div class="field-row">
+            <div class="field">
+              <label for="logo_asset">فایل لوگوی این برند</label>
+              <?php $currentLogo = (string)($editing['visual']['logo']['asset'] ?? ''); ?>
+              <select id="logo_asset" name="logo_asset">
+                <option value="" <?= $currentLogo === '' ? 'selected' : '' ?>>— ثبت نشده —</option>
+                <?php
+                $logoFiles = array_values(array_filter((array)scandir(JOMA_ROOT . '/assets'), static function ($f) {
+                    return is_string($f) && preg_match('/\.(svg|png|jpg|jpeg|webp)$/i', $f);
+                }));
+                sort($logoFiles);
+                foreach ($logoFiles as $lf): ?>
+                  <option value="<?= e($lf) ?>" <?= $currentLogo === $lf ? 'selected' : '' ?>><?= e($lf) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <span class="hint">برای هر برند لوگوی خودش را انتخاب کنید؛ لوگوی برند دیگر هرگز خودکار استفاده نمی‌شود.</span>
+            </div>
+            <div class="field">
+              <label for="logo_description">توصیف نشان برند</label>
+              <input id="logo_description" name="logo_description" value="<?= e((string)($editing['visual']['logo']['description'] ?? '')) ?>">
+            </div>
+          </div>
+
           <div class="row">
             <button class="btn btn-primary" type="submit">ذخیره هویت برند</button>
             <a class="btn btn-ghost" href="<?= e(url('index.php', ['p' => 'brands'])) ?>">انصراف</a>
@@ -352,7 +447,7 @@ if ($editing) {
         </form>
       </section>
 
-      <?php $backs = store_backups('brands', (string)($editing['_id'] ?? '')); ?>
+      <?php $backs = $isNewBrand ? [] : store_backups('brands', (string)($editing['_id'] ?? '')); ?>
       <section class="card">
         <div class="card-head"><h3>نسخه‌های پشتیبان این برند</h3><span class="muted small"><?= e(fa_num(count($backs))) ?> نسخه</span></div>
         <?php if (!$backs): ?>
@@ -387,6 +482,15 @@ if ($editing) {
 
   <aside class="stack">
     <?php if ($editing): ?>
+      <section class="card">
+        <div class="card-head"><h3>نشان برند</h3></div>
+        <?php $prevLogo = brand_logo_asset($editing); ?>
+        <?php if ($prevLogo['url'] !== ''): ?>
+          <div class="canvas"><img src="<?= e($prevLogo['url']) ?>" alt="نشان <?= e((string)($editing['name'] ?? '')) ?>" style="max-height:160px"></div>
+        <?php else: ?>
+          <p class="muted small">لوگویی برای این برند ثبت نشده است.</p>
+        <?php endif; ?>
+      </section>
       <section class="card">
         <div class="card-head"><h3>پیش‌نمایش پالت</h3></div>
         <div class="swatches">
