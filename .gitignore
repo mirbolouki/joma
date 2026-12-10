@@ -1,3 +1,6 @@
+
+# --- benchmark runner: نتایج خام هرگز کامیت نمی‌شود ---
+tools/benchmark/results/
 # وابستگی‌ها و ابزارهای محلی
 node_modules/
 tools/node_modules/
@@ -18,3 +21,6 @@ panel/data/*
 # فایل بزرگ مرجع (در ریشه مخزن موجود است)
 panel/assets/Blue Owl Mascot Character Sheet (2).png
 tools/node_modules
+
+# --- benchmark runner: نتایج خام هرگز کامیت نمی‌شود ---
+tools/benchmark/results/
