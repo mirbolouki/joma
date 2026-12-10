@@ -14,58 +14,31 @@
 
 declare(strict_types=1);
 
+// ── دروازه مدل (AI Gateway) ──────────────────────────────────────────
+// منطق تولید محتوا دیگر به چابکان یا هر Provider دیگری وابسته نیست.
+// Provider از تنظیمات انتخاب می‌شود: JOMA_LLM_PROVIDER
+// (mock | openai_compatible | gemini | local | offline)
+require_once __DIR__ . '/llm/bootstrap.php';
+
 /** آیا مدل زبانی بیرونی فعال است؟ */
 function ai_live(): bool
 {
-    return JOMA_AI_MODE !== 'offline' && JOMA_AI_API_KEY !== '';
+    return llm_live(llm_config());
 }
 
+/** سازگاری عقب‌رو: پیاده‌سازی HTTP اکنون در lib/llm/http.php است. */
 function ai_http_post(string $url, array $headers, string $body, int $timeout): array
 {
-    $headers[] = 'Content-Type: application/json';
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $body,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_TIMEOUT => $timeout,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-        $out = curl_exec($ch);
-        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
-        if ($out === false) {
-            return ['ok' => false, 'code' => 0, 'error' => $err ?: 'خطای شبکه'];
-        }
-        $json = json_decode((string)$out, true);
-        return ['ok' => $code >= 200 && $code < 300, 'code' => $code, 'data' => is_array($json) ? $json : null, 'raw' => (string)$out];
-    }
-    $ctx = stream_context_create(['http' => [
-        'method' => 'POST',
-        'header' => implode("\r\n", $headers) . "\r\n",
-        'content' => $body,
-        'timeout' => $timeout,
-        'ignore_errors' => true,
-    ]]);
-    $out = @file_get_contents($url, false, $ctx);
-    if ($out === false) {
-        return ['ok' => false, 'code' => 0, 'error' => 'خطای شبکه'];
-    }
-    $json = json_decode($out, true);
-    $code = 0;
-    $hdrs = function_exists('http_get_last_response_headers') ? http_get_last_response_headers() : ($GLOBALS['http_response_header'] ?? []);
-    if (is_array($hdrs) && isset($hdrs[0]) && preg_match('/\s(\d{3})\s/', (string)$hdrs[0], $m)) {
-        $code = (int)$m[1];
-    }
-    return ['ok' => $code >= 200 && $code < 300, 'code' => $code, 'data' => is_array($json) ? $json : null, 'raw' => (string)$out];
+    return llm_http_post($url, $headers, $body, $timeout);
 }
 
 /**
- * فراخوانی مدل زبانی. خروجی: ['ok'=>bool,'text'=>string,'error'=>string,'model'=>string]
+ * فراخوانی مدل زبانی — از طریق دروازه.
+ * خروجی: ['ok'=>bool,'text'=>string,'error'=>string,'model'=>string]
+ *
+ * ⚠️ امضای تابع تغییر نکرده تا هیچ فراخوانی‌کننده‌ای نشکند.
+ * تفاوت رفتاری: اگر Provider اصلی از کار بیفتد، دروازه به‌طور خودکار
+ * Provider جایگزین را امتحان می‌کند (JOMA_LLM_FALLBACKS).
  */
 function ai_complete(string $system, string $user, int $maxTokens = JOMA_AI_MAX_TOKENS): array
 {
@@ -73,39 +46,27 @@ function ai_complete(string $system, string $user, int $maxTokens = JOMA_AI_MAX_
         return ['ok' => false, 'error' => 'حالت تولید محلی فعال است (کلید API تنظیم نشده).', 'text' => ''];
     }
 
-    if (JOMA_AI_MODE === 'gemini') {
-        $url = JOMA_AI_BASE_URL . '/models/' . rawurlencode(JOMA_AI_MODEL) . ':generateContent?key=' . urlencode(JOMA_AI_API_KEY);
-        $body = json_encode([
-            'system_instruction' => ['parts' => [['text' => $system]]],
-            'contents' => [['role' => 'user', 'parts' => [['text' => $user]]]],
-            'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => $maxTokens],
-        ], JSON_UNESCAPED_UNICODE);
-        $res = ai_http_post($url, [], (string)$body, JOMA_AI_TIMEOUT);
-        if (!$res['ok'] || !is_array($res['data'])) {
-            return ['ok' => false, 'error' => 'پاسخ نامعتبر از سرویس (' . $res['code'] . ')', 'text' => ''];
-        }
-        $text = (string)($res['data']['candidates'][0]['content']['parts'][0]['text'] ?? '');
-        return ['ok' => $text !== '', 'error' => $text === '' ? 'پاسخ خالی بود' : '', 'text' => $text, 'model' => JOMA_AI_MODEL];
-    }
+    $cfg = llm_config();
+    $req = llm_simple_request($system, $user, $maxTokens, [
+        'timeout_ms' => (int)(defined('JOMA_AI_TIMEOUT') ? JOMA_AI_TIMEOUT : 45) * 1000,
+        'metadata' => ['purpose' => 'content_generation', 'request_id' => 'gen-' . bin2hex(random_bytes(6))],
+    ]);
 
-    // حالت سازگار با OpenAI (شامل سرویس‌های سازگارِ ارزان‌تر)
-    $url = rtrim(JOMA_AI_BASE_URL, '/') . '/chat/completions';
-    $body = json_encode([
-        'model' => JOMA_AI_MODEL,
-        'messages' => [
-            ['role' => 'system', 'content' => $system],
-            ['role' => 'user', 'content' => $user],
-        ],
-        'temperature' => 0.7,
-        'max_tokens' => $maxTokens,
-    ], JSON_UNESCAPED_UNICODE);
-    $res = ai_http_post($url, ['Authorization: Bearer ' . JOMA_AI_API_KEY], (string)$body, JOMA_AI_TIMEOUT);
-    if (!$res['ok'] || !is_array($res['data'])) {
-        $msg = (string)($res['data']['error']['message'] ?? ('پاسخ نامعتبر (' . $res['code'] . ')'));
+    $res = llm_call($req, $cfg);
+
+    if (empty($res['ok'])) {
+        $msg = (string)($res['error']['message'] ?? 'خطای نامشخص');
         return ['ok' => false, 'error' => $msg, 'text' => ''];
     }
-    $text = (string)($res['data']['choices'][0]['message']['content'] ?? '');
-    return ['ok' => $text !== '', 'error' => $text === '' ? 'پاسخ خالی بود' : '', 'text' => $text, 'model' => JOMA_AI_MODEL];
+
+    $text = llm_text_of($res);
+    return [
+        'ok' => $text !== '',
+        'error' => $text === '' ? 'پاسخ خالی بود' : '',
+        'text' => $text,
+        'model' => (string)($res['model'] ?? ''),
+        'provider' => (string)($res['provider'] ?? ''),
+    ];
 }
 
 /** خلاصه هویت برند برای تزریق در پرامپت */

@@ -68,3 +68,15 @@ if (is_file($__local)) {
     require $__local;
 }
 unset($__local);
+
+// ---- دروازه مدل (AI Gateway) ----
+// Provider اصلی. مقادیر مجاز: offline | mock | openai_compatible | chabokan | gemini | local
+// اگر خالی بماند، از JOMA_AI_MODE مشتق می‌شود (سازگاری عقب‌رو).
+define('JOMA_LLM_PROVIDER', getenv('JOMA_LLM_PROVIDER') ?: '');
+// فهرست Providerهای جایگزین، جداشده با کاما — مثلاً «local,mock»
+define('JOMA_LLM_FALLBACKS', getenv('JOMA_LLM_FALLBACKS') ?: '');
+// تعداد تلاش دوباره برای خطاهای گذرا (شبکه، timeout، 429، 5xx)
+define('JOMA_LLM_MAX_RETRIES', (int)(getenv('JOMA_LLM_MAX_RETRIES') ?: 1));
+// آدرس مدل محلی (Ollama / llama.cpp / LM Studio)
+define('JOMA_LLM_LOCAL_URL', getenv('JOMA_LLM_LOCAL_URL') ?: 'http://127.0.0.1:11434/v1');
+define('JOMA_LLM_LOCAL_MODEL', getenv('JOMA_LLM_LOCAL_MODEL') ?: '');
