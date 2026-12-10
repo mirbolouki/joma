@@ -52,6 +52,9 @@ function llm_config(): array
     $fbRaw = defined('JOMA_LLM_FALLBACKS') ? (string)JOMA_LLM_FALLBACKS : $env('JOMA_LLM_FALLBACKS', '');
     $fallbacks = array_values(array_filter(array_map('trim', explode(',', $fbRaw))));
 
+    // پروفایل پالایش پیش از ارسال: strict | standard | minimal | off
+    $redactorProfile = defined('JOMA_LLM_REDACTOR') ? (string)JOMA_LLM_REDACTOR : $env('JOMA_LLM_REDACTOR', 'strict');
+
     $maxRetries = defined('JOMA_LLM_MAX_RETRIES') ? (int)JOMA_LLM_MAX_RETRIES : (int)$env('JOMA_LLM_MAX_RETRIES', '1');
     $localUrl = defined('JOMA_LLM_LOCAL_URL') ? (string)JOMA_LLM_LOCAL_URL : $env('JOMA_LLM_LOCAL_URL', 'http://127.0.0.1:11434/v1');
     $localModel = defined('JOMA_LLM_LOCAL_MODEL') ? (string)JOMA_LLM_LOCAL_MODEL : $env('JOMA_LLM_LOCAL_MODEL', '');
@@ -62,6 +65,7 @@ function llm_config(): array
         'max_retries' => max(0, $maxRetries),
         'retry_delay_ms' => max(0, (int)$env('JOMA_LLM_RETRY_DELAY_MS', '250')),
         'stream' => $env('JOMA_LLM_STREAM', '0') === '1',
+        'redactor_profile' => $redactorProfile,
         'providers' => [
             'openai_compatible' => [
                 'base_url' => $baseUrl,

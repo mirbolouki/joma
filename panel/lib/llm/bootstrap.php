@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/http.php';
+require_once __DIR__ . '/redactor/redactor.php';
 require_once __DIR__ . '/contracts/request.php';
 require_once __DIR__ . '/contracts/response.php';
 require_once __DIR__ . '/contracts/provider.php';

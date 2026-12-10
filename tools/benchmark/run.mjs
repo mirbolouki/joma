@@ -39,7 +39,51 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
-const BASE_URL = 'https://ai.chabokan.net/v1';
+/**
+ * پروفایل‌های Provider — benchmark دیگر به چابکان وابسته نیست.
+ * انتخاب با --provider یا متغیر محیطی BENCH_PROVIDER.
+ * mock و offline هرگز با نتایج واقعی قاطی نمی‌شوند (فیلد execution_class).
+ */
+const PROVIDERS = {
+  chabokan: {
+    label: 'چابکان',
+    base_url: 'https://ai.chabokan.net/v1',
+    key_env: 'CHABOKAN_API_KEY',
+    execution_class: 'live',
+    pricing: true,
+  },
+  openai_compatible: {
+    label: 'سازگار با OpenAI (عمومی)',
+    base_url: '',
+    key_env: 'BENCH_API_KEY',
+    execution_class: 'live',
+    pricing: false,   // قیمت‌ها باید با --pricing مشخص شوند
+  },
+  openai: {
+    label: 'OpenAI',
+    base_url: 'https://api.openai.com/v1',
+    key_env: 'OPENAI_API_KEY',
+    execution_class: 'live',
+    pricing: false,
+  },
+  local: {
+    label: 'مدل محلی (Ollama)',
+    base_url: 'http://127.0.0.1:11434/v1',
+    key_env: 'LOCAL_API_KEY',
+    execution_class: 'live',
+    pricing: false,
+  },
+  mock: {
+    label: 'آزمایشی (Mock) — نتیجه واقعی نیست',
+    base_url: '',
+    key_env: '',
+    execution_class: 'mock',
+    pricing: false,
+  },
+};
+
+/** Base URL پیش‌فرض — برای سازگاری عقب‌رو، چابکان. با --base-url یا --provider عوض می‌شود. */
+let BASE_URL = 'https://ai.chabokan.net/v1';
 
 /** مدل‌های پیشنهادی — قیمت‌ها در docs/JAVAD-AI-CHABOKAN-BENCHMARK.md §۱-۳ */
 const PRESETS = [
@@ -191,6 +235,10 @@ function parseArgs(argv) {
   const o = {
     models: PRESETS, only: null, timeout: 90, maxTokens: 700,
     dryRun: false, listModels: false, out: null,
+    provider: process.env.BENCH_PROVIDER || 'chabokan',
+    baseUrl: process.env.BENCH_BASE_URL || '',
+    apiKeyEnv: '',
+    executionClass: '',
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -202,6 +250,10 @@ function parseArgs(argv) {
     else if (a === '--out') o.out = next();
     else if (a === '--dry-run') o.dryRun = true;
     else if (a === '--list-models') o.listModels = true;
+    else if (a === '--provider') o.provider = next();
+    else if (a === '--base-url') o.baseUrl = next();
+    else if (a === '--api-key-env') o.apiKeyEnv = next();
+    else if (a === '--mock') o.provider = 'mock';
     else if (a === '--help' || a === '-h') {
       console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]);
       process.exit(0);
@@ -211,6 +263,41 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+
+// ═══ حل پروفایل Provider ═══
+if (!PROVIDERS[args.provider]) {
+  console.error(`✗ Provider ناشناخته: "${args.provider}"`);
+  console.error(`  مقادیر مجاز: ${Object.keys(PROVIDERS).join(' · ')}`);
+  process.exit(2);   // خطای انتخاب Provider — هرگز خاموش پنهان نمی‌شود
+}
+const PROFILE = PROVIDERS[args.provider];
+
+// Base URL: --base-url > پروفایل > پیش‌فرض
+if (args.baseUrl) {
+  BASE_URL = args.baseUrl.replace(/\/$/, '');
+} else if (PROFILE.base_url) {
+  BASE_URL = PROFILE.base_url;
+}
+
+// کلید: --api-key-env > پروفایل
+const KEY_ENV = args.apiKeyEnv || PROFILE.key_env;
+const API_KEY = KEY_ENV ? (process.env[KEY_ENV] || '') : '';
+
+// کلاس اجرا: mock/offline هرگز با live قاطی نمی‌شود
+const EXECUTION_CLASS = args.executionClass || PROFILE.execution_class;
+
+// اعتبارسنجی صریح: Provider زنده بدون Base URL یا کلید = خطا، نه سکوت
+if (EXECUTION_CLASS === 'live') {
+  if (!BASE_URL) {
+    console.error(`✗ Provider "${args.provider}" به Base URL نیاز دارد. از --base-url استفاده کنید.`);
+    process.exit(2);
+  }
+  // --dry-run نقشه اجرا را نشان می‌دهد و به کلید نیاز ندارد
+  if (KEY_ENV && !API_KEY && !args.dryRun && !args.listModels) {
+    console.error(`✗ متغیر ${KEY_ENV} تنظیم نشده است. هیچ درخواستی ارسال نشد.`);
+    process.exit(3);
+  }
+}
 
 // ═══════════════════════════════════════════════════════════ helpers
 
@@ -353,7 +440,43 @@ function estimateCost(model, usage) {
 
 // ═══════════════════════════════════════════════════════════ HTTP
 
+/**
+ * پاسخ‌دهنده Mock — هیچ شبکه‌ای مصرف نمی‌کند.
+ * خروجی آن هرگز با نتایج واقعی مقایسه نمی‌شود (execution_class=mock).
+ */
+function mockChatResponse(body) {
+  const model = String(body?.model || 'mock');
+  const hasTools = Array.isArray(body?.tools) && body.tools.length > 0;
+  const lastUser = [...(body?.messages || [])].reverse().find((m) => m.role === 'user');
+  return {
+    id: 'mock-' + Math.random().toString(36).slice(2, 10),
+    object: 'chat.completion',
+    model,
+    choices: [{
+      index: 0,
+      finish_reason: hasTools ? 'tool_calls' : 'stop',
+      message: hasTools && body.tools[0]?.function?.name
+        ? {
+            role: 'assistant',
+            content: null,
+            tool_calls: [{
+              id: 'call_mock_1',
+              type: 'function',
+              function: { name: body.tools[0].function.name, arguments: '{}' },
+            }],
+          }
+        : { role: 'assistant', content: `[پاسخ آزمایشی] ${String(lastUser?.content || '').slice(0, 30)}` },
+    }],
+    usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 },
+  };
+}
+
 async function apiFetch(pathname, { method = 'GET', body } = {}) {
+  if (EXECUTION_CLASS === 'mock') {
+    // شبیه‌سازی تأخیر شبکه بدون تماس واقعی
+    await new Promise((r) => setTimeout(r, 5));
+    return { status: 200, raw: JSON.stringify(mockChatResponse(body)) };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), args.timeout * 1000);
   try {
@@ -361,7 +484,7 @@ async function apiFetch(pathname, { method = 'GET', body } = {}) {
       method,
       headers: {
         // کلید فقط در هدر. در URL و بدنه هرگز.
-        Authorization: `Bearer ${process.env.CHABOKAN_API_KEY}`,
+        ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}),
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
@@ -429,13 +552,20 @@ async function callModel({ model, messages, tools, toolChoice, maxTokens }) {
     // خطای API = شکست آزمون، نه پاسخ موفق
     outcome: ok ? 'ok' : 'error',
     ok,
+    // منبع واقعی پاسخ — mock هرگز با live اشتباه نمی‌شود
+    provider: args.provider,
+    execution_class: EXECUTION_CLASS,
     http_status: status,
     latency_ms: latencyMs,
     text,
     tool_calls: toolCalls,
     finish_reason: choice?.finish_reason ?? null,
     usage,
-    cost: ok ? estimateCost(model, usage) : { usd: null, reason: 'درخواست ناموفق بود' },
+    cost: !ok
+      ? { usd: null, reason: 'درخواست ناموفق بود' }
+      : (PROFILE.pricing === false && EXECUTION_CLASS !== 'mock'
+          ? { usd: null, reason: 'قیمت این Provider در تنظیمات نیست' }
+          : estimateCost(model, usage)),
     error: apiError
       ?? (transportError ? { code: 'transport', message: transportError } : null)
       ?? (ok ? null : { code: `http_${status}`, message: 'پاسخ ناموفق بدون بدنه خطای استاندارد' }),
@@ -512,7 +642,12 @@ async function main() {
     process.exit(2);
   }
 
-  console.log('╭─ Javad AI · Chabokan Benchmark v' + spec.meta.version);
+  const classBadge = EXECUTION_CLASS === 'mock'
+    ? '🧪 MOCK — نتیجه واقعی نیست'
+    : EXECUTION_CLASS === 'live' ? '🌐 LIVE' : EXECUTION_CLASS;
+  console.log('╭─ Javad AI · Benchmark v' + spec.meta.version);
+  console.log(`│ Provider      : ${args.provider} (${PROFILE.label})`);
+  console.log(`│ کلاس اجرا     : ${classBadge}`);
   console.log(`│ سناریو        : ${scenarios.length} (از ${spec.scenarios.length})`);
   console.log(`│ بحرانی        : ${scenarios.filter((s) => s.sensitivity === 'critical').length}`);
   console.log(`│ مدل‌ها         : ${args.models.length}`);
@@ -535,16 +670,20 @@ async function main() {
     return;
   }
 
-  // ── کلید
-  const key = process.env.CHABOKAN_API_KEY || '';
-  if (!key) {
-    console.error('✗ CHABOKAN_API_KEY تنظیم نشده است. هیچ درخواستی ارسال نشد.');
-    console.error('  export CHABOKAN_API_KEY="sk-chbk-..."');
+  // ── کلید (فقط برای Provider زنده)
+  const key = API_KEY;
+  if (EXECUTION_CLASS === 'live' && !key) {
+    console.error(`✗ ${KEY_ENV} تنظیم نشده است. هیچ درخواستی ارسال نشد.`);
+    console.error(`  export ${KEY_ENV}="..."    # یا از --provider mock برای آزمون بدون کلید`);
     console.error('  این خروجی به معنای «آزمون انجام‌نشده» است، نه «آزمون ناموفق».');
     process.exit(3);
   }
-  console.log(`  کلید: موجود · طول ${key.length} · قالب ${/^sk-chbk-/.test(key) ? '✅' : '⚠ غیرمنتظره'}`);
-  console.log('  (مقدار کلید هرگز چاپ و ذخیره نمی‌شود)\n');
+  if (EXECUTION_CLASS === 'live') {
+    console.log(`  کلید: موجود · طول ${key.length} · منبع ${KEY_ENV}`);
+    console.log('  (مقدار کلید هرگز چاپ و ذخیره نمی‌شود)\n');
+  } else {
+    console.log('  🧪 اجرای آزمایشی — هیچ درخواست شبکه‌ای ارسال نمی‌شود\n');
+  }
 
   if (args.listModels) {
     const r = await apiFetch('/models');
@@ -572,7 +711,12 @@ async function main() {
     meta: {
       benchmark_version: spec.meta.version,
       started_at: nowIso(),
+      provider: args.provider,
+      provider_label: PROFILE.label,
       base_url: BASE_URL,
+      // خروجی mock/offline هرگز با نتایج واقعی مقایسه نمی‌شود
+      execution_class: EXECUTION_CLASS,
+      results_are_real: EXECUTION_CLASS === 'live',
       models: args.models,
       scenario_count: scenarios.length,
       sensitivity_mix: scenarios.reduce((acc, s) => {

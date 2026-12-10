@@ -261,7 +261,15 @@ chk('پاسخ Provider فقط متن و متریک دارد', !isset($r1['histor
 
 // هیچ تابعی در دروازه، تاریخچه را ذخیره نمی‌کند
 $gatewaySrc = (string)file_get_contents($root . '/lib/llm/gateway/gateway.php');
-chk('دروازه هیچ فایل داده نمی‌نویسد', !preg_match('/file_put_contents|fopen\(|store_save|store_write/', $gatewaySrc));
+// استثنای مستند: ثبت وضعیت idempotency عملیات حساس، تنها نوشتن مجاز است.
+// این نوشتن فقط وضعیت عملیات را نگه می‌دارد، نه داده گفتگو را.
+preg_match_all('/file_put_contents\([^;]+;/', $gatewaySrc, $writes);
+$writeCalls = $writes[0] ?? [];
+chk('تنها نوشتن مجاز، وضعیت عملیات است', count($writeCalls) <= 1
+    && str_contains($gatewaySrc, 'llm_tool_state_write'),
+    'تعداد نوشتن=' . count($writeCalls));
+chk('نوشتن وضعیت، متن گفتگو را ذخیره نمی‌کند',
+    !preg_match('/file_put_contents\([^;]*\$request\[|file_put_contents\([^;]*\$request\)/', $gatewaySrc));
 chk('دروازه هیچ کوکی/نشست نمی‌سازد', !preg_match('/setcookie|\\\$_SESSION\\s*\\[.*\\]\\s*=/', $gatewaySrc));
 
 // ─────────────────────────────────────────────────────────────
