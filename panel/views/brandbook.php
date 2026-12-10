@@ -67,9 +67,14 @@ include __DIR__ . '/layout_top.php';
 
   <section class="card">
     <div class="card-head"><h2>۲. لوگو و نشان</h2></div>
-    <div class="canvas"><img src="<?= e(JOMA_BASE_URL) ?>/assets/joma-owl-logo.png" alt="نشان برند <?= e((string)$book['name']) ?>" style="max-height:220px;border-radius:16px"></div>
+    <?php $logo = brand_logo_asset($book); ?>
+    <?php if ($logo['url'] !== ''): ?>
+      <div class="canvas"><img src="<?= e($logo['url']) ?>" alt="نشان برند <?= e((string)$book['name']) ?>" style="max-height:220px;border-radius:16px"></div>
+    <?php else: ?>
+      <div class="alert alert-warn">برای این برند لوگویی ثبت نشده است. در «هویت برند» فیلد لوگو را تکمیل کنید.</div>
+    <?php endif; ?>
+    <?php if ($logo['description'] !== ''): ?><p class="small"><?= e($logo['description']) ?></p><?php endif; ?>
     <ul class="small mt2"><?php foreach ((array)($book['visual']['logo_rules'] ?? []) as $r): ?><li><?= e((string)$r) ?></li><?php endforeach; ?></ul>
-    <p class="small muted">لوگوی رسمی سایت: <code>assets/images/logo.svg</code> و نشان جغد دانا: <code>assets/joma-owl-logo.png</code></p>
   </section>
 
   <section class="card">

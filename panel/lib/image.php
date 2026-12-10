@@ -16,24 +16,34 @@
 declare(strict_types=1);
 
 /** توکن‌های رنگی برند با پیش‌فرض امن */
+/**
+ * توکن‌های رنگی فقط از پالت همین برند ساخته می‌شوند.
+ * `source` مشخص می‌کند کدام کلید پالت استفاده شده تا در UI قابل بازبینی باشد.
+ * اگر پالت برند کامل نباشد، رنگ‌های خنثی (نه رنگ برند دیگر) استفاده می‌شود.
+ */
 function brand_tokens(array $brand): array
 {
     $p = (array)($brand['visual']['palette'] ?? []);
-    $pick = static function (array $keys, string $fallback) use ($p): string {
+    $use = [];
+    $pick = static function (array $keys, string $neutral) use ($p, &$use): string {
         foreach ($keys as $k) {
             if (!empty($p[$k]) && preg_match('/^#[0-9A-Fa-f]{6}$/', (string)$p[$k])) {
+                $use[$k] = (string)$p[$k];
                 return (string)$p[$k];
             }
         }
-        return $fallback;
+        return $neutral;
     };
+
     return [
-        'bg_dark' => $pick(['navy_950', 'navy_900', 'primary_dark'], '#090D16'),
-        'bg_mid' => $pick(['navy_900', 'navy_800'], '#0F172A'),
-        'primary' => $pick(['teal_600', 'primary_color'], '#0D9488'),
-        'accent' => $pick(['gold_400', 'gold_300', 'secondary_color'], '#F59E0B'),
-        'light' => $pick(['cream', 'slate_100', 'white'], '#F1F5F9'),
+        'bg_dark' => $pick(['navy_950', 'navy_900', 'primary_dark'], '#101418'),
+        'bg_mid' => $pick(['navy_900', 'navy_800'], '#1B2027'),
+        'primary' => $pick(['teal_600', 'primary_color', 'primary'], '#4B5563'),
+        'accent' => $pick(['gold_400', 'gold_300', 'secondary_color', 'secondary'], '#9CA3AF'),
+        'light' => $pick(['cream', 'slate_100', 'white'], '#F3F4F6'),
         'font' => (string)($brand['visual']['typography']['fa_font'] ?? 'Vazirmatn'),
+        'used_tokens' => $use,
+        'palette_size' => count($p),
     ];
 }
 
@@ -75,6 +85,14 @@ function svg_text(string $s): string
 function render_brand_svg(array $brand, string $headline, string $kicker, string $format, string $cta = '', string $body = ''): array
 {
     $t = brand_tokens($brand);
+    $logo = brand_logo_asset($brand);
+    $warnings = [];
+    if (empty($t['used_tokens'])) {
+        $warnings[] = 'پالت رنگ این برند در Business DNA خالی است؛ طرح با رنگ‌های خنثی ساخته شد.';
+    }
+    if ($logo['url'] === '') {
+        $warnings[] = 'لوگویی برای این برند ثبت نشده است؛ طرح بدون نشان برند ساخته شد.';
+    }
     $dims = [
         'banner' => [1200, 630],
         'post' => [1080, 1080],
@@ -185,6 +203,11 @@ function render_brand_svg(array $brand, string $headline, string $kicker, string
         'width' => $w,
         'height' => $h,
         'svg' => implode("\n", $svg),
+        'brand_id' => (string)($brand['_id'] ?? ''),
+        'brand_name' => (string)($brand['name'] ?? ''),
+        'used_tokens' => $t['used_tokens'],
+        'logo' => $logo['asset'],
+        'warnings' => $warnings,
     ];
 }
 
@@ -262,6 +285,10 @@ function image_create(array $brand, array $input): array
         'width' => $svgData['width'],
         'height' => $svgData['height'],
         'status' => 'draft',
+        'brand_name' => (string)($brand['name'] ?? ''),
+        'used_tokens' => $svgData['used_tokens'],
+        'logo' => $svgData['logo'],
+        'warnings' => $svgData['warnings'],
         '_id' => $id,
         '_created_at' => now_iso(),
     ]);
@@ -275,6 +302,8 @@ function image_create(array $brand, array $input): array
         'id' => $id,
         'engine' => 'svg',
         'svg' => $svgData['svg'],
+        'used_tokens' => $svgData['used_tokens'],
+        'warnings' => $svgData['warnings'],
         'file' => $rel,
         'width' => $svgData['width'],
         'height' => $svgData['height'],

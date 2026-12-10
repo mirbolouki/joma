@@ -17,10 +17,7 @@ foreach ($brands as $b) {
         $currentBrand = $b;
     }
 }
-if (!$currentBrand && $brands) {
-    $currentBrand = $brands[0];
-    $_SESSION['brand_id'] = (string)$currentBrand['_id'];
-}
+// اگر برند فعالی انتخاب نشده باشد، هیچ برندی خودکار فعال نمی‌شود
 
 $nav = [
     ['p' => 'dashboard', 'label' => 'داشبورد', 'icon' => 'M3 12l9-9 9 9M5 10v10h14V10'],
@@ -41,17 +38,23 @@ $nav = [
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($pageTitle ?? 'استودیو') ?> | <?= e(JOMA_APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= e(JOMA_BASE_URL) ?>/assets/css/panel.css?v=<?= e(JOMA_VERSION) ?>">
-<link rel="icon" href="<?= e(JOMA_BASE_URL) ?>/assets/joma-owl-logo.png">
+<link rel="icon" href="<?= e(app_identity_logo()) ?>">
 </head>
 <body class="app">
 <a class="skip" href="#main">پرش به محتوا</a>
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand-mark" href="<?= e(url()) ?>">
-      <img src="<?= e(JOMA_BASE_URL) ?>/assets/joma-owl-logo.png" alt="جوما" width="40" height="40">
+      <img src="<?= e(app_identity_logo()) ?>" alt="استودیوی جوما" width="40" height="40">
       <span>
         <strong>استودیوی هوشمند جوما</strong>
-        <small>مرکز بازاریابی و محتوای برند</small>
+        <small>
+          <?php if (!empty($currentBrand['name'])): ?>
+            برند فعال: <?= e((string)$currentBrand['name']) ?>
+          <?php else: ?>
+            برندی انتخاب نشده
+          <?php endif; ?>
+        </small>
       </span>
     </a>
 

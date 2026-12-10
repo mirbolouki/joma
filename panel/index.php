@@ -99,14 +99,19 @@ foreach ($brands as $b) {
         $activeBrand = $b;
     }
 }
-if (!$activeBrand && $brands) {
-    $activeBrand = $brands[0];
-    $_SESSION['brand_id'] = (string)$activeBrand['_id'];
+// هیچ برندی به‌صورت خودکار انتخاب نمی‌شود: مدیر باید برند فعال را تعیین کند
+// تا محتوای یک برند به‌اشتباه با هویت برند دیگر ساخته نشود.
+if (!$activeBrand && !in_array($page, ['settings', 'brands', 'dashboard'], true)) {
+    flash('warn', 'ابتدا برند فعال را انتخاب کنید. محتوا فقط برای برند انتخاب‌شده ساخته می‌شود و هویت برندها با هم مخلوط نمی‌شود.');
+    redirect('index.php', ['p' => 'brands']);
 }
 
-if (!$activeBrand && !in_array($page, ['settings', 'brands'], true)) {
-    flash('warn', 'ابتدا یک برند بسازید تا بتوانید محتوا تولید کنید.');
-    redirect('index.php', ['p' => 'brands']);
+// داشبورد بدون برند فعال هم باز می‌شود تا مدیر ابتدا هویت‌ها را مرور و انتخاب کند
+if (!$activeBrand && $page === 'dashboard') {
+    $pageTitle = 'داشبورد';
+    $activePage = 'dashboard';
+    include __DIR__ . '/views/no_brand.php';
+    stop();
 }
 
 $pageTitle = 'داشبورد';
