@@ -1,0 +1,48 @@
+# سفارش‌های امنیتی و مسیرها
+# (روی Apache با mod_rewrite و mod_headers)
+
+Options -Indexes
+DirectoryIndex index.php
+
+# ---- جلوگیری از دسترسی به داده‌ها و پشتیبان‌ها ----
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(data|seeds|lib|views|tests)/ - [F,L]
+  RewriteRule ^(config\.php|config\.local\.php|README\.md|docs/) - [F,L]
+</IfModule>
+
+# ---- جلوگیری از فهرست‌شدن فایل‌های حساس ----
+<FilesMatch "\.(json|md|log|sql|lock|tmp)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(config\.php|config\.local\.php)$">
+  Require all denied
+</FilesMatch>
+
+# ---- هدرهای امنیتی ----
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# ---- فشرده‌سازی ----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/json
+</IfModule>
+
+# ---- کش فایل‌های ایستا ----
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/ttf "access plus 90 days"
+  ExpiresByType image/png "access plus 30 days"
+</IfModule>
+
+# ---- جلوگیری از اجرای PHP در پوشه آپلود ----
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>

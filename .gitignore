@@ -1,0 +1,20 @@
+# وابستگی‌ها و ابزارهای محلی
+node_modules/
+tools/node_modules/
+
+# داده‌های پیش‌نمایش (شامل نشست‌ها و اطلاعات موقت)
+.preview-data/
+
+# تنظیمات محلی و کلیدها
+panel/config.local.php
+panel/data/*
+!panel/data/.htaccess
+!panel/data/.gitignore
+
+# خروجی‌های موقت
+*.tmp
+.DS_Store
+
+# فایل بزرگ مرجع (در ریشه مخزن موجود است)
+panel/assets/Blue Owl Mascot Character Sheet (2).png
+tools/node_modules

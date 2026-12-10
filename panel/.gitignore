@@ -1,0 +1,5 @@
+# داده‌ها و تنظیمات محلی هرگز commit نمی‌شوند
+data/
+config.local.php
+*.log
+.preview-data/
