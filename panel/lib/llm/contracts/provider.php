@@ -122,3 +122,23 @@ function llm_error_retryable(string $code): bool
 {
     return in_array($code, ['network', 'timeout', 'rate_limit', 'server_error', 'model_unavailable'], true);
 }
+
+/**
+ * دلیل دقیق «آماده نبودن» یک Provider — برای ثبت در fallback_reason.
+ * هیچ‌گاه فقط «کار نکرد» نمی‌گوییم؛ همیشه دلیل مشخص.
+ */
+function llm_not_ready_reason(string $name, array $cfg): string
+{
+    $reg = llm_provider_registry();
+    if (!isset($reg[$name])) {
+        return 'provider_unknown';
+    }
+    $spec = $reg[$name];
+    if (!empty($spec['needs_key']) && trim((string)($cfg['api_key'] ?? '')) === '') {
+        return 'missing_api_key';
+    }
+    if (!empty($spec['needs_base_url']) && trim((string)($cfg['base_url'] ?? '')) === '') {
+        return 'missing_base_url';
+    }
+    return 'not_ready';
+}

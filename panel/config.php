@@ -80,3 +80,5 @@ define('JOMA_LLM_MAX_RETRIES', (int)(getenv('JOMA_LLM_MAX_RETRIES') ?: 1));
 // آدرس مدل محلی (Ollama / llama.cpp / LM Studio)
 define('JOMA_LLM_LOCAL_URL', getenv('JOMA_LLM_LOCAL_URL') ?: 'http://127.0.0.1:11434/v1');
 define('JOMA_LLM_LOCAL_MODEL', getenv('JOMA_LLM_LOCAL_MODEL') ?: '');
+// پروفایل پالایش داده پیش از ارسال: strict | standard | minimal | off
+define('JOMA_LLM_REDACTOR', getenv('JOMA_LLM_REDACTOR') ?: 'strict');

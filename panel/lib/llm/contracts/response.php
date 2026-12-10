@@ -29,6 +29,8 @@ function llm_response_ok(array $p): array
         'model' => (string)($p['model'] ?? ''),
         'latency_ms' => (int)($p['latency_ms'] ?? 0),
         'attempts' => (int)($p['attempts'] ?? 1),
+        'execution_mode' => (string)($p['execution_mode'] ?? 'live'),
+        'fallback_reason' => $p['fallback_reason'] ?? null,
         'error' => null,
         'raw_meta' => (array)($p['raw_meta'] ?? []),
     ];
@@ -46,6 +48,8 @@ function llm_response_error(string $code, string $message, bool $retryable, arra
         'model' => (string)($p['model'] ?? ''),
         'latency_ms' => (int)($p['latency_ms'] ?? 0),
         'attempts' => (int)($p['attempts'] ?? 1),
+        'execution_mode' => (string)($p['execution_mode'] ?? 'live'),
+        'fallback_reason' => $p['fallback_reason'] ?? null,
         'error' => ['code' => $code, 'message' => $message, 'retryable' => $retryable],
         'raw_meta' => (array)($p['raw_meta'] ?? []),
     ];

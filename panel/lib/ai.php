@@ -442,17 +442,35 @@ function ai_generate(array $brand, string $taskType, array $input): array
         $meta = (array)$engineResult['meta'];
     }
 
+    // ── تفکیک صریح منبع متن ──────────────────────────────────────────
+    // ⚠️ خروجی موتور قالب‌محور هرگز نباید «پاسخ مدل زبانی» گزارش شود.
+    // execution_mode یکی از: llm_live | llm_fallback | offline_template
+    // provider برای سازگاری عقب‌رو همان 'offline' می‌ماند؛
+    // صراحت واقعی در execution_mode است.
     $provider = 'offline';
     $providerError = '';
+    $executionMode = 'offline_template';
+    $fallbackReason = null;
+    $usedModel = null;
 
     if (ai_live()) {
         $res = ai_complete(ai_system_prompt($brand, task_instruction($taskType, $channel)), prompt_user_message($taskType, $channel, $input));
         if ($res['ok']) {
             $text = $res['text'];
             $provider = 'llm';
+            $executionMode = (string)($res['execution_mode'] ?? 'live');
+            $executionMode = $executionMode === 'live' ? 'llm_live' : 'llm_fallback';
+            $fallbackReason = $res['fallback_reason'] ?? null;
+            $usedModel = (string)($res['model'] ?? '');
         } else {
             $providerError = (string)($res['error'] ?? '');
+            $fallbackReason = [
+                'reason' => 'llm_unavailable',
+                'detail' => $providerError,
+            ];
         }
+    } else {
+        $fallbackReason = ['reason' => 'llm_not_configured'];
     }
 
     $guarded = guard_output($text, $brand);
@@ -479,6 +497,10 @@ function ai_generate(array $brand, string $taskType, array $input): array
         'topic' => $topic,
         'provider' => $provider,
         'provider_error' => $providerError,
+        // منبع واقعی متن: llm_live | llm_fallback | offline_template
+        'execution_mode' => $executionMode,
+        'fallback_reason' => $fallbackReason,
+        'used_model' => $usedModel,
         'warnings' => $warnings,
         'status' => 'draft',
         '_created_at' => now_iso(),
