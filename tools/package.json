@@ -1,0 +1,14 @@
+{
+  "name": "joma-studio-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ابزار آزمون محلی PHP در WebAssembly (اختیاری، فقط برای توسعه)",
+  "type": "module",
+  "scripts": {
+    "test": "node php-wasm-driver.mjs ../panel/tests/run.php"
+  },
+  "dependencies": {
+    "@php-wasm/node": "3.1.54",
+    "@php-wasm/universal": "3.1.54"
+  }
+}
