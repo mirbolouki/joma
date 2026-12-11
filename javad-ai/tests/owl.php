@@ -1,0 +1,174 @@
+<?php
+/**
+ * Javad AI — آزمون ماژول «جغد»
+ * ---------------------------------------------------------------------
+ * اجرا: node tools/php-wasm-driver.mjs javad-ai/tests/owl.php
+ *
+ * بررسی می‌کند چهره جغد دست‌نخورده بماند و در عین حال هیچ لایهٔ
+ * حفاظتی جا نیفتد.
+ */
+
+declare(strict_types=1);
+
+ob_start();
+
+$PASS = 0; $FAIL = 0; $FAILS = [];
+function ok(bool $c, string $l): void
+{
+    global $PASS, $FAIL, $FAILS;
+    if ($c) { $PASS++; echo "  ✅ $l\n"; }
+    else { $FAIL++; $FAILS[] = $l; echo "  ❌ $l\n"; }
+}
+function group(string $t): void { echo "\n══ $t\n"; }
+
+$dataDir = sys_get_temp_dir() . '/javad-owl-' . bin2hex(random_bytes(4));
+@mkdir($dataDir, 0775, true);
+putenv('JAVAD_DATA_DIR=' . $dataDir);
+putenv('JOMA_LLM_PROVIDER=mock');
+
+$sessDir = $dataDir . '/s';
+@mkdir($sessDir, 0775, true);
+session_save_path($sessDir);
+ini_set('session.use_cookies', '0');
+session_id('owl' . substr(bin2hex(random_bytes(5)), 0, 8));
+@session_start();
+$_SESSION['user_id'] = 'owl-test-1';
+$_SESSION['user'] = ['id' => 'owl-test-1', 'role' => 'user'];
+
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+
+$ROOT = dirname(__DIR__);
+require_once $ROOT . '/config.php';
+
+echo "Javad AI — آزمون ماژول جغد\n";
+
+// ══════════════════════════════════════════════════════════════
+group('۱. چهره جغد — عناصر اصلی');
+
+$owl = file_get_contents($ROOT . '/owl.php');
+ok(str_contains($owl, 'jvowl-fab'), 'دکمه شناور جغد وجود دارد');
+ok(str_contains($owl, 'jvowl-head-badge'), 'آواتار جغد در سربرگ');
+ok(str_contains($owl, 'جغدِ کلینیک'), 'نام نمایشی جغد');
+ok(str_contains($owl, 'آنلاین'), 'نشانگر آنلاین');
+ok(str_contains($owl, 'jvowl-nudge'), 'پیام خوش‌آمد کوچک');
+ok(str_contains($owl, 'jvowl-dot'), 'نقطهٔ تپنده روی دکمه');
+ok(str_contains($owl, '<svg'), 'جغد به‌صورت SVG درون‌خطی');
+ok(!str_contains($owl, 'src="http'), 'هیچ منبع بیرونی برای تصویر');
+
+// ══════════════════════════════════════════════════════════════
+group('۲. شفافیت و ایمنی هویت');
+
+ok(str_contains($owl, 'JAVAD_DISCLOSURE'), 'نوار افشا از ثابت رسمی');
+ok(str_contains($owl, 'نه دکتر میربلوکی') || str_contains($owl, 'JAVAD_DISCLOSURE'), 'عدم جعل هویت');
+ok(str_contains($owl, 'هوش مصنوعی'), 'هوش مصنوعی بودن اعلام شده');
+ok(str_contains($owl, '۱۲۳'), 'شمارهٔ بحران در پانویس');
+ok(str_contains($owl, 'دستیار هوشمند جواد میربلوکی'), 'هویت رسمی در سربرگ');
+
+// ══════════════════════════════════════════════════════════════
+group('۳. امنیت ماژول');
+
+ok(str_contains($owl, 'javad_csrf_token()'), 'توکن CSRF تزریق می‌شود');
+ok(!preg_match('/sk-[a-zA-Z0-9]{8,}/', $owl), 'هیچ کلیدی در فایل نیست');
+ok(stripos($owl, 'chabokan') === false, 'بدون نام Provider');
+ok(!str_contains($owl, 'api_key'), 'بدون کلیدواژه api_key');
+ok(str_contains($owl, 'JAVAD_ENABLED'), 'پرچم خاموش‌سازی چک می‌شود');
+ok(str_contains($owl, 'display: none !important') || str_contains($owl, 'javad_suppress_selectors'), 'پنهان‌سازی انتخابی');
+
+// ══════════════════════════════════════════════════════════════
+group('۴. جای‌گذاری');
+
+ok(str_contains($owl, 'data-side'), 'سمت از تنظیم خوانده می‌شود');
+ok(str_contains($owl, 'javad_side()'), 'تابع سمت استفاده می‌شود');
+ok(str_contains($owl, 'javad_lift_px()'), 'بالابر استفاده می‌شود');
+ok(str_contains($owl, 'javad_z_index()'), 'لایه استفاده می‌شود');
+
+// ══════════════════════════════════════════════════════════════
+group('۵. CSS جغد');
+
+$css = file_get_contents($ROOT . '/assets/owl.css');
+ok(str_contains($css, '.jvowl-fab'), 'کلاس دکمه');
+ok(str_contains($css, '[data-side="left"]'), 'حالت چپ');
+ok(str_contains($css, '[data-side="right"]'), 'حالت راست');
+ok(str_contains($css, 'jvowl-pulse'), 'انیمیشن تپش');
+ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
+ok(str_contains($css, '100dvh'), 'تمام‌صفحه در موبایل');
+ok(str_contains($css, 'max-width: 480px'), 'نقطه شکست موبایل');
+ok(str_contains($css, '#0d9488'), 'پالت فیروزه‌ای سایت');
+ok(str_contains($css, '#091424'), 'پالت سرمه‌ای سایت');
+ok(str_contains($css, 'font-size: 16px'), 'جلوگیری از زوم iOS');
+ok(!str_contains($css, 'position:fixed;top'), 'بدون جای‌گذاری سخت ناخواسته');
+ok(substr_count($css, '{') === substr_count($css, '}'), 'آکولادها متوازن‌اند');
+
+// ══════════════════════════════════════════════════════════════
+group('۶. JS جغد — رفتار');
+
+$js = file_get_contents($ROOT . '/assets/owl.js');
+ok(str_contains($js, "'use strict'"), 'حالت سخت‌گیرانه');
+ok(str_contains($js, 'busy'), 'قفل ضد ارسال دوباره');
+ok(str_contains($js, 'lastSentAt'), 'محافظ کلیدی زمانی');
+ok(str_contains($js, '< 400'), 'فاصلهٔ ۴۰۰ میلی‌ثانیه');
+ok(str_contains($js, 'showTyping'), 'نشانگر در حال تایپ');
+ok(str_contains($js, 'hideTyping'), 'پاک‌سازی نشانگر');
+ok(str_contains($js, 'credentials: '), 'کوکی نشست هم‌ارسال می‌شود');
+ok(str_contains($js, "'X-Requested-With'"), 'هدر AJAX');
+ok(str_contains($js, 'Escape'), 'بستن با Esc');
+ok(str_contains($js, 'preventDefault'), 'جلوگیری از ارسال فرم');
+ok(str_contains($js, "e.isComposing"), 'پشتیبانی از IME');
+ok(str_contains($js, 'jvowl_seen'), 'پیام خوش‌آمد یک‌بار');
+ok(str_contains($js, 'aria-label'), 'دسترس‌پذیری');
+ok(str_contains($js, 'risk === ') || str_contains($js, "'crisis'"), 'مسیر بحران جدا');
+
+// عدم افشا در JS
+ok(stripos($js, 'chabokan') === false, 'JS بدون نام Chabokan');
+ok(stripos($js, 'openai') === false, 'JS بدون نام OpenAI');
+ok(stripos($js, 'Bearer') === false, 'JS بدون Bearer');
+ok(stripos($js, 'api_key') === false, 'JS بدون api_key');
+ok(!str_contains($js, 'http://') && !str_contains($js, 'https://'), 'JS بدون آدرس مطلق');
+ok(!str_contains($js, 'eval('), 'بدون eval');
+ok(!str_contains($js, 'innerHTML'), 'بدون innerHTML (ضد XSS)');
+ok(substr_count($js, '{') === substr_count($js, '}'), 'آکولادها متوازن‌اند');
+
+// ══════════════════════════════════════════════════════════════
+group('۷. همان مغز، همان لایه‌ها');
+
+// ماژول جغد باید از همان API و همان خط پردازش استفاده کند
+ok(str_contains($owl, 'api/chat.php'), 'به همان نقطهٔ پایانی وصل است');
+ok(!str_contains($owl, 'javad_handle_message'), 'منطق را در ویجت تکرار نمی‌کند');
+
+$pipe = file_get_contents($ROOT . '/lib/pipeline.php');
+ok(str_contains($pipe, 'javad_check_access'), 'احراز هویت');
+ok(str_contains($pipe, 'javad_rate_check'), 'محدودیت نرخ');
+ok(str_contains($pipe, 'redactor('), 'Redactor');
+ok(str_contains($pipe, 'javad_guard_output'), 'OutputGuard');
+
+// ══════════════════════════════════════════════════════════════
+group('۸. تفکیک از ویجت قبلی');
+
+ok(is_file($ROOT . '/widget.php'), 'ویجت سادهٔ قبلی هنوز موجود است');
+ok(!str_contains($owl, 'id="javad-ai"'), 'با ویجت قبلی شناسهٔ مشترک ندارد');
+ok(!str_contains($css, '#javad-ai'), 'CSS جغد مستقل است');
+ok(!str_contains($js, 'javad-ai'), 'JS جغد مستقل است');
+
+// ══════════════════════════════════════════════════════════════
+group('۹. پاک‌سازی');
+
+function rmrf4(string $d): void
+{
+    if (!is_dir($d)) { return; }
+    foreach (scandir($d) ?: [] as $f) {
+        if ($f === '.' || $f === '..') { continue; }
+        $p = $d . '/' . $f;
+        is_dir($p) ? rmrf4($p) : @unlink($p);
+    }
+    @rmdir($d);
+}
+rmrf4($dataDir);
+ok(!is_dir($dataDir), 'داده آزمون پاک شد');
+
+$total = $PASS + $FAIL;
+echo "\n" . str_repeat('═', 60) . "\n";
+echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
+if ($FAIL > 0) { echo "ناموفق:\n"; foreach ($FAILS as $f) { echo "  • $f\n"; } }
+else { echo "✅ همه آزمون‌های ماژول جغد موفق\n"; }
+echo str_repeat('═', 60) . "\n";

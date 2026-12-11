@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="جغد">
+  <!-- Javad AI — نشان جغد، پالت کلینیک: سرمه‌ای / فیروزه‌ای / طلایی -->
+  <defs>
+    <linearGradient id="jvOwlBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12324f"/>
+      <stop offset="1" stop-color="#091424"/>
+    </linearGradient>
+    <linearGradient id="jvOwlEye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- گوش‌ها -->
+  <path d="M13 20 L11 7 L24 14 Z" fill="#0d9488"/>
+  <path d="M51 20 L53 7 L40 14 Z" fill="#0d9488"/>
+
+  <!-- سر و بدن -->
+  <path d="M32 9c13 0 21 8.5 21 21 0 4-1 7-2.5 9.5C48 45 45 50 41 54c-3 2.6-6 4-9 4s-6-1.4-9-4c-4-4-7-9-9.5-14.5C12 37 11 34 11 30 11 17.5 19 9 32 9Z"
+        fill="url(#jvOwlBody)"/>
+
+  <!-- حلقه‌های چشم -->
+  <circle cx="23" cy="29" r="9.2" fill="#e2e8f0"/>
+  <circle cx="41" cy="29" r="9.2" fill="#e2e8f0"/>
+  <circle cx="23" cy="29" r="7.2" fill="url(#jvOwlEye)"/>
+  <circle cx="41" cy="29" r="7.2" fill="url(#jvOwlEye)"/>
+  <circle cx="23" cy="29" r="3.6" fill="#091424"/>
+  <circle cx="41" cy="29" r="3.6" fill="#091424"/>
+  <circle cx="24.6" cy="27.4" r="1.5" fill="#ffffff"/>
+  <circle cx="42.6" cy="27.4" r="1.5" fill="#ffffff"/>
+
+  <!-- منقار -->
+  <path d="M32 35.5 L35 41 L32 43 L29 41 Z" fill="#14b8a6"/>
+
+  <!-- سینهٔ روشن -->
+  <path d="M32 47c4 0 7.5 2 9 5.5-2.5 3.4-5.5 5.5-9 5.5s-6.5-2.1-9-5.5C24.5 49 28 47 32 47Z"
+        fill="#0d9488" opacity=".55"/>
+</svg>

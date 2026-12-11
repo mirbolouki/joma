@@ -1,6 +1,14 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+TWO FRONT-ENDS, ONE ENGINE
+ widget.php -> plain assistant widget (bottom corner, own look)
+ owl.php    -> keep the existing OWL look, replace its brain
+               Use this if the site already has an owl guide module.
+   Replace the old include with:  require_once .../javad-ai/owl.php
+   Do NOT delete the old owl files - keep them for instant rollback.
+   Preview without a server: open javad-ai/preview/index.html
+
 INSTALL (5 steps)
  1. Backup the whole site folder AND export the database.
  2. Upload this ZIP into the site root and Extract -> folder "javad-ai".
@@ -45,6 +53,7 @@ TESTS (no network, no real data)
    node tools/php-wasm-driver.mjs javad-ai/tests/run.php
    node tools/php-wasm-driver.mjs javad-ai/tests/security.php
    node tools/php-wasm-driver.mjs javad-ai/tests/coexistence.php
+   node tools/php-wasm-driver.mjs javad-ai/tests/owl.php
 
 SAFETY NOTES
  - Redactor removes direct identifiers but is NOT full anonymization.
