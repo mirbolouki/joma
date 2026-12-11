@@ -9,6 +9,23 @@ INSTALL (5 steps)
       <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/javad-ai/widget.php'; ?>
  5. Open /javad-ai/admin/index.php as an admin and confirm settings.
 
+COEXISTENCE WITH AN EXISTING OWL MODULE
+ If the site already has a floating "owl" guide widget, you do NOT have to
+ disable it to install this module. Use /javad-ai/admin/coexistence.php as an
+ admin: it asks 4 questions, scans the real page, and returns a verdict.
+ It changes nothing.
+
+ Placement (put in panel/config.local.php):
+    define('JAVAD_SIDE', 'left');            // left | right
+    define('JAVAD_LIFT_PX', 72);             // raise above the other widget
+    define('JAVAD_Z_INDEX', 9998);
+    define('JAVAD_SUPPRESS_SELECTORS', '#owl-widget'); // optional, this page only
+
+ Rule of thumb:
+   static guide        -> both can stay, separate the corners
+   AI + staff only     -> both can stay
+   AI + public         -> only ONE may stay
+
 CONFIGURATION (server only, never commit)
  In panel/config.local.php:
     define('JOMA_LLM_PROVIDER', 'chabokan');
@@ -27,6 +44,7 @@ DISABLE / ROLLBACK
 TESTS (no network, no real data)
    node tools/php-wasm-driver.mjs javad-ai/tests/run.php
    node tools/php-wasm-driver.mjs javad-ai/tests/security.php
+   node tools/php-wasm-driver.mjs javad-ai/tests/coexistence.php
 
 SAFETY NOTES
  - Redactor removes direct identifiers but is NOT full anonymization.

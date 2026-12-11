@@ -56,6 +56,24 @@ if (!defined('JAVAD_DATA_DIR')) {
 define('JAVAD_NAME', 'دستیار هوشمند جواد میربلوکی');
 define('JAVAD_DISCLOSURE', 'این گفت‌وگو با یک دستیار هوش مصنوعی است، نه دکتر میربلوکی. پاسخ‌ها جایگزین ارزیابی تخصصی نیستند.');
 
+
+// ── جای‌گذاری روی صفحه (برای هم‌زیستی با ماژول موجود) ────────────────
+// side: left | right   — سمت ویجت شناور
+// lift: پیکسل بالاتر از پایین صفحه — برای رد کردن از روی جغد
+// suppress: سلکتورهایی که در صفحهٔ دستیار پنهان شوند (خالی = هیچ)
+if (!defined('JAVAD_SIDE')) {
+    define('JAVAD_SIDE', getenv('JAVAD_SIDE') ?: 'left');
+}
+if (!defined('JAVAD_LIFT_PX')) {
+    define('JAVAD_LIFT_PX', (int)(getenv('JAVAD_LIFT_PX') ?: 0));
+}
+if (!defined('JAVAD_Z_INDEX')) {
+    define('JAVAD_Z_INDEX', (int)(getenv('JAVAD_Z_INDEX') ?: 9998));
+}
+if (!defined('JAVAD_SUPPRESS_SELECTORS')) {
+    define('JAVAD_SUPPRESS_SELECTORS', getenv('JAVAD_SUPPRESS_SELECTORS') ?: '');
+}
+
 // ── بارگذاری Gateway موجود ────────────────────────────────────────────
 require_once JAVAD_LIB_ROOT . '/panel/lib/llm/bootstrap.php';
 require_once JAVAD_ROOT . '/lib/system-prompt.php';
@@ -68,3 +86,4 @@ require_once JAVAD_ROOT . '/lib/auth-bridge.php';
 require_once JAVAD_ROOT . '/lib/rate-limit.php';
 require_once JAVAD_ROOT . '/lib/pipeline.php';
 require_once JAVAD_ROOT . '/lib/joma-bridge.php';
+require_once JAVAD_ROOT . '/lib/coexistence.php';

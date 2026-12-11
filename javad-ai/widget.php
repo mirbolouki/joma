@@ -21,9 +21,37 @@ if (!JAVAD_ENABLED) {
 }
 
 $jvAssets = 'javad-ai/assets';
+
+// جای‌گذاری و هم‌زیستی
+$jvSide   = javad_side();
+$jvLift   = javad_lift_px();
+$jvZ      = javad_z_index();
+$jvHide   = javad_suppress_selectors();
+$jvBottom = 20 + $jvLift;
 ?>
 <!-- ================= Javad AI — شروع ================= -->
 <link rel="stylesheet" href="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/chat.css">
+<style>
+  /* جای‌گذاری — فیزیکی تا مستقل از جهت صفحه باشد */
+  #javad-ai {
+<?php if ($jvSide === 'left'): ?>
+    left: 20px; right: auto;
+<?php else: ?>
+    right: 20px; left: auto;
+<?php endif; ?>
+    bottom: <?= (int)$jvBottom ?>px; top: auto;
+    z-index: <?= (int)$jvZ ?>;
+  }
+<?php if ($jvSide === 'left'): ?>
+  @media (max-width: 480px) { #javad-ai { left: 12px; right: auto; } }
+<?php else: ?>
+  @media (max-width: 480px) { #javad-ai { right: 12px; left: auto; } }
+<?php endif; ?>
+<?php if ($jvHide !== []): ?>
+  /* پنهان‌سازی انتخابی ویجت قدیمی — فقط در صفحاتی که این ماژول بار شده */
+  <?= implode(",\n  ", array_map(static fn($x) => htmlspecialchars($x, ENT_QUOTES, 'UTF-8'), $jvHide)) ?> { display: none !important; }
+<?php endif; ?>
+</style>
 
 <div id="javad-ai" dir="rtl" lang="fa">
   <button type="button" class="jv-fab" aria-label="باز کردن دستیار هوشمند">
