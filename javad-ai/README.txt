@@ -1,7 +1,16 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
-TWO FRONT-ENDS, ONE ENGINE
+UI v2.0 — REDESIGNED
+ The install entry point is owl.php, which loads ui.php (structure),
+ assets/javad.css (design system) and assets/javad.js (display logic).
+ Palette: bone #F7F5F1 / white / navy #0E2233 / teal #0F766E /
+ muted gold #B08D57 / warm grey #E7E2D9. No dark theme, no gradients.
+ Clinical logic, risk, crisis library, OutputGuard, Redactor, auth,
+ CSRF, rate limit and api/chat.php are untouched.
+ Preview (self-contained, no server): preview/javad-preview.html
+
+LEGACY FRONT-ENDS
  widget.php -> plain assistant widget (bottom corner, own look)
  owl.php    -> keep the existing OWL look, replace its brain
                Uses the REAL owl: 6 poses (greeting/listening/curious/

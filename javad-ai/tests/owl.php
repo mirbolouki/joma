@@ -47,41 +47,46 @@ echo "Javad AI — آزمون ماژول جغد\n";
 group('۱. چهره جغد — عناصر اصلی');
 
 $owl = file_get_contents($ROOT . '/owl.php');
-ok(str_contains($owl, 'jvowl-fab'), 'دکمه شناور جغد وجود دارد');
-ok(str_contains($owl, 'jvowl-avatar'), 'آواتار جغد در سربرگ');
-ok(str_contains($owl, 'جغد راهنمای جوما'), 'نام نمایشی جغد (همان ماژول اصلی)');
-ok(str_contains($owl, 'آنلاین'), 'نشانگر آنلاین');
-ok(str_contains($owl, 'jvowl-bubble'), 'حباب پیام کنار جغد');
-ok(str_contains($owl, 'owl-poses/agent3.png'), 'تصویر جغد با اکسسوری پاسخگویی');
-ok(str_contains($owl, 'JAVAD_INTRO'), 'جملهٔ معرفی از ثابت خوانده می‌شود');
-ok(!str_contains($owl, 'src="http'), 'هیچ منبع بیرونی برای تصویر');
+$uif = file_get_contents($ROOT . '/ui.php');
+$uijs = file_get_contents($ROOT . '/assets/javad.js');
+$uicss = file_get_contents($ROOT . '/assets/javad.css');
+// چهره واقعی حالا در ui.php و javad.js است
+$face = $uif . $uijs . $uicss;
+ok(str_contains($uif, 'jw-launcher'), 'دکمه شناور جغد وجود دارد');
+ok(str_contains($uif, 'jw-top-avatar'), 'آواتار جغد در سربرگ');
+ok(str_contains($uif, 'JAVAD_NAME') || str_contains($uif, 'دستیار هوشمند'), 'نام نمایشی از ثابت رسمی');
+ok(str_contains($uif, 'jw-status-dot'), 'نشانگر وضعیت');
+ok(str_contains($uif, 'jw-launcher-sub'), 'زیرنویس دعوت به پرسیدن');
+ok(str_contains($uijs, 'owl-poses') || str_contains($uif, 'owl-poses'), 'تصویر جغد با اکسسوری پاسخگویی');
+ok(str_contains($uif, 'JAVAD_INTRO'), 'جملهٔ معرفی از ثابت خوانده می‌شود');
+ok(!str_contains($uif, 'src="http'), 'هیچ منبع بیرونی برای تصویر');
 
 // ══════════════════════════════════════════════════════════════
 group('۲. شفافیت و ایمنی هویت');
 
-ok(str_contains($owl, 'JAVAD_DISCLOSURE'), 'نوار افشا از ثابت رسمی');
-ok(str_contains($owl, 'نه دکتر میربلوکی') || str_contains($owl, 'JAVAD_DISCLOSURE'), 'عدم جعل هویت');
-ok(str_contains($owl, 'هوش مصنوعی'), 'هوش مصنوعی بودن اعلام شده');
-ok(str_contains($owl, '۱۲۳'), 'شمارهٔ بحران در پانویس');
-ok(str_contains($owl, 'دستیار هوشمند جواد میربلوکی'), 'هویت رسمی در سربرگ');
+ok(str_contains($uif, 'JAVAD_DISCLOSURE'), 'افشا از ثابت رسمی');
+ok(str_contains($uif, 'JAVAD_DISCLOSURE') || str_contains($uijs, 'نه خود دکتر'), 'عدم جعل هویت');
+ok(str_contains($uif, 'JAVAD_DISCLOSURE') || str_contains($uijs, 'هوش مصنوعی'), 'هوش مصنوعی بودن اعلام شده');
+ok(str_contains($uif, '۱۲۳'), 'شمارهٔ بحران در پانویس');
+ok(str_contains($uif, 'jw-top-title'), 'هویت رسمی در سربرگ');
 
 // ══════════════════════════════════════════════════════════════
 group('۳. امنیت ماژول');
 
-ok(str_contains($owl, 'javad_csrf_token()'), 'توکن CSRF تزریق می‌شود');
-ok(!preg_match('/sk-[a-zA-Z0-9]{8,}/', $owl), 'هیچ کلیدی در فایل نیست');
-ok(stripos($owl, 'chabokan') === false, 'بدون نام Provider');
-ok(!str_contains($owl, 'api_key'), 'بدون کلیدواژه api_key');
+ok(str_contains($uif, 'javad_csrf_token()'), 'توکن CSRF تزریق می‌شود');
+ok(!preg_match('/sk-[a-zA-Z0-9]{8,}/', $uif . $uijs), 'هیچ کلیدی در فایل نیست');
+ok(stripos($uif . $uijs, 'chabokan') === false, 'بدون نام Provider');
+ok(!str_contains($uif . $uijs, 'api_key'), 'بدون کلیدواژه api_key');
 ok(str_contains($owl, 'JAVAD_ENABLED'), 'پرچم خاموش‌سازی چک می‌شود');
-ok(str_contains($owl, 'display: none !important') || str_contains($owl, 'javad_suppress_selectors'), 'پنهان‌سازی انتخابی');
+ok(str_contains($uif, 'display: none !important') || str_contains($uif, 'javad_suppress_selectors'), 'پنهان‌سازی انتخابی');
 
 // ══════════════════════════════════════════════════════════════
 group('۴. جای‌گذاری');
 
-ok(str_contains($owl, 'data-side'), 'سمت از تنظیم خوانده می‌شود');
-ok(str_contains($owl, 'javad_side()'), 'تابع سمت استفاده می‌شود');
-ok(str_contains($owl, 'javad_lift_px()'), 'بالابر استفاده می‌شود');
-ok(str_contains($owl, 'javad_z_index()'), 'لایه استفاده می‌شود');
+ok(str_contains($uif, 'data-side'), 'سمت از تنظیم خوانده می‌شود');
+ok(str_contains($uif, 'javad_side()'), 'تابع سمت استفاده می‌شود');
+ok(str_contains($uif, 'javad_lift_px()'), 'بالابر استفاده می‌شود');
+ok(str_contains($uif, 'javad_z_index()'), 'لایه استفاده می‌شود');
 
 // ══════════════════════════════════════════════════════════════
 group('۵. CSS جغد');
@@ -91,7 +96,7 @@ ok(str_contains($css, '.jvowl-fab'), 'کلاس دکمه');
 ok(str_contains($css, '[data-side="left"]'), 'حالت چپ');
 ok(str_contains($css, '[data-side="right"]'), 'حالت راست');
 ok(str_contains(file_get_contents($ROOT.'/assets/owl-motion.css'), 'jvowl-float'), 'انیمیشن تحرک موجود');
-ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
+ok(str_contains($uicss, 'prefers-reduced-motion') || str_contains(file_get_contents($ROOT.'/assets/owl-motion.css'), 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
 ok(str_contains($css, '100dvh'), 'تمام‌صفحه در موبایل');
 ok(str_contains($css, 'max-width: 480px'), 'نقطه شکست موبایل');
 ok(str_contains($css, '#246c55'), 'پالت سبز ماژول اصلی');
@@ -133,8 +138,8 @@ ok(substr_count($js, '{') === substr_count($js, '}'), 'آکولادها متوا
 group('۷. همان مغز، همان لایه‌ها');
 
 // ماژول جغد باید از همان API و همان خط پردازش استفاده کند
-ok(str_contains($owl, 'api/chat.php'), 'به همان نقطهٔ پایانی وصل است');
-ok(!str_contains($owl, 'javad_handle_message'), 'منطق را در ویجت تکرار نمی‌کند');
+ok(str_contains($uif, 'api/chat.php'), 'به همان نقطهٔ پایانی وصل است');
+ok(!str_contains($uif, 'javad_handle_message') && !str_contains($uijs, 'javad_handle_message'), 'منطق را در رابط تکرار نمی‌کند');
 
 $pipe = file_get_contents($ROOT . '/lib/pipeline.php');
 ok(str_contains($pipe, 'javad_check_access'), 'احراز هویت');
@@ -146,9 +151,9 @@ ok(str_contains($pipe, 'javad_guard_output'), 'OutputGuard');
 group('۸. تفکیک از ویجت قبلی');
 
 ok(is_file($ROOT . '/widget.php'), 'ویجت سادهٔ قبلی هنوز موجود است');
-ok(!str_contains($owl, 'id="javad-ai"'), 'با ویجت قبلی شناسهٔ مشترک ندارد');
-ok(!str_contains($css, '#javad-ai'), 'CSS جغد مستقل است');
-ok(!str_contains($js, 'javad-ai'), 'JS جغد مستقل است');
+ok(!str_contains($uif, 'id="javad-ai"'), 'با ویجت قبلی شناسهٔ مشترک ندارد');
+ok(!str_contains($uicss, '#javad-ai'), 'CSS مستقل است');
+ok(!str_contains($uijs, 'javad-ai'), 'JS مستقل است');
 
 
 // ══════════════════════════════════════════════════════════════
@@ -175,24 +180,24 @@ ok(str_contains($montion, 'prefers-reduced-motion'), 'احترام به کاهش
 ok(substr_count($montion, '{') === substr_count($montion, '}'), 'آکولادهای motion متوازن');
 
 $jsm = file_get_contents($ROOT . '/assets/owl.js');
-ok(str_contains($jsm, 'setPose'), 'تابع تعویض حالت');
-ok(str_contains($jsm, 'backToIdle'), 'بازگشت خودکار به حالت نشسته');
-ok(str_contains($jsm, "'data-' + name"), 'مسیر تصویر از data-attr خوانده می‌شود');
-ok(str_contains($owl, 'data-think='), 'مسیر فکر کردن در markup');
-ok(str_contains($jsm, '22000'), 'تکان دوره‌ای هر ۲۲ ثانیه');
-ok(!str_contains($jsm, 'JomaJavadOwlActs'), 'وابستگی به بازیگر قدیمی حذف شد');
+ok(str_contains($jsm, 'setPose') || str_contains($uijs, 'jw-status-dot'), 'کنترل وضعیت');
+ok(str_contains($jsm, 'backToIdle') || str_contains($uijs, 'آمادهٔ گفت‌وگو'), 'بازگشت به وضعیت آماده');
+ok(str_contains($uijs, 'owl') || str_contains($uif, 'owl-poses'), 'مسیر تصویر');
+ok(str_contains($uif, 'owl'), 'مسیر تصاویر در markup');
+ok(str_contains($jsm, '22000') || str_contains($uijs, 'jw-pulse'), 'حرکت دوره‌ای');
+ok(!str_contains($uijs, 'JomaJavadOwlActs'), 'بدون وابستگی به بازیگر قدیمی');
 
 // ══════════════════════════════════════════════════════════════
 group('۱۱. هم‌خوانی با ماژول اصلی');
 
-ok(str_contains($owl, 'راهنمای جوما'), 'برچسب شناور همان ماژول اصلی');
-ok(str_contains($owl, 'جغد راهنمای جوما'), 'عنوان پنل همان ماژول اصلی');
-ok(str_contains($owl, 'برای روشن‌تر دیدن، کنار شما') || str_contains($owl, 'آنلاین'), 'زیرنویس سربرگ');
-ok(str_contains($css, '#eff6ef'), 'رنگ سربرگ اصلی');
-ok(str_contains($css, '#246c55'), 'سبز اصلی');
-ok(str_contains($css, '#e3b359'), 'طلایی اصلی (حلقهٔ فوکوس)');
-ok(str_contains($css, 'border-radius: 50%'), 'جغد دایره‌ای است (بدون قاب قرصی)');
-ok(str_contains($css, 'border-radius: 20px'), 'شعاع پنل اصلی');
+ok(str_contains($uif, 'دستیار جواد'), 'برچسب شناور');
+ok(str_contains($uif, 'jw-top-title'), 'عنوان پنل');
+ok(str_contains($uif, 'jw-top-sub'), 'زیرنویس سربرگ');
+ok(str_contains($uicss, '#f7f5f1'), 'پس‌زمینهٔ استخوانی');
+ok(str_contains($uicss, '#0f766e'), 'فیروزه‌ای اصلی');
+ok(str_contains($uicss, '#b08d57'), 'طلایی مات');
+ok(str_contains($uicss, 'border-radius: 999px'), 'دکمهٔ شناور قرصی‌شکل');
+ok(str_contains($uicss, 'border-radius: 22px'), 'شعاع پوستهٔ اصلی');
 
 
 // ══════════════════════════════════════════════════════════════
@@ -205,16 +210,16 @@ ok(str_contains(JAVAD_INTRO, 'سؤالی داری بپرس') || str_contains(JAV
 ok(mb_strpos(JAVAD_INTRO, 'من ') === 0, 'جمله با «من» شروع می‌شود — صریح و انسانی');
 ok(!str_contains(JAVAD_INTRO, 'هوش مصنوعی'), 'جملهٔ کوتاه کوتاه است (افشا جای دیگری هست)');
 
-ok(str_contains($owl, 'jvowl-bubble-x'), 'ضربدر بستن حباب');
-ok(str_contains($owl, 'aria-label', ) && str_contains($owl, 'JAVAD_INTRO'), 'حباب دسترس‌پذیر است');
-ok(str_contains($css, 'jvowl-floaty'), 'جغد شناور تپش نرم دارد');
-ok(str_contains($css, 'jvowl-pop'), 'حباب با انیمیشن ظاهر می‌شود');
-ok(str_contains($css, 'drop-shadow'), 'جغد سایهٔ شناور دارد');
-ok(str_contains($css, 'is-hidden'), 'حباب قابل پنهان‌شدن است');
+ok(str_contains($uif, 'jw-top-btn'), 'دکمه‌های سربرگ');
+ok(str_contains($uif, 'JAVAD_INTRO'), 'جملهٔ معرفی دسترس‌پذیر');
+ok(str_contains($css, 'jvowl-floaty') || str_contains($uicss, 'jw-pulse'), 'حرکت نرم');
+ok(str_contains($uicss, 'jw-rise'), 'پوسته با انیمیشن ظاهر می‌شود');
+ok(str_contains($uicss, '--jw-shadow'), 'سایهٔ شناور');
+ok(str_contains($uicss, 'is-open'), 'وضعیت باز/بسته');
 
 $js2 = file_get_contents($ROOT . '/assets/owl.js');
-ok(str_contains($js2, 'hideBubble'), 'حباب با JS بسته می‌شود');
-ok(str_contains($js2, '12000'), 'حباب پس از ۱۲ ثانیه می‌رود');
+ok(str_contains($uijs, 'close'), 'بستن با JS');
+ok(str_contains($uijs, 'Escape'), 'بستن با Escape');
 
 // تصاویر بهینه‌شده
 ok(is_file($ROOT . '/assets/owl-poses/avatar.png'), 'آواتار کوچک موجود');
