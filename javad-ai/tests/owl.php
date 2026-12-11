@@ -48,12 +48,12 @@ group('۱. چهره جغد — عناصر اصلی');
 
 $owl = file_get_contents($ROOT . '/owl.php');
 ok(str_contains($owl, 'jvowl-fab'), 'دکمه شناور جغد وجود دارد');
-ok(str_contains($owl, 'jvowl-head-badge'), 'آواتار جغد در سربرگ');
-ok(str_contains($owl, 'جغدِ کلینیک'), 'نام نمایشی جغد');
+ok(str_contains($owl, 'jvowl-stage'), 'صحنهٔ جغد در سربرگ');
+ok(str_contains($owl, 'جغد راهنمای جوما'), 'نام نمایشی جغد (همان ماژول اصلی)');
 ok(str_contains($owl, 'آنلاین'), 'نشانگر آنلاین');
-ok(str_contains($owl, 'jvowl-nudge'), 'پیام خوش‌آمد کوچک');
-ok(str_contains($owl, 'jvowl-dot'), 'نقطهٔ تپنده روی دکمه');
-ok(str_contains($owl, '<svg'), 'جغد به‌صورت SVG درون‌خطی');
+ok(str_contains($owl, 'راهنمای جوما'), 'برچسب دکمهٔ شناور');
+ok(str_contains($owl, 'owl-poses/avatar.png'), 'آواتار جغد واقعی (PNG اصلی)');
+ok(str_contains($owl, 'owl-acts.js'), 'بازیگر پوزها بار می‌شود');
 ok(!str_contains($owl, 'src="http'), 'هیچ منبع بیرونی برای تصویر');
 
 // ══════════════════════════════════════════════════════════════
@@ -90,11 +90,11 @@ $css = file_get_contents($ROOT . '/assets/owl.css');
 ok(str_contains($css, '.jvowl-fab'), 'کلاس دکمه');
 ok(str_contains($css, '[data-side="left"]'), 'حالت چپ');
 ok(str_contains($css, '[data-side="right"]'), 'حالت راست');
-ok(str_contains($css, 'jvowl-pulse'), 'انیمیشن تپش');
+ok(str_contains(file_get_contents($ROOT.'/assets/owl-acts.css'), 'oa-welcome'), 'انیمیشن پوزها موجود');
 ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
 ok(str_contains($css, '100dvh'), 'تمام‌صفحه در موبایل');
 ok(str_contains($css, 'max-width: 480px'), 'نقطه شکست موبایل');
-ok(str_contains($css, '#0d9488'), 'پالت فیروزه‌ای سایت');
+ok(str_contains($css, '#246c55'), 'پالت سبز ماژول اصلی');
 ok(str_contains($css, '#091424'), 'پالت سرمه‌ای سایت');
 ok(str_contains($css, 'font-size: 16px'), 'جلوگیری از زوم iOS');
 ok(!str_contains($css, 'position:fixed;top'), 'بدون جای‌گذاری سخت ناخواسته');
@@ -115,7 +115,7 @@ ok(str_contains($js, "'X-Requested-With'"), 'هدر AJAX');
 ok(str_contains($js, 'Escape'), 'بستن با Esc');
 ok(str_contains($js, 'preventDefault'), 'جلوگیری از ارسال فرم');
 ok(str_contains($js, "e.isComposing"), 'پشتیبانی از IME');
-ok(str_contains($js, 'jvowl_seen'), 'پیام خوش‌آمد یک‌بار');
+ok(str_contains($js, "act('welcome')"), 'ژست خوش‌آمد اجرا می‌شود');
 ok(str_contains($js, 'aria-label'), 'دسترس‌پذیری');
 ok(str_contains($js, 'risk === ') || str_contains($js, "'crisis'"), 'مسیر بحران جدا');
 
@@ -150,8 +150,56 @@ ok(!str_contains($owl, 'id="javad-ai"'), 'با ویجت قبلی شناسهٔ م
 ok(!str_contains($css, '#javad-ai'), 'CSS جغد مستقل است');
 ok(!str_contains($js, 'javad-ai'), 'JS جغد مستقل است');
 
+
 // ══════════════════════════════════════════════════════════════
-group('۹. پاک‌سازی');
+group('۱۰. پوزهای واقعی جغد (از ماژول JoMa)');
+
+$poses = ['greeting','listening','curious','thinking','answering','encouraging'];
+foreach ($poses as $pz) {
+    $f = $ROOT . '/assets/owl-poses/' . $pz . '.png';
+    ok(is_file($f), "پوز $pz موجود است");
+    ok(is_file($f) && filesize($f) > 100000, "پوز $pz حجم واقعی دارد (" . (is_file($f) ? round(filesize($f)/1024) : 0) . " KB)");
+}
+ok(is_file($ROOT . '/assets/owl-poses/avatar.png'), 'آواتار جغد موجود است');
+
+$acts = file_get_contents($ROOT . '/assets/owl-acts.js');
+ok(str_contains($acts, "'greeting'"), 'نگاشت welcome → greeting');
+ok(str_contains($acts, "'listening'"), 'نگاشت listen → listening');
+ok(str_contains($acts, "'thinking'"), 'نگاشت think → thinking');
+ok(str_contains($acts, "'answering'"), 'نگاشت guide → answering');
+ok(str_contains($acts, "'encouraging'"), 'نگاشت finish → encouraging');
+ok(str_contains($acts, 'pointermove'), 'چشم‌ها اشاره‌گر را دنبال می‌کنند');
+ok(str_contains($acts, 'pupils[i].style.transform'), 'حرکت مردمک');
+ok(str_contains($acts, 'oa-master'), 'لایهٔ چشم فقط روی پوز اصلی');
+ok(str_contains($acts, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
+ok(!preg_match('#https?://(?!www\.w3\.org)#', $acts), 'بدون آدرس مطلق بیرونی (به‌جز namespace SVG)');
+ok(substr_count($acts, '{') === substr_count($acts, '}'), 'آکولادهای بازیگر متوازن');
+
+// شناسه یکتا برای چند نمونه
+ok(str_contains($acts, "var prefix = 'oa' + (++count) + '-'"), 'شناسه‌ها یکتا می‌شوند');
+
+// حرکت‌ها در CSS
+$oaCss = file_get_contents($ROOT . '/assets/owl-acts.css');
+foreach (['oa-welcome','oa-listen','oa-curious','oa-think','oa-insight','oa-guide','oa-finish','oa-glance','oa-look','oa-blink'] as $kf) {
+    ok(str_contains($oaCss, $key0 = $kf), "انیمیشن $kf تعریف شده");
+}
+ok(str_contains($oaCss, '.jvowl-panel .oa-stage'), 'پوزها در محدودهٔ پنل — بدون سرریز');
+ok(str_contains($oaCss, 'aspect-ratio: 912 / 1136'), 'نسبت تصویر اصلی حفظ شد');
+
+// ══════════════════════════════════════════════════════════════
+group('۱۱. هم‌خوانی با ماژول اصلی');
+
+ok(str_contains($owl, 'راهنمای جوما'), 'برچسب شناور همان ماژول اصلی');
+ok(str_contains($owl, 'جغد راهنمای جوما'), 'عنوان پنل همان ماژول اصلی');
+ok(str_contains($owl, 'برای روشن‌تر دیدن، کنار شما') || str_contains($owl, 'آنلاین'), 'زیرنویس سربرگ');
+ok(str_contains($css, '#eff6ef'), 'رنگ سربرگ اصلی');
+ok(str_contains($css, '#246c55'), 'سبز اصلی');
+ok(str_contains($css, '#e3b359'), 'طلایی اصلی (حلقهٔ فوکوس)');
+ok(str_contains($css, 'border-radius: 40px'), 'شعاع دکمه اصلی');
+ok(str_contains($css, 'border-radius: 20px'), 'شعاع پنل اصلی');
+
+// ══════════════════════════════════════════════════════════════
+group('۱۲. پاک‌سازی');
 
 function rmrf4(string $d): void
 {

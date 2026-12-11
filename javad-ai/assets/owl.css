@@ -1,255 +1,215 @@
 /* =====================================================================
    Javad AI — ماژول «جغد»
    ---------------------------------------------------------------------
-   چهره و کاربری جغد می‌ماند؛ موتور عوض می‌شود.
-   این فایل مستقل از chat.css کار می‌کند (کلاس‌ها با پیشوند jvowl-).
+   چهره و کاربری جغد JoMa دست‌نخورده؛ موتور گفت‌وگو جدید.
+   پالت، شعاع‌ها و حس بصری از ماژول اصلی گرفته شده‌اند تا کاربر
+   متوجه تغییر ظاهر نشود.
+
+   کلاس‌ها با پیشوند jvowl- و oa- — هیچ سرریزی به استایل سایت ندارد.
    ===================================================================== */
 
 .jvowl-root {
   --o-navy: #091424;
-  --o-navy2: #0f172a;
-  --o-blue: #0284c7;
-  --o-teal: #0d9488;
-  --o-teal-l: #14b8a6;
-  --o-gold: #d97706;
-  --o-gold-l: #f59e0b;
-  --o-bg: #f8fafc;
+  --o-ink: #294c41;          /* رنگ متن اصلی جغد */
+  --o-ink-soft: #476f5d;
+  --o-green: #246c55;        /* دکمهٔ اصلی جغد */
+  --o-green-l: #5d9979;
+  --o-green-pale: #eff6ef;   /* سربرگ جغد */
+  --o-green-pale2: #f1f7f1;
+  --o-border: #e2eee5;
+  --o-border2: #dceae0;
+  --o-gold: #e3b359;
+  --o-gold-deep: #d3ae6c;
+  --o-muted: #829a89;
   --o-card: #ffffff;
-  --o-muted: #64748b;
-  --o-border: #e2e8f0;
 
   position: fixed;
   z-index: 9998;
-  font-family: Vazirmatn, "IRANSans", Tahoma, sans-serif;
+  font-family: Tahoma, "Segoe UI", Vazirmatn, sans-serif;
   direction: rtl;
   text-align: right;
-  line-height: 1.85;
+  line-height: 1.9;
 }
-.jvowl-root[data-side="left"]  { left: 20px;  right: auto; }
-.jvowl-root[data-side="right"] { right: 20px; left: auto;  }
-.jvowl-root[data-lift] { bottom: var(--o-bottom, 20px); }
+.jvowl-root[data-side="left"]  { left: 22px;  right: auto; }
+.jvowl-root[data-side="right"] { right: 22px; left: auto;  }
 
 .jvowl-root *, .jvowl-root *::before, .jvowl-root *::after { box-sizing: border-box; }
+.jvowl-root button, .jvowl-root a { font: inherit; }
+.jvowl-root button { cursor: pointer; }
+.jvowl-root button:focus-visible,
+.jvowl-root a:focus-visible { outline: 3px solid var(--o-gold); outline-offset: 2px; }
 
-/* ── دکمه شناور جغد ─────────────────────────────────────────────── */
+/* ── دکمهٔ شناور جغد ─────────────────────────────────────────────── */
 .jvowl-fab {
-  position: relative;
-  width: 66px;
-  height: 66px;
-  padding: 0;
-  border: 2px solid rgba(20, 184, 166, .35);
-  border-radius: 50%;
-  background: linear-gradient(140deg, #12324f 0%, var(--o-navy) 100%);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 10px 28px rgba(9, 20, 36, .34);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px 5px 16px;
+  border: 1px solid var(--o-border);
+  border-radius: 40px;
+  background: #fff;
+  color: var(--o-ink-soft);
+  font-size: 11px;
+  box-shadow: 0 8px 30px rgba(36, 74, 59, .14);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
 .jvowl-fab:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 16px 36px rgba(9, 20, 36, .42);
-  border-color: rgba(20, 184, 166, .8);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(36, 74, 59, .2);
+  border-color: var(--o-green-l);
 }
-.jvowl-fab:focus-visible { outline: 3px solid var(--o-gold-l); outline-offset: 4px; }
-.jvowl-fab svg { width: 46px; height: 46px; display: block; }
-.jvowl-fab .jvowl-dot {
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline-end: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--o-teal-l);
-  border: 2.5px solid var(--o-navy);
-  animation: jvowl-pulse 2.4s ease-in-out infinite;
+.jvowl-fab img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
 }
-@keyframes jvowl-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.18); opacity: .72; }
-}
+.jvowl-fab-label { white-space: nowrap; }
 
-/* ── برچسب کوچک کنار جغد (اولین بار) ──────────────────────────── */
-.jvowl-nudge {
-  position: absolute;
-  inset-block-end: 78px;
-  inset-inline-start: 0;
-  width: max-content;
-  max-width: 230px;
-  padding: 9px 13px;
-  background: var(--o-card);
-  border: 1px solid var(--o-border);
-  border-radius: 12px;
-  color: #1e293b;
-  font-size: 12px;
-  box-shadow: 0 8px 22px rgba(9, 20, 36, .14);
-  animation: jvowl-nudge-in .4s ease both;
-}
-.jvowl-nudge::after {
-  content: "";
-  position: absolute;
-  inset-block-end: -6px;
-  inset-inline-start: 22px;
-  width: 11px;
-  height: 11px;
-  background: var(--o-card);
-  border-inline-end: 1px solid var(--o-border);
-  border-block-end: 1px solid var(--o-border);
-  transform: rotate(45deg);
-}
-.jvowl-nudge button {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-end: 4px;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-@keyframes jvowl-nudge-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
-}
+/* ── دعوت خودکار — همان رفتار ماژول اصلی ──────────────────────── */
+.jvowl-root.is-open .jvowl-fab { display: none; }
 
 /* ── پنل ─────────────────────────────────────────────────────────── */
 .jvowl-panel {
   position: absolute;
-  inset-block-end: 0;
-  width: 384px;
-  max-width: calc(100vw - 32px);
-  height: 574px;
-  max-height: calc(100vh - 44px);
+  bottom: 78px;
+  width: min(410px, calc(100vw - 24px));
+  max-height: min(690px, calc(100dvh - 105px));
   display: none;
   flex-direction: column;
-  background: var(--o-card);
-  border: 1px solid var(--o-border);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 24px 56px rgba(9, 20, 36, .26);
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #dfebe2;
+  border-radius: 20px;
+  box-shadow: 0 18px 55px rgba(33, 67, 55, .19);
 }
 .jvowl-root[data-side="left"]  .jvowl-panel { left: 0;  right: auto; }
 .jvowl-root[data-side="right"] .jvowl-panel { right: 0; left: auto;  }
 .jvowl-root.is-open .jvowl-panel { display: flex; }
-.jvowl-root.is-open .jvowl-fab { display: none; }
-.jvowl-root.is-open .jvowl-nudge { display: none; }
 
-/* ── سربرگ با جغد ───────────────────────────────────────────────── */
+/* ── سربرگ با صحنهٔ جغد ─────────────────────────────────────────── */
 .jvowl-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 13px 15px;
-  background: linear-gradient(135deg, var(--o-navy) 0%, #12324f 100%);
-  color: #fff;
+  gap: 7px;
+  min-height: 125px;
+  padding: 8px 12px;
+  background: var(--o-green-pale);
+  border-block-end: 1px solid #e0ece1;
 }
-.jvowl-head-badge {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(20, 184, 166, .16);
-  border: 1.5px solid rgba(20, 184, 166, .45);
+.jvowl-stage {
+  width: 100px;
+  flex: none;
 }
-.jvowl-head-badge svg { width: 30px; height: 30px; display: block; }
-.jvowl-head-text { flex: 1; min-width: 0; }
+.jvowl-head-text { min-width: 0; flex: 1; }
 .jvowl-head-title {
-  margin: 0;
-  font-size: 13.5px;
+  margin: 0 0 7px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.5;
+  color: var(--o-ink);
 }
 .jvowl-head-sub {
-  margin: 2px 0 0;
-  font-size: 10.5px;
-  color: rgba(226, 232, 240, .8);
-  line-height: 1.6;
+  margin: 0;
+  font-size: 10px;
+  color: var(--o-muted);
+  line-height: 1.7;
 }
-.jvowl-head-sub b { color: var(--o-teal-l); font-weight: 600; }
+.jvowl-head-sub b { color: var(--o-green); font-weight: 700; }
 .jvowl-close {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(226, 232, 240, .22);
-  border-radius: 9px;
+  align-self: flex-start;
+  border: 0;
   background: transparent;
-  color: #e2e8f0;
-  font-size: 17px;
+  color: #6b8d7c;
+  font-size: 24px;
   line-height: 1;
-  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
 }
-.jvowl-close:hover { background: rgba(226, 232, 240, .12); }
+.jvowl-close:hover { background: rgba(36, 108, 85, .08); }
 
 /* ── نوار افشا ───────────────────────────────────────────────────── */
 .jvowl-disclosure {
   margin: 0;
-  padding: 8px 13px;
-  background: #fffbeb;
-  border-block-end: 1px solid #fde68a;
-  color: #92400e;
+  padding: 9px 14px;
+  background: #fff8e9;
+  border-block-end: 1px solid #f0e2c4;
+  color: #6b5a38;
   font-size: 10.5px;
-  line-height: 1.75;
+  line-height: 1.85;
 }
 
 /* ── گفت‌وگو ─────────────────────────────────────────────────────── */
 .jvowl-log {
   flex: 1;
+  min-height: 150px;
   overflow-y: auto;
-  padding: 13px;
-  background: var(--o-bg);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 9px;
   scroll-behavior: smooth;
 }
 .jvowl-msg {
-  max-width: 87%;
-  padding: 9px 12px;
-  border-radius: 13px;
-  font-size: 12.5px;
-  line-height: 1.9;
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 15px;
+  font-size: 12px;
+  line-height: 2.05;
   white-space: pre-wrap;
   word-break: break-word;
-  animation: jvowl-in .2s ease both;
+  animation: jvowl-in .22s ease both;
 }
 @keyframes jvowl-in {
   from { opacity: 0; transform: translateY(5px); }
   to   { opacity: 1; transform: none; }
 }
+/* پیام جغد — سبز روشن، گوشهٔ راست‌بالا */
 .jvowl-msg--bot {
   align-self: flex-start;
-  background: var(--o-card);
-  border: 1px solid var(--o-border);
-  color: #1e293b;
-  border-start-start-radius: 3px;
+  background: #eef6ef;
+  color: #345c4c;
+  border-radius: 15px 15px 3px 15px;
 }
+/* پیام کاربر — آبی‌خاکستری، گوشهٔ چپ */
 .jvowl-msg--user {
   align-self: flex-end;
-  background: var(--o-blue);
-  color: #fff;
-  border-start-end-radius: 3px;
+  background: #e9f0f8;
+  color: #526b81;
+  border-radius: 15px 15px 15px 3px;
 }
+/* نکته/هشدار — همان سبک jg-insight */
+.jvowl-msg--note {
+  align-self: stretch;
+  max-width: 100%;
+  background: #fff8e9;
+  border-inline-end: 3px solid var(--o-gold-deep);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #685e48;
+  font-size: 11.5px;
+}
+/* خطا */
 .jvowl-msg--err {
   align-self: stretch;
   max-width: 100%;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: #fdf2f2;
+  border: 1px solid #f3d2d2;
+  color: #984b4b;
   font-size: 11.5px;
 }
+/* بحران — متمایز و آرام */
 .jvowl-msg--crisis {
   align-self: stretch;
   max-width: 100%;
-  background: #f0fdfa;
-  border: 1px solid #99f6e4;
-  border-inline-start: 4px solid var(--o-teal);
-  color: #134e4a;
+  background: #f0faf4;
+  border: 1px solid #b9e3c9;
+  border-inline-end: 4px solid var(--o-green);
+  border-radius: 12px;
+  padding: 13px 15px;
+  color: #1e4a37;
   font-size: 12px;
 }
 
@@ -258,128 +218,127 @@
   align-self: flex-start;
   display: inline-flex;
   gap: 5px;
-  padding: 11px 14px;
-  background: var(--o-card);
-  border: 1px solid var(--o-border);
-  border-radius: 13px;
-  border-start-start-radius: 3px;
+  padding: 12px 15px;
+  background: #eef6ef;
+  border-radius: 15px 15px 3px 15px;
 }
 .jvowl-typing i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--o-muted);
+  background: var(--o-green-l);
   opacity: .45;
   animation: jvowl-blink 1.1s infinite ease-in-out;
 }
 .jvowl-typing i:nth-child(2) { animation-delay: .17s; }
 .jvowl-typing i:nth-child(3) { animation-delay: .34s; }
 @keyframes jvowl-blink {
-  0%, 60%, 100% { opacity: .32; transform: translateY(0); }
+  0%, 60%, 100% { opacity: .3; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-3px); }
 }
 
 /* ── پیشنهادها ───────────────────────────────────────────────────── */
 .jvowl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .jvowl-chip {
-  padding: 6px 10px;
-  border: 1px solid var(--o-border);
-  border-radius: 999px;
-  background: var(--o-card);
-  color: #334155;
-  font-family: inherit;
-  font-size: 11px;
-  cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
+  padding: 9px 13px;
+  border: 1px solid var(--o-border2);
+  border-radius: 12px;
+  background: #fff;
+  color: #416d59;
+  font-size: 11.5px;
+  text-align: right;
+  line-height: 1.8;
+  transition: background .15s, border-color .15s;
 }
 .jvowl-chip:hover {
-  border-color: var(--o-teal);
-  background: #f0fdfa;
-  color: #0f766e;
+  background: var(--o-green-pale2);
+  border-color: var(--o-green-l);
 }
 
 /* ── ورودی ───────────────────────────────────────────────────────── */
 .jvowl-compose {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  padding: 9px 11px;
-  background: var(--o-card);
-  border-block-start: 1px solid var(--o-border);
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fff;
+  border-block-start: 1px solid #eef2ed;
 }
 .jvowl-input {
   flex: 1;
-  min-height: 40px;
-  max-height: 104px;
-  padding: 9px 11px;
-  border: 1px solid var(--o-border);
-  border-radius: 11px;
-  background: var(--o-bg);
-  color: #1e293b;
+  min-height: 42px;
+  max-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid var(--o-border2);
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: var(--o-ink);
   font-family: inherit;
-  font-size: 12.5px;
-  line-height: 1.75;
+  font-size: 12px;
+  line-height: 1.85;
   resize: none;
   outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
 .jvowl-input:focus {
-  border-color: var(--o-blue);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, .13);
+  border-color: var(--o-green-l);
+  box-shadow: 0 0 0 3px rgba(36, 108, 85, .1);
 }
-.jvowl-input::placeholder { color: #94a3b8; }
+.jvowl-input::placeholder { color: #9aab9e; }
 .jvowl-input:disabled { opacity: .6; }
 .jvowl-send {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 11px;
-  background: var(--o-teal);
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--o-green);
+  border-radius: 10px;
+  background: var(--o-green);
   color: #fff;
   font-size: 15px;
-  cursor: pointer;
   display: grid;
   place-items: center;
   transition: background .15s, opacity .15s;
 }
-.jvowl-send:hover:not(:disabled) { background: var(--o-teal-l); }
+.jvowl-send:hover:not(:disabled) { background: #2d7f63; }
 .jvowl-send:disabled { opacity: .45; cursor: not-allowed; }
-.jvowl-send:focus-visible { outline: 3px solid var(--o-gold-l); outline-offset: 2px; }
 
 /* ── پانویس ──────────────────────────────────────────────────────── */
 .jvowl-foot {
   margin: 0;
-  padding: 6px 11px 8px;
-  background: var(--o-card);
-  border-block-start: 1px solid var(--o-border);
+  padding: 8px 14px 11px;
+  background: #fff;
+  border-block-start: 1px solid #eef2ed;
   color: var(--o-muted);
-  font-size: 9.5px;
-  line-height: 1.6;
+  font-size: 10px;
+  line-height: 1.9;
   text-align: center;
 }
 
 /* ── حالت تعمیر ──────────────────────────────────────────────────── */
 .jvowl-maint {
-  padding: 20px 16px;
-  background: #fffbeb;
-  border-block-end: 1px solid #fde68a;
-  color: #92400e;
+  padding: 22px 16px;
+  background: #fff8e9;
+  border-block-end: 1px solid #f0e2c4;
+  color: #6b5a38;
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 2;
   text-align: center;
 }
 
-/* ── موبایل: تمام‌صفحه ───────────────────────────────────────────── */
+/* ── موبایل ──────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
   .jvowl-root[data-side="left"]  { left: 12px;  right: auto; }
   .jvowl-root[data-side="right"] { right: 12px; left: auto;  }
-  .jvowl-fab { width: 60px; height: 60px; }
-  .jvowl-fab svg { width: 42px; height: 42px; }
-  .jvowl-nudge { max-width: 190px; font-size: 11.5px; }
+  .jvowl-fab { padding: 4px 6px 4px 13px; }
+  .jvowl-fab img { width: 50px; height: 50px; }
+  .jvowl-stage { width: 80px; }
+  .jvowl-head { min-height: 104px; }
   .jvowl-panel {
     position: fixed;
     inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100vw;
     max-width: 100vw;
     height: 100dvh;
@@ -387,18 +346,15 @@
     border-radius: 0;
     border: none;
   }
-  .jvowl-root[data-side="left"]  .jvowl-panel,
-  .jvowl-root[data-side="right"] .jvowl-panel { left: 0; right: 0; }
-  .jvowl-msg { max-width: 93%; font-size: 13px; }
+  .jvowl-msg { max-width: 93%; font-size: 12.5px; }
   .jvowl-input { font-size: 16px; } /* جلوگیری از زوم iOS */
 }
 
 /* ── کاهش انیمیشن ────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .jvowl-root *, .jvowl-root *::before, .jvowl-root *::after {
-    animation-duration: .001ms !important;
-    transition-duration: .001ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
-  .jvowl-fab .jvowl-dot { animation: none; }
 }
