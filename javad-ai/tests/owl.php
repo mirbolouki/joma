@@ -48,12 +48,12 @@ group('۱. چهره جغد — عناصر اصلی');
 
 $owl = file_get_contents($ROOT . '/owl.php');
 ok(str_contains($owl, 'jvowl-fab'), 'دکمه شناور جغد وجود دارد');
-ok(str_contains($owl, 'jvowl-stage'), 'صحنهٔ جغد در سربرگ');
+ok(str_contains($owl, 'jvowl-avatar'), 'آواتار جغد در سربرگ');
 ok(str_contains($owl, 'جغد راهنمای جوما'), 'نام نمایشی جغد (همان ماژول اصلی)');
 ok(str_contains($owl, 'آنلاین'), 'نشانگر آنلاین');
-ok(str_contains($owl, 'راهنمای جوما'), 'برچسب دکمهٔ شناور');
-ok(str_contains($owl, 'owl-poses/avatar.png'), 'آواتار جغد واقعی (PNG اصلی)');
-ok(str_contains($owl, 'owl-acts.js'), 'بازیگر پوزها بار می‌شود');
+ok(str_contains($owl, 'jvowl-bubble'), 'حباب پیام کنار جغد');
+ok(str_contains($owl, 'owl-poses/agent3.png'), 'تصویر جغد با اکسسوری پاسخگویی');
+ok(str_contains($owl, 'JAVAD_INTRO'), 'جملهٔ معرفی از ثابت خوانده می‌شود');
 ok(!str_contains($owl, 'src="http'), 'هیچ منبع بیرونی برای تصویر');
 
 // ══════════════════════════════════════════════════════════════
@@ -195,11 +195,37 @@ ok(str_contains($owl, 'برای روشن‌تر دیدن، کنار شما') || 
 ok(str_contains($css, '#eff6ef'), 'رنگ سربرگ اصلی');
 ok(str_contains($css, '#246c55'), 'سبز اصلی');
 ok(str_contains($css, '#e3b359'), 'طلایی اصلی (حلقهٔ فوکوس)');
-ok(str_contains($css, 'border-radius: 40px'), 'شعاع دکمه اصلی');
+ok(str_contains($css, 'border-radius: 50%'), 'جغد دایره‌ای است (بدون قاب قرصی)');
 ok(str_contains($css, 'border-radius: 20px'), 'شعاع پنل اصلی');
 
+
 // ══════════════════════════════════════════════════════════════
-group('۱۲. پاک‌سازی');
+group('۱۲. جغد پاسخگویی + جملهٔ معرفی');
+
+ok(is_file($ROOT . '/assets/owl-poses/agent3.png'), 'تصویر agent3 موجود است');
+ok(filesize($ROOT . '/assets/owl-poses/agent3.png') > 100000, 'تصویر agent3 حجم واقعی دارد');
+ok(str_contains(JAVAD_INTRO, 'دستیار دکتر میربلوکی'), 'جمله: «دستیار دکتر میربلوکی»');
+ok(str_contains(JAVAD_INTRO, 'سؤالی داری بپرس') || str_contains(JAVAD_INTRO, 'سوالی داری بپرس'), 'جمله: دعوت به پرسیدن');
+ok(mb_strpos(JAVAD_INTRO, 'من ') === 0, 'جمله با «من» شروع می‌شود — صریح و انسانی');
+ok(!str_contains(JAVAD_INTRO, 'هوش مصنوعی'), 'جملهٔ کوتاه کوتاه است (افشا جای دیگری هست)');
+
+ok(str_contains($owl, 'jvowl-bubble-x'), 'ضربدر بستن حباب');
+ok(str_contains($owl, 'aria-label', ) && str_contains($owl, 'JAVAD_INTRO'), 'حباب دسترس‌پذیر است');
+ok(str_contains($css, 'jvowl-floaty'), 'جغد شناور تپش نرم دارد');
+ok(str_contains($css, 'jvowl-pop'), 'حباب با انیمیشن ظاهر می‌شود');
+ok(str_contains($css, 'drop-shadow'), 'جغد سایهٔ شناور دارد');
+ok(str_contains($css, 'is-hidden'), 'حباب قابل پنهان‌شدن است');
+
+$js2 = file_get_contents($ROOT . '/assets/owl.js');
+ok(str_contains($js2, 'hideBubble'), 'حباب با JS بسته می‌شود');
+ok(str_contains($js2, '12000'), 'حباب پس از ۱۲ ثانیه می‌رود');
+
+// تصاویر بهینه‌شده
+ok(is_file($ROOT . '/assets/owl-poses/avatar.png'), 'آواتار کوچک موجود');
+ok(filesize($ROOT . '/assets/owl-poses/avatar.png') < 60000, 'آواتار سبک است (' . round(filesize($ROOT . '/assets/owl-poses/avatar.png')/1024) . ' KB)');
+
+// ══════════════════════════════════════════════════════════════
+group('۱۳. پاک‌سازی');
 
 function rmrf4(string $d): void
 {

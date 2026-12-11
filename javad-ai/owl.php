@@ -44,16 +44,23 @@ $jvAssets = 'javad-ai/assets';
      data-side="<?= $jvSide === 'left' ? 'left' : 'right' ?>"
      dir="rtl" lang="fa">
 
-  <button type="button" class="jvowl-fab" aria-label="باز کردن راهنمای جوما" aria-expanded="false">
-    <img src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png"
-         alt="" width="58" height="58" loading="lazy" decoding="async">
-    <span class="jvowl-fab-label">راهنمای جوما</span>
+  <div class="jvowl-bubble" role="status" id="jvowl-bubble">
+    <button type="button" class="jvowl-bubble-x" aria-label="بستن پیام">×</button>
+    <b>سلام</b> 👋 <?= htmlspecialchars(JAVAD_INTRO, ENT_QUOTES, 'UTF-8') ?>
+  </div>
+
+  <button type="button" class="jvowl-fab" aria-label="<?= htmlspecialchars(JAVAD_INTRO, ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false">
+    <img src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/agent3.png"
+         alt="جغد دستیار جوما" width="86" height="86" loading="lazy" decoding="async">
   </button>
 
   <section class="jvowl-panel" role="dialog" aria-modal="false" aria-labelledby="jvowl-title">
 
     <header class="jvowl-head">
-      <div class="jvowl-stage" aria-hidden="true"></div>
+      <div class="jvowl-avatar" aria-hidden="true">
+        <img src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png"
+             alt="" width="62" height="62" decoding="async">
+      </div>
       <div class="jvowl-head-text">
         <h2 class="jvowl-head-title" id="jvowl-title">جغد راهنمای جوما</h2>
         <p class="jvowl-head-sub"><b>● آنلاین</b> · دستیار هوشمند جواد میربلوکی</p>

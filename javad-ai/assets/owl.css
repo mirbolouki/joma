@@ -39,32 +39,86 @@
 .jvowl-root button:focus-visible,
 .jvowl-root a:focus-visible { outline: 3px solid var(--o-gold); outline-offset: 2px; }
 
-/* ── دکمهٔ شناور جغد ─────────────────────────────────────────────── */
+/* ── دکمهٔ شناور جغد — خودِ جغد، بدون قاب ─────────────────────── */
 .jvowl-fab {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px 5px 16px;
-  border: 1px solid var(--o-border);
-  border-radius: 40px;
-  background: #fff;
-  color: var(--o-ink-soft);
-  font-size: 11px;
-  box-shadow: 0 8px 30px rgba(36, 74, 59, .14);
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  position: relative;
+  display: block;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  filter: drop-shadow(0 10px 24px rgba(9, 20, 36, .32));
+  transition: transform .22s ease, filter .22s ease;
+  animation: jvowl-floaty 4.2s ease-in-out infinite;
 }
 .jvowl-fab:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 36px rgba(36, 74, 59, .2);
-  border-color: var(--o-green-l);
+  transform: scale(1.07);
+  filter: drop-shadow(0 16px 32px rgba(9, 20, 36, .42));
 }
+.jvowl-fab:focus-visible { outline: 3px solid var(--o-gold); outline-offset: 4px; }
 .jvowl-fab img {
-  width: 58px;
-  height: 58px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
-.jvowl-fab-label { white-space: nowrap; }
+@keyframes jvowl-floaty {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+/* ── حباب پیام کنار جغد ─────────────────────────────────────────── */
+.jvowl-bubble {
+  position: absolute;
+  bottom: 96px;
+  width: max-content;
+  max-width: 250px;
+  padding: 11px 14px;
+  background: #fff;
+  border: 1px solid var(--o-border);
+  border-radius: 14px;
+  color: #345c4c;
+  font-size: 11.5px;
+  line-height: 1.95;
+  box-shadow: 0 10px 28px rgba(33, 67, 55, .16);
+  animation: jvowl-pop .45s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+.jvowl-root[data-side="left"]  .jvowl-bubble { left: 0;  right: auto; }
+.jvowl-root[data-side="right"] .jvowl-bubble { right: 0; left: auto;  }
+.jvowl-bubble b { color: var(--o-green); }
+.jvowl-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-inline-end: 1px solid var(--o-border);
+  border-block-end: 1px solid var(--o-border);
+  transform: rotate(45deg);
+}
+.jvowl-root[data-side="left"]  .jvowl-bubble::after { left: 26px; }
+.jvowl-root[data-side="right"] .jvowl-bubble::after { right: 26px; }
+.jvowl-bubble-x {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9aab9e;
+  font-size: 15px;
+  line-height: 1;
+}
+.jvowl-bubble.is-hidden { display: none; }
+@keyframes jvowl-pop {
+  from { opacity: 0; transform: scale(.85) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
 
 /* ── دعوت خودکار — همان رفتار ماژول اصلی ──────────────────────── */
 .jvowl-root.is-open .jvowl-fab { display: none; }
@@ -100,10 +154,17 @@
   background: var(--o-green-pale);
   border-block-end: 1px solid #e0ece1;
 }
-.jvowl-stage {
-  width: 100px;
-  flex: none;
+.jvowl-stage { width: 100px; flex: none; }
+.jvowl-avatar {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0b1f36;
+  border: 2px solid #d7e6db;
 }
+.jvowl-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .jvowl-head-text { min-width: 0; flex: 1; }
 .jvowl-head-title {
   margin: 0 0 7px;
@@ -329,8 +390,9 @@
 @media (max-width: 480px) {
   .jvowl-root[data-side="left"]  { left: 12px;  right: auto; }
   .jvowl-root[data-side="right"] { right: 12px; left: auto;  }
-  .jvowl-fab { padding: 4px 6px 4px 13px; }
-  .jvowl-fab img { width: 50px; height: 50px; }
+  .jvowl-fab { width: 74px; height: 74px; }
+  .jvowl-bubble { max-width: 200px; font-size: 11px; bottom: 84px; }
+  .jvowl-avatar { flex: 0 0 50px; width: 50px; height: 50px; }
   .jvowl-stage { width: 80px; }
   .jvowl-head { min-height: 104px; }
   .jvowl-panel {
