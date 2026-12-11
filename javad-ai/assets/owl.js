@@ -29,6 +29,7 @@
   var input = root.querySelector('.jvowl-input');
   var sendBtn = root.querySelector('.jvowl-send');
   var stage = root.querySelector('.jvowl-stage');
+  var bubble = root.querySelector('.jvowl-bubble');
 
   var owl = null;
   if (stage && window.JomaJavadOwlActs) {
@@ -37,6 +38,7 @@
 
   var busy = false;
   var lastSentAt = 0;
+  var bubbleTimer = null;
   var typingEl = null;
   var started = false;
 
@@ -87,6 +89,24 @@
     busy = state;
     if (sendBtn) { sendBtn.disabled = state; sendBtn.textContent = state ? '…' : '➤'; }
     if (input) { input.disabled = state; }
+  }
+
+  /* ── حباب کنار جغد ─────────────────────────────────────────────── */
+
+  function hideBubble() {
+    if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
+    if (bubble) { bubble.classList.add('is-hidden'); }
+  }
+
+  if (bubble) {
+    var bx = bubble.querySelector('.jvowl-bubble-x');
+    if (bx) {
+      bx.addEventListener('click', function (e) {
+        e.stopPropagation();
+        hideBubble();
+      });
+    }
+    bubbleTimer = setTimeout(hideBubble, 12000);
   }
 
   /* ── خوش‌آمد ───────────────────────────────────────────────────── */
@@ -193,6 +213,7 @@
 
   function open() {
     root.classList.add('is-open');
+    hideBubble();
     greet();
     setTimeout(function () { if (input) { input.focus(); } }, 60);
   }
