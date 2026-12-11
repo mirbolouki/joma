@@ -28,13 +28,9 @@
   var form = root.querySelector('.jvowl-compose');
   var input = root.querySelector('.jvowl-input');
   var sendBtn = root.querySelector('.jvowl-send');
-  var stage = root.querySelector('.jvowl-stage');
   var bubble = root.querySelector('.jvowl-bubble');
-
-  var owl = null;
-  if (stage && window.JomaJavadOwlActs) {
-    try { owl = window.JomaJavadOwlActs.create(stage, BASE); } catch (e) { owl = null; }
-  }
+  var avatar = root.querySelector('.jvowl-avatar');
+  var avatarImg = avatar ? avatar.querySelector('img') : null;
 
   var busy = false;
   var lastSentAt = 0;
@@ -51,8 +47,63 @@
     return n;
   }
 
+  /* ── حالت‌های جغد ─────────────────────────────────────────────────
+     idle | think | talk
+     تصویر در آواتار پنل عوض می‌شود و فیب جغد هم واکنش کوتاه می‌دهد.   */
+
+  var currentPose = 'idle';
+  var poseTimer = null;
+
+  function setPose(name) {
+    if (!avatar || !avatarImg || currentPose === name) { return; }
+    if (name !== 'idle' && name !== 'think' && name !== 'talk') { return; }
+
+    var src = avatarImg.getAttribute('data-' + name);
+    if (!src) { return; }
+
+    currentPose = name;
+    avatar.setAttribute('data-pose', name);
+
+    if (name === 'idle') {
+      avatarImg.src = src;
+      return;
+    }
+
+    /* تعویض با یک محو کوتاه تا پرش نداشته باشد */
+    avatar.classList.add('is-swap');
+    avatarImg.src = src;
+    setTimeout(function () { avatar.classList.remove('is-swap'); }, 340);
+  }
+
   function act(name) {
-    if (owl && typeof owl.play === 'function') { owl.play(name); }
+    if (name === 'welcome') { setPose('idle'); hop(); return; }
+    if (name === 'think' || name === 'wait') { setPose('think'); return; }
+    if (name === 'guide' || name === 'insight') { setPose('talk'); return; }
+    if (name === 'finish' || name === 'curious') { setPose('idle'); return; }
+    setPose('idle');
+  }
+
+  /* ظاهر شدن مجدد جغد پس از پاسخ */
+  function backToIdle(ms) {
+    clearTimeout(poseTimer);
+    poseTimer = setTimeout(function () { setPose('idle'); }, ms || 6000);
+  }
+
+  /* تکان‌های کوتاه دکمهٔ شناور */
+  function hop() {
+    if (!fab) { return; }
+    fab.classList.remove('is-hop');
+    void fab.offsetWidth;
+    fab.classList.add('is-hop');
+    setTimeout(function () { fab.classList.remove('is-hop'); }, 640);
+  }
+
+  function nod() {
+    if (!fab || root.classList.contains('is-open')) { return; }
+    fab.classList.remove('is-nod');
+    void fab.offsetWidth;
+    fab.classList.add('is-nod');
+    setTimeout(function () { fab.classList.remove('is-nod'); }, 740);
   }
 
   function scrollDown() {
@@ -184,19 +235,23 @@
         if (!data || typeof data.reply !== 'string') {
           act('curious');
           addMsg('err', 'پاسخ نامعتبر دریافت شد. لطفاً دوباره تلاش کنید.');
+          backToIdle(3000);
           return;
         }
         if (data.ok === false) {
           act('curious');
           addMsg('err', data.reply);
+          backToIdle(4000);
           return;
         }
         if (data.risk === 'crisis') {
           act('finish');
           addMsg('crisis', data.reply);
+          backToIdle(9000);
         } else {
           act('guide');
           addMsg('bot', data.reply);
+          backToIdle(6500);
         }
       })
       .catch(function () {
@@ -206,6 +261,7 @@
         addMsg('err',
           'ارتباط برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره بفرستید. ' +
           'اگر وضعیت فوری داری، با ۱۲۳ یا ۱۴۸۰ تماس بگیر.');
+        backToIdle(4000);
       });
   }
 
@@ -253,13 +309,36 @@
     });
   }
 
-  /* جغد وقتی صفحه دیده می‌شود، یک‌بار سرش را تکان می‌دهد */
-  if ('IntersectionObserver' in window && owl) {
+  /* وقتی صفحه دیده می‌شود، جغد یک‌بار سرش را تکان می‌دهد */
+  if ('IntersectionObserver' in window && fab) {
+    var greeted = false;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting && !started) { act('wait'); io.disconnect(); }
+        if (en.isIntersecting && !greeted) {
+          greeted = true;
+          setTimeout(nod, 900);
+          io.disconnect();
+        }
       });
     }, { threshold: 0.4 });
     io.observe(root);
   }
+
+  /* هر ۲۲ ثانیه، اگر پنل بسته است و کاربر فعال است، یک تکان کوتاه */
+  var idleNudge = setInterval(function () {
+    if (root.classList.contains('is-open') || document.hidden) { return; }
+    nod();
+  }, 22000);
+
+  /* نگاه کردن به تصویر: جغد واکنش کوچک می‌دهد */
+  if (fab) {
+    fab.addEventListener('pointerenter', function () {
+      if (!root.classList.contains('is-open')) { hop(); }
+    }, { passive: true });
+  }
+
+  window.addEventListener('pagehide', function () {
+    clearInterval(idleNudge);
+    clearTimeout(poseTimer);
+  });
 })();
