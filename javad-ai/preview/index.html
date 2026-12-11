@@ -3,79 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پیش‌نمایش جغد — دستیار هوشمند جواد میربلوکی</title>
+<title>پیش‌نمایش جغد جوما — دستیار هوشمند جواد میربلوکی</title>
 <link rel="stylesheet" href="../assets/owl.css">
+<link rel="stylesheet" href="../assets/owl-acts.css">
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: #f8fafc;
-    color: #1e293b;
-    font-family: Vazirmatn, Tahoma, sans-serif;
-    line-height: 1.9;
-  }
-  .head {
-    background: linear-gradient(135deg, #091424 0%, #0f172a 55%, #12324f 100%);
-    color: #fff;
-    padding: 34px 24px;
-  }
-  .head-in { max-width: 760px; margin: 0 auto; }
+  body { margin: 0; min-height: 100vh; background: #f7faf8; color: #294c41; font-family: Tahoma, "Segoe UI", sans-serif; line-height: 1.95; }
+  .head { background: linear-gradient(140deg, #12324f 0%, #091424 60%, #0d3b2e 100%); color: #fff; padding: 34px 24px 38px; }
+  .head-in { max-width: 780px; margin: 0 auto; }
+  .tag { display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(227,179,89,.16); border: 1px solid rgba(227,179,89,.45); color: #f0cf94; font-size: 11px; font-weight: 700; }
   .head h1 { margin: 0 0 8px; font-size: 22px; }
-  .head p { margin: 0; font-size: 13px; color: #cbd5e1; }
-  .tag {
-    display: inline-block;
-    margin-bottom: 12px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(20,184,166,.16);
-    border: 1px solid rgba(20,184,166,.45);
-    color: #5eead4;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 28px 24px 140px; }
-  .card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 20px 22px;
-    margin-bottom: 16px;
-  }
-  .card h2 { margin: 0 0 10px; font-size: 15px; color: #0f172a; }
-  .card p, .card li { font-size: 13px; color: #334155; }
+  .head p { margin: 0; font-size: 13px; color: #cbd5d1; }
+  main { max-width: 780px; margin: 0 auto; padding: 26px 24px 150px; }
+  .card { background: #fff; border: 1px solid #e2eee5; border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: #246c55; }
+  .card p, .card li { font-size: 13px; color: #416d59; line-height: 2; }
   .card ul { margin: 8px 0 0; padding-inline-start: 20px; }
-  .warn { background: #fffbeb; border-color: #fde68a; }
-  .warn h2 { color: #92400e; }
-  .ok { background: #f0fdfa; border-color: #99f6e4; }
-  .ok h2 { color: #0f766e; }
-  .arrow { color: #0d9488; font-weight: 800; }
-  code {
-    background: #f1f5f9;
-    padding: 1px 6px;
-    border-radius: 5px;
-    font-size: 12px;
-    direction: ltr;
-    display: inline-block;
-  }
-  .hint {
-    position: fixed;
-    bottom: 92px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    box-shadow: 0 10px 30px rgba(9,20,36,.3);
-    z-index: 9997;
-    animation: bob 2.6s ease-in-out infinite;
-  }
-  @keyframes bob {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(-6px); }
-  }
+  .warn { background: #fff8e9; border-color: #f0e2c4; }
+  .warn h2 { color: #8a6a2f; }
+  code { background: #f1f5f1; padding: 1px 6px; border-radius: 5px; font-size: 12px; direction: ltr; display: inline-block; }
+  .hint { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #12324f; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12.5px; box-shadow: 0 10px 30px rgba(18,50,79,.3); z-index: 9997; animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+  .pose { text-align: center; background: #fbfdfb; border: 1px solid #e2eee5; border-radius: 12px; padding: 8px; }
+  .pose img { width: 100%; height: 96px; object-fit: contain; display: block; }
+  .pose span { display: block; font-size: 10.5px; color: #6b8d7c; margin-top: 4px; }
   @media (max-width: 480px) { .hint { font-size: 11px; padding: 8px 13px; } }
 </style>
 </head>
@@ -84,46 +36,44 @@
 <div class="head">
   <div class="head-in">
     <span class="tag">پیش‌نمایش — بدون اتصال به سرور</span>
-    <h1>جغدِ کلینیک جواد میربلوکی</h1>
-    <p>چهره و کاربری جغد مانده. مغز، دستیار هوشمند جواد است.</p>
+    <h1>جغد راهنمای جوما</h1>
+    <p>چهره و حرکت جغد دست‌نخورده. مغز، دستیار هوشمند جواد میربلوکی است.</p>
   </div>
 </div>
 
 <main>
 
-  <div class="card ok">
-    <h2>این پیش‌نمایش چه چیزی را نشان می‌دهد</h2>
+  <div class="card">
+    <h2>شش پوز جغد — همان تصاویر ماژول اصلی</h2>
+    <p>جغد در طول گفت‌وگو حالتش را عوض می‌کند: از خوش‌آمد تا فکر کردن.</p>
+    <div class="grid">
+      <div class="pose"><img src="../assets/owl-poses/greeting.png" alt=""><span>خوش‌آمد</span></div>
+      <div class="pose"><img src="../assets/owl-poses/listening.png" alt=""><span>گوش دادن</span></div>
+      <div class="pose"><img src="../assets/owl-poses/curious.png" alt=""><span>کنجکاو</span></div>
+      <div class="pose"><img src="../assets/owl-poses/thinking.png" alt=""><span>فکر کردن</span></div>
+      <div class="pose"><img src="../assets/owl-poses/answering.png" alt=""><span>پاسخ دادن</span></div>
+      <div class="pose"><img src="../assets/owl-poses/encouraging.png" alt=""><span>تشویق</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>جغد چه کاری می‌کند</h2>
     <ul>
-      <li>دکمهٔ شناور جغد، جای همیشگی، با نقطهٔ تپندهٔ «آنلاین»</li>
-      <li>پیام کوچک خوش‌آمد که فقط یک‌بار دیده می‌شود</li>
-      <li>پنل گفت‌وگو با آواتار جغد در سربرگ</li>
-      <li>نوار افشای هوش مصنوعی، همیشه دیده می‌شود</li>
-      <li>پیشنهادهای شروع، ورودی، حالت «در حال نوشتن»</li>
+      <li>سرش را با هر حالت تکان می‌دهد — همان انیمیشن‌های ماژول اصلی</li>
+      <li>چشم‌هایش نشانگر ماوس را دنبال می‌کنند</li>
+      <li>با کلیک روی جغد، یک پلک می‌زند</li>
+      <li>هنگام فکر کردن، پوز «thinking» می‌گیرد — دست روی چانه</li>
+      <li>وقتی پاسخ می‌دهد، پوز «answering» — دست بالا</li>
+      <li>اگر شما حرکت را کم کرده باشید، هیچ انیمیشنی اجرا نمی‌شود</li>
     </ul>
   </div>
 
   <div class="card warn">
-    <h2>⚠️ یک چیز مهم دربارهٔ این صفحه</h2>
+    <h2>⚠️ این پیش‌نمایش به سرور وصل نیست</h2>
     <p>
-      این پیش‌نمایش <b>به سرور وصل نیست</b>. اگر پیامی بفرستید، بعد از چند لحظه
-      پیام خطای صادقانه می‌بینید — نه پاسخ ساختگی. این عمدی است: نمی‌خواهم چیزی
-      نشان دهم که در واقعیت کار نمی‌کند.
+      اگر پیامی بفرستید، پاسخ ساختگی نمی‌گیرید — پیام خطای صادقانه می‌گیرید.
+      رفتار مغز را فقط بعد از نصب روی سرور می‌شود سنجید.
     </p>
-    <p>
-      برای آزمون واقعی، ماژول باید روی سایت نصب شود و کلید در
-      <code>panel/config.local.php</code> قرار بگیرد.
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>تغییر نسبت به جغد قبلی</h2>
-    <ul>
-      <li>جغد قبلی: فهرست ثابت سؤال‌ها <span class="arrow">←</span> جغد جدید: گفت‌وگوی آزاد</li>
-      <li>بدون حافظه <span class="arrow">←</span> شش نوبت حافظه در همان نشست</li>
-      <li>هیچ <span class="arrow">←</span> شماره‌گذاری پویا، محدودیت نرخ، محافظ ارسال دوباره</li>
-      <li>— <span class="arrow">←</span> مسیر بحران از کتابخانهٔ شماره‌های تأییدشده</li>
-      <li>— <span class="arrow">←</span> افشای صریح هوش مصنوعی در هر گفت‌وگو</li>
-    </ul>
   </div>
 
 </main>
@@ -133,54 +83,21 @@
 <!-- همان نشانه‌گذاری واقعی ماژول -->
 <div class="jvowl-root" data-jvowl="1" data-side="left" dir="rtl" lang="fa">
 
-  <div class="jvowl-nudge" role="status">
-    <button type="button" aria-label="بستن پیام">×</button>
-    سلام! سؤالی داری؟ من جغدِ کلینیک هستم.
-  </div>
-
-  <button type="button" class="jvowl-fab" aria-label="باز کردن جغد — دستیار هوشمند کلینیک">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="pvOwlBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#12324f"/><stop offset="1" stop-color="#091424"/>
-        </linearGradient>
-        <linearGradient id="pvOwlEye" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/>
-        </linearGradient>
-      </defs>
-      <path d="M13 20 L11 7 L24 14 Z" fill="#0d9488"/>
-      <path d="M51 20 L53 7 L40 14 Z" fill="#0d9488"/>
-      <path d="M32 9c13 0 21 8.5 21 21 0 4-1 7-2.5 9.5C48 45 45 50 41 54c-3 2.6-6 4-9 4s-6-1.4-9-4c-4-4-7-9-9.5-14.5C12 37 11 34 11 30 11 17.5 19 9 32 9Z" fill="url(#pvOwlBody)"/>
-      <circle cx="23" cy="29" r="9.2" fill="#e2e8f0"/><circle cx="41" cy="29" r="9.2" fill="#e2e8f0"/>
-      <circle cx="23" cy="29" r="7.2" fill="url(#pvOwlEye)"/><circle cx="41" cy="29" r="7.2" fill="url(#pvOwlEye)"/>
-      <circle cx="23" cy="29" r="3.6" fill="#091424"/><circle cx="41" cy="29" r="3.6" fill="#091424"/>
-      <circle cx="24.6" cy="27.4" r="1.5" fill="#ffffff"/><circle cx="42.6" cy="27.4" r="1.5" fill="#ffffff"/>
-      <path d="M32 35.5 L35 41 L32 43 L29 41 Z" fill="#14b8a6"/>
-      <path d="M32 47c4 0 7.5 2 9 5.5-2.5 3.4-5.5 5.5-9 5.5s-6.5-2.1-9-5.5C24.5 49 28 47 32 47Z" fill="#0d9488" opacity=".55"/>
-    </svg>
-    <span class="jvowl-dot" aria-hidden="true"></span>
+  <button type="button" class="jvowl-fab" aria-label="باز کردن راهنمای جوما" aria-expanded="false">
+    <img src="../assets/owl-poses/avatar.png" alt="" width="58" height="58">
+    <span class="jvowl-fab-label">راهنمای جوما</span>
   </button>
 
-  <div class="jvowl-panel" role="dialog" aria-modal="false" aria-label="جغد کلینیک">
+  <section class="jvowl-panel" role="dialog" aria-modal="false" aria-labelledby="jvowl-title">
 
-    <div class="jvowl-head">
-      <div class="jvowl-head-badge" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-          <path d="M13 20 L11 7 L24 14 Z" fill="#0d9488"/>
-          <path d="M51 20 L53 7 L40 14 Z" fill="#0d9488"/>
-          <path d="M32 9c13 0 21 8.5 21 21 0 4-1 7-2.5 9.5C48 45 45 50 41 54c-3 2.6-6 4-9 4s-6-1.4-9-4c-4-4-7-9-9.5-14.5C12 37 11 34 11 30 11 17.5 19 9 32 9Z" fill="#0f172a"/>
-          <circle cx="23" cy="29" r="9.2" fill="#e2e8f0"/><circle cx="41" cy="29" r="9.2" fill="#e2e8f0"/>
-          <circle cx="23" cy="29" r="7.2" fill="#d97706"/><circle cx="41" cy="29" r="7.2" fill="#d97706"/>
-          <circle cx="23" cy="29" r="3.6" fill="#091424"/><circle cx="41" cy="29" r="3.6" fill="#091424"/>
-          <path d="M32 35.5 L35 41 L32 43 L29 41 Z" fill="#14b8a6"/>
-        </svg>
-      </div>
+    <header class="jvowl-head">
+      <div class="jvowl-stage" aria-hidden="true"></div>
       <div class="jvowl-head-text">
-        <p class="jvowl-head-title">جغدِ کلینیک</p>
+        <h2 class="jvowl-head-title" id="jvowl-title">جغد راهنمای جوما</h2>
         <p class="jvowl-head-sub"><b>● آنلاین</b> · دستیار هوشمند جواد میربلوکی</p>
       </div>
-      <button type="button" class="jvowl-close" aria-label="بستن گفت‌وگو">×</button>
-    </div>
+      <button type="button" class="jvowl-close" aria-label="بستن راهنما">×</button>
+    </header>
 
     <p class="jvowl-disclosure">
       ⚠️ این گفت‌وگو با یک دستیار هوش مصنوعی است، نه دکتر میربلوکی. پاسخ‌ها جایگزین ارزیابی تخصصی نیستند.
@@ -194,12 +111,17 @@
     </form>
 
     <p class="jvowl-foot">
-      پاسخ‌ها با هوش مصنوعی ساخته می‌شوند. در وضعیت اورژانسی: ۱۲۳ یا ۱۴۸۰.
+      پاسخ‌ها با هوش مصنوعی ساخته می‌شوند و جایگزین ارزیابی متخصص نیستند.
+      اورژانس اجتماعی ۱۲۳ · صدای مشاور ۱۴۸۰
     </p>
 
-  </div>
+  </section>
 </div>
 
+<script>
+window.JAVAD_OWL_CFG = { endpoint: 'api/chat.php', csrf: 'preview', base: '../assets/' };
+</script>
+<script src="../assets/owl-acts.js"></script>
 <script src="../assets/owl.js"></script>
 </body>
 </html>

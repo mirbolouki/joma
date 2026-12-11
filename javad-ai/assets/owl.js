@@ -1,9 +1,14 @@
 /* =====================================================================
-   Javad AI — اسکریپت ماژول «جغد»
+   Javad AI — رفتار ماژول «جغد»
    ---------------------------------------------------------------------
-   چهره: جغد. موتور: دستیار جواد.
-   هیچ کلید، نام Provider یا آدرس API در این فایل نیست و نخواهد بود.
+   چهره: جغد JoMa. موتور: دستیار جواد.
+   هیچ کلید، نام Provider یا آدرس مطلق در این فایل نیست.
    هیچ متنی در URL نمی‌رود.
+
+   جغد برای هر رخداد یک «ژست» می‌گیرد:
+     welcome  خوش‌آمد        listen  گوش دادن      curious کنجکاو
+     think    فکر کردن        insight بینش          guide   پاسخ دادن
+     finish   پایان           wait    منتظر ماندن
    ===================================================================== */
 (function () {
   'use strict';
@@ -14,21 +19,26 @@
   var cfg = window.JAVAD_OWL_CFG || {};
   var ENDPOINT = cfg.endpoint || 'api/chat.php';
   var CSRF = cfg.csrf || '';
+  var BASE = cfg.base || './';
 
   var panel = root.querySelector('.jvowl-panel');
   var fab = root.querySelector('.jvowl-fab');
-  var nudge = root.querySelector('.jvowl-nudge');
   var closeBtn = root.querySelector('.jvowl-close');
   var log = root.querySelector('.jvowl-log');
   var form = root.querySelector('.jvowl-compose');
   var input = root.querySelector('.jvowl-input');
   var sendBtn = root.querySelector('.jvowl-send');
+  var stage = root.querySelector('.jvowl-stage');
+
+  var owl = null;
+  if (stage && window.JomaJavadOwlActs) {
+    try { owl = window.JomaJavadOwlActs.create(stage, BASE); } catch (e) { owl = null; }
+  }
 
   var busy = false;
   var lastSentAt = 0;
   var typingEl = null;
   var started = false;
-  var nudgeTimer = null;
 
   /* ── ابزارک‌ها ─────────────────────────────────────────────────── */
 
@@ -39,12 +49,17 @@
     return n;
   }
 
+  function act(name) {
+    if (owl && typeof owl.play === 'function') { owl.play(name); }
+  }
+
   function scrollDown() {
     log.scrollTop = log.scrollHeight;
   }
 
   function addMsg(kind, text) {
-    var n = el('div', 'jvowl-msg jvowl-msg--' + kind, text);
+    var map = { bot: 'bot', user: 'user', note: 'note', err: 'err', crisis: 'crisis' };
+    var n = el('div', 'jvowl-msg jvowl-msg--' + (map[kind] || 'bot'), text);
     log.appendChild(n);
     scrollDown();
     return n;
@@ -70,51 +85,33 @@
 
   function lock(state) {
     busy = state;
-    sendBtn.disabled = state;
-    input.disabled = state;
-    sendBtn.textContent = state ? '…' : '➤';
+    if (sendBtn) { sendBtn.disabled = state; sendBtn.textContent = state ? '…' : '➤'; }
+    if (input) { input.disabled = state; }
   }
 
-  function hideNudge() {
-    if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null; }
-    if (nudge && nudge.parentNode) {
-      nudge.parentNode.removeChild(nudge);
-      nudge = null;
-    }
-    try { window.localStorage.setItem('jvowl_seen', '1'); } catch (e) { /* حالت خصوصی */ }
-  }
-
-  if (nudge && !document.querySelector('.jvowl-root.is-open')) {
-    var seen = false;
-    try { seen = window.localStorage.getItem('jvowl_seen') === '1'; } catch (e) { seen = false; }
-    if (seen) {
-      hideNudge();
-    } else {
-      var closeNudge = nudge.querySelector('button');
-      if (closeNudge) { closeNudge.addEventListener('click', hideNudge); }
-      nudgeTimer = setTimeout(hideNudge, 12000);
-    }
-  }
-
-  /* ── شروع گفت‌وگو ──────────────────────────────────────────────── */
+  /* ── خوش‌آمد ───────────────────────────────────────────────────── */
 
   function greet() {
     if (started) { return; }
     started = true;
+    act('welcome');
 
     addMsg('bot',
-      'سلام. من جغدِ کلینیک جواد میربلوکی هستم — یک دستیار هوش مصنوعی، نه خود دکتر.\n' +
-      'می‌توانم دربارهٔ خدمات کلینیک، روند گرفتن نوبت، و تمرین‌هایی که برایت تعیین شده توضیح بدهم.\n' +
-      'تشخیص نمی‌دهم و دارو تجویز نمی‌کنم. اگر وضعیت فوری داری، همین حالا با اورژانس اجتماعی ۱۲۳ تماس بگیر.'
+      'سلام! من جغدِ کلینیک جواد میربلوکی هستم — یک دستیار هوش مصنوعی، نه خود دکتر. ' +
+      'می‌توانم دربارهٔ خدمات کلینیک، روند گرفتن نوبت، و تمرین‌هایی که برایت تعیین شده توضیح بدهم.'
+    );
+
+    addMsg('note',
+      'من تشخیص نمی‌دهم و دارو تجویز نمی‌کنم. این گفت‌وگو جایگزین ارزیابی متخصص نیست. ' +
+      'اگر وضعیت فوری داری، همین حالا با اورژانس اجتماعی ۱۲۳ یا صدای مشاور ۱۴۸۰ تماس بگیر.'
     );
 
     var chips = el('div', 'jvowl-chips');
-    var items = [
+    [
       'چطور نوبت بگیرم؟',
       'تمرین‌هایم را چطور ببینم؟',
       'جلسهٔ اول چطور است؟'
-    ];
-    items.forEach(function (label) {
+    ].forEach(function (label) {
       var b = el('button', 'jvowl-chip', label);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -137,7 +134,7 @@
     if (!text) { return; }
 
     var now = Date.now();
-    if (now - lastSentAt < 400) { return; }   // ضد ارسال دوباره
+    if (now - lastSentAt < 400) { return; }   /* ضد ارسال دوباره */
     lastSentAt = now;
 
     addMsg('user', text);
@@ -145,6 +142,7 @@
     input.style.height = 'auto';
     lock(true);
     showTyping();
+    act('think');
 
     fetch(ENDPOINT, {
       method: 'POST',
@@ -164,40 +162,44 @@
         lock(false);
 
         if (!data || typeof data.reply !== 'string') {
+          act('curious');
           addMsg('err', 'پاسخ نامعتبر دریافت شد. لطفاً دوباره تلاش کنید.');
           return;
         }
         if (data.ok === false) {
+          act('curious');
           addMsg('err', data.reply);
           return;
         }
         if (data.risk === 'crisis') {
+          act('finish');
           addMsg('crisis', data.reply);
         } else {
+          act('guide');
           addMsg('bot', data.reply);
         }
       })
       .catch(function () {
         hideTyping();
         lock(false);
+        act('curious');
         addMsg('err',
           'ارتباط برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره بفرستید. ' +
           'اگر وضعیت فوری داری، با ۱۲۳ یا ۱۴۸۰ تماس بگیر.');
       });
   }
 
-  /* ── رویدادها ─────────────────────────────────────────────────── */
+  /* ── باز و بسته ────────────────────────────────────────────────── */
 
   function open() {
     root.classList.add('is-open');
-    hideNudge();
     greet();
-    setTimeout(function () { input.focus(); }, 60);
+    setTimeout(function () { if (input) { input.focus(); } }, 60);
   }
 
   function close() {
     root.classList.remove('is-open');
-    fab.focus();
+    if (fab) { fab.focus(); }
   }
 
   if (fab) { fab.addEventListener('click', open); }
@@ -226,7 +228,17 @@
 
     input.addEventListener('input', function () {
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 104) + 'px';
+      input.style.height = Math.min(input.scrollHeight, 110) + 'px';
     });
+  }
+
+  /* جغد وقتی صفحه دیده می‌شود، یک‌بار سرش را تکان می‌دهد */
+  if ('IntersectionObserver' in window && owl) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && !started) { act('wait'); io.disconnect(); }
+      });
+    }, { threshold: 0.4 });
+    io.observe(root);
   }
 })();

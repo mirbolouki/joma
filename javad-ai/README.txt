@@ -4,7 +4,10 @@ Javad AI — module for test.mirbolouki.com
 TWO FRONT-ENDS, ONE ENGINE
  widget.php -> plain assistant widget (bottom corner, own look)
  owl.php    -> keep the existing OWL look, replace its brain
-               Use this if the site already has an owl guide module.
+               Uses the REAL owl: 6 poses (greeting/listening/curious/
+               thinking/answering/encouraging), eye tracking, blink, and
+               the exact pose animations from joma-owl-drupal7-1.0.0-rc1.
+               Poses live in assets/owl-poses/ (2.2 MB).
    Replace the old include with:  require_once .../javad-ai/owl.php
    Do NOT delete the old owl files - keep them for instant rollback.
    Preview without a server: open javad-ai/preview/index.html
