@@ -31,7 +31,7 @@ $jvAssets = 'javad-ai/assets';
 ?>
 <!-- ================= Javad AI · جغد — شروع ================= -->
 <link rel="stylesheet" href="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-acts.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-motion.css">
 <style>
   .jvowl-root { bottom: <?= (int)$jvBottom ?>px; z-index: <?= (int)$jvZ ?>; }
 <?php if ($jvHide !== []): ?>
@@ -57,9 +57,12 @@ $jvAssets = 'javad-ai/assets';
   <section class="jvowl-panel" role="dialog" aria-modal="false" aria-labelledby="jvowl-title">
 
     <header class="jvowl-head">
-      <div class="jvowl-avatar" aria-hidden="true">
+      <div class="jvowl-avatar" data-pose="idle" aria-hidden="true">
         <img src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png"
-             alt="" width="62" height="62" decoding="async">
+             alt="" width="62" height="62" decoding="async"
+             data-idle="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png"
+             data-think="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/agent3-think.png"
+             data-talk="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-poses/agent3-talk.png">
       </div>
       <div class="jvowl-head-text">
         <h2 class="jvowl-head-title" id="jvowl-title">جغد راهنمای جوما</h2>
@@ -110,6 +113,5 @@ window.JAVAD_OWL_CFG = {
   base: <?= json_encode($jvAssets . '/', JSON_UNESCAPED_SLASHES) ?>
 };
 </script>
-<script src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl-acts.js"></script>
 <script src="<?= htmlspecialchars($jvAssets, ENT_QUOTES, 'UTF-8') ?>/owl.js" defer></script>
 <!-- ================= Javad AI · جغد — پایان ================= -->

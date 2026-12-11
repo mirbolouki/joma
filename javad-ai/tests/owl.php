@@ -90,7 +90,7 @@ $css = file_get_contents($ROOT . '/assets/owl.css');
 ok(str_contains($css, '.jvowl-fab'), 'کلاس دکمه');
 ok(str_contains($css, '[data-side="left"]'), 'حالت چپ');
 ok(str_contains($css, '[data-side="right"]'), 'حالت راست');
-ok(str_contains(file_get_contents($ROOT.'/assets/owl-acts.css'), 'oa-welcome'), 'انیمیشن پوزها موجود');
+ok(str_contains(file_get_contents($ROOT.'/assets/owl-motion.css'), 'jvowl-float'), 'انیمیشن تحرک موجود');
 ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
 ok(str_contains($css, '100dvh'), 'تمام‌صفحه در موبایل');
 ok(str_contains($css, 'max-width: 480px'), 'نقطه شکست موبایل');
@@ -152,39 +152,35 @@ ok(!str_contains($js, 'javad-ai'), 'JS جغد مستقل است');
 
 
 // ══════════════════════════════════════════════════════════════
-group('۱۰. پوزهای واقعی جغد (از ماژول JoMa)');
+group('۱۰. سه حالت تصویری جغد');
 
-$poses = ['greeting','listening','curious','thinking','answering','encouraging'];
-foreach ($poses as $pz) {
-    $f = $ROOT . '/assets/owl-poses/' . $pz . '.png';
-    ok(is_file($f), "پوز $pz موجود است");
-    ok(is_file($f) && filesize($f) > 100000, "پوز $pz حجم واقعی دارد (" . (is_file($f) ? round(filesize($f)/1024) : 0) . " KB)");
+foreach (['agent3' => 'نشسته', 'agent3-think' => 'فکر کردن', 'agent3-talk' => 'پاسخ دادن'] as $f => $lbl) {
+    $path = $ROOT . '/assets/owl-poses/' . $f . '.png';
+    ok(is_file($path), "تصویر $lbl موجود است");
+    ok(is_file($path) && filesize($path) > 25000, "تصویر $lbl حجم دارد (" . (is_file($path) ? round(filesize($path)/1024) : 0) . " KB)");
 }
-ok(is_file($ROOT . '/assets/owl-poses/avatar.png'), 'آواتار جغد موجود است');
+ok(filesize($ROOT . '/assets/owl-poses/agent3-think.png') < 120000, 'فکر کردن بهینه‌شده');
+ok(filesize($ROOT . '/assets/owl-poses/agent3-talk.png') < 120000, 'پاسخ دادن بهینه‌شده');
 
-$acts = file_get_contents($ROOT . '/assets/owl-acts.js');
-ok(str_contains($acts, "'greeting'"), 'نگاشت welcome → greeting');
-ok(str_contains($acts, "'listening'"), 'نگاشت listen → listening');
-ok(str_contains($acts, "'thinking'"), 'نگاشت think → thinking');
-ok(str_contains($acts, "'answering'"), 'نگاشت guide → answering');
-ok(str_contains($acts, "'encouraging'"), 'نگاشت finish → encouraging');
-ok(str_contains($acts, 'pointermove'), 'چشم‌ها اشاره‌گر را دنبال می‌کنند');
-ok(str_contains($acts, 'pupils[i].style.transform'), 'حرکت مردمک');
-ok(str_contains($acts, 'oa-master'), 'لایهٔ چشم فقط روی پوز اصلی');
-ok(str_contains($acts, 'prefers-reduced-motion'), 'احترام به کاهش انیمیشن');
-ok(!preg_match('#https?://(?!www\.w3\.org)#', $acts), 'بدون آدرس مطلق بیرونی (به‌جز namespace SVG)');
-ok(substr_count($acts, '{') === substr_count($acts, '}'), 'آکولادهای بازیگر متوازن');
+$montion = file_get_contents($ROOT . '/assets/owl-motion.css');
+ok(str_contains($montion, 'jvowl-float'), 'شناوری');
+ok(str_contains($montion, 'jvowl-breathe'), 'نفس کشیدن');
+ok(str_contains($montion, 'jvowl-nod'), 'تکان سر');
+ok(str_contains($montion, 'jvowl-hop'), 'جهش');
+ok(str_contains($montion, 'jvowl-tilt'), 'کج شدن در حالت فکر');
+ok(str_contains($montion, 'jvowl-bob'), 'بالاپایین در حالت پاسخ');
+ok(str_contains($montion, 'jvowl-beacon'), 'چراغ کهربایی فکر');
+ok(str_contains($montion, 'jvowl-swap'), 'محو هنگام تعویض حالت');
+ok(str_contains($montion, 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
+ok(substr_count($montion, '{') === substr_count($montion, '}'), 'آکولادهای motion متوازن');
 
-// شناسه یکتا برای چند نمونه
-ok(str_contains($acts, "var prefix = 'oa' + (++count) + '-'"), 'شناسه‌ها یکتا می‌شوند');
-
-// حرکت‌ها در CSS
-$oaCss = file_get_contents($ROOT . '/assets/owl-acts.css');
-foreach (['oa-welcome','oa-listen','oa-curious','oa-think','oa-insight','oa-guide','oa-finish','oa-glance','oa-look','oa-blink'] as $kf) {
-    ok(str_contains($oaCss, $key0 = $kf), "انیمیشن $kf تعریف شده");
-}
-ok(str_contains($oaCss, '.jvowl-panel .oa-stage'), 'پوزها در محدودهٔ پنل — بدون سرریز');
-ok(str_contains($oaCss, 'aspect-ratio: 912 / 1136'), 'نسبت تصویر اصلی حفظ شد');
+$jsm = file_get_contents($ROOT . '/assets/owl.js');
+ok(str_contains($jsm, 'setPose'), 'تابع تعویض حالت');
+ok(str_contains($jsm, 'backToIdle'), 'بازگشت خودکار به حالت نشسته');
+ok(str_contains($jsm, "'data-' + name"), 'مسیر تصویر از data-attr خوانده می‌شود');
+ok(str_contains($owl, 'data-think='), 'مسیر فکر کردن در markup');
+ok(str_contains($jsm, '22000'), 'تکان دوره‌ای هر ۲۲ ثانیه');
+ok(!str_contains($jsm, 'JomaJavadOwlActs'), 'وابستگی به بازیگر قدیمی حذف شد');
 
 // ══════════════════════════════════════════════════════════════
 group('۱۱. هم‌خوانی با ماژول اصلی');
@@ -203,7 +199,7 @@ ok(str_contains($css, 'border-radius: 20px'), 'شعاع پنل اصلی');
 group('۱۲. جغد پاسخگویی + جملهٔ معرفی');
 
 ok(is_file($ROOT . '/assets/owl-poses/agent3.png'), 'تصویر agent3 موجود است');
-ok(filesize($ROOT . '/assets/owl-poses/agent3.png') > 100000, 'تصویر agent3 حجم واقعی دارد');
+ok(filesize($ROOT . '/assets/owl-poses/agent3.png') > 25000, 'تصویر agent3 بهینه و سالم است');
 ok(str_contains(JAVAD_INTRO, 'دستیار دکتر میربلوکی'), 'جمله: «دستیار دکتر میربلوکی»');
 ok(str_contains(JAVAD_INTRO, 'سؤالی داری بپرس') || str_contains(JAVAD_INTRO, 'سوالی داری بپرس'), 'جمله: دعوت به پرسیدن');
 ok(mb_strpos(JAVAD_INTRO, 'من ') === 0, 'جمله با «من» شروع می‌شود — صریح و انسانی');
