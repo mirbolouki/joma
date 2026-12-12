@@ -16,7 +16,8 @@ Options -Indexes
   RewriteRule ^(knowledge|data|lib|tests|admin)/ - [F,L]
   # ⚠️ diagnostics/ عامدانه مسدود نشده — صفحهٔ عیب‌یابی باید برای مدیر باز باشد.
   #    آن صفحه در PHP با نقش admin یا JAVAD_DIAG_KEY محافظت می‌شود.
-  RewriteRule ^(config\.php|README\.txt) - [F,L]
+  RewriteRule ^(config\.php|config\.local\.php|README\.txt) - [F,L]
+  # 🔒 config.local.php محل کلید API است — هرگز نباید از HTTP خوانده شود
 </IfModule>
 
 # هر فایل دانش‌مانند یا پشتیبان، با هر پسوندی
