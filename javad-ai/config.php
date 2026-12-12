@@ -10,11 +10,44 @@
 
 declare(strict_types=1);
 
+// ── تنظیمات محلی (کلیدها و مسیرها) ────────────────────────────────────
+// این فایل در .gitignore است و هرگز کامیت نمی‌شود.
+// اولویت: javad-ai/config.local.php  ←  panel/config.local.php
+// (دومی برای نصب‌هایی که پنل JOMA هم روی همان هاست دارند)
+foreach ([
+    __DIR__ . '/config.local.php',
+    dirname(__DIR__) . '/panel/config.local.php',
+] as $__cfg) {
+    if (is_file($__cfg)) {
+        require_once $__cfg;
+    }
+}
+unset($__cfg);
+
 // ── مسیر ریشه سامانه (برای استفاده از Gateway موجود) ──────────────────
 if (!defined('JAVAD_ROOT')) {
     define('JAVAD_ROOT', __DIR__);
 }
-// ریشه پروژه‌ای که panel/lib/llm در آن است
+// ── محل موتور مدل (Gateway) ───────────────────────────────────────────
+// این ماژول باید بتواند ***تنها*** روی هاست کار کند، بدون اینکه کل پنل
+// JOMA هم آپلود شده باشد. برای همین یک نسخهٔ مستقل از Gateway همراه
+// خودش هست: javad-ai/lib/llm/
+//
+// ترتیب: اگر نسخهٔ همراه خودش موجود بود از آن استفاده می‌شود؛ در غیر
+// این صورت نسخهٔ پنل (برای نصب‌هایی که پنل هم دارند).
+if (!defined('JAVAD_LLM_DIR')) {
+    $__own = JAVAD_ROOT . '/lib/llm/bootstrap.php';
+    $__panel = dirname(__DIR__) . '/panel/lib/llm/bootstrap.php';
+    if (is_file($__own)) {
+        define('JAVAD_LLM_DIR', JAVAD_ROOT . '/lib/llm');
+    } elseif (is_file($__panel)) {
+        define('JAVAD_LLM_DIR', dirname(__DIR__) . '/panel/lib/llm');
+    } else {
+        define('JAVAD_LLM_DIR', '');
+    }
+    unset($__own, $__panel);
+}
+// ریشه پروژه‌ای که panel/lib/llm در آن است (سازگاری با کد قبلی)
 if (!defined('JAVAD_LIB_ROOT')) {
     define('JAVAD_LIB_ROOT', dirname(__DIR__));
 }
@@ -96,8 +129,14 @@ if (!defined('JAVAD_KNOWLEDGE_MAX_CHARS')) {
     define('JAVAD_KNOWLEDGE_MAX_CHARS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_CHARS') ?: 2400));
 }
 
-// ── بارگذاری Gateway موجود ────────────────────────────────────────────
-require_once JAVAD_LIB_ROOT . '/panel/lib/llm/bootstrap.php';
+// ── بارگذاری موتور مدل ────────────────────────────────────────────────
+// اگر هیچ نسخه‌ای پیدا نشود، به‌جای «خطای مرگبار ۵۰۰» یک موتور خاموش
+// بارگذاری می‌شود تا صفحه‌های عیب‌یابی باز بمانند و پیام روشن بدهند.
+if (JAVAD_LLM_DIR !== '') {
+    require_once JAVAD_LLM_DIR . '/bootstrap.php';
+} else {
+    require_once JAVAD_ROOT . '/lib/llm-stub.php';
+}
 require_once JAVAD_ROOT . '/lib/knowledge.php';
 require_once JAVAD_ROOT . '/lib/provider-test.php';
 require_once JAVAD_ROOT . '/lib/system-prompt.php';

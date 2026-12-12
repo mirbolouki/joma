@@ -437,6 +437,51 @@ ok(str_contains($z, 'هنوز هیچ فایلی روی هاست نگذاشته')
 ok(str_contains($z, '404'), 'عیب‌یابی ۴۰۴ دارد');
 ok(str_contains($z, '500'), 'عیب‌یابی ۵۰۰ دارد');
 
+
+// ── نصب مستقل: نسخهٔ همراه Gateway نباید از نسخهٔ پنل عقب بماند ─────────
+$ownLlm = $ROOT . '/lib/llm';
+$panelLlm = dirname($ROOT) . '/panel/lib/llm';
+ok(is_file($ownLlm . '/bootstrap.php'), 'نسخهٔ همراه موتور مدل موجود است');
+$ownFiles = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($ownLlm, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+    if ($f->isFile()) { $ownFiles[] = str_replace($ownLlm . '/', '', $f->getPathname()); }
+}
+sort($ownFiles);
+ok(count($ownFiles) >= 13, 'موتور مدل کامل کپی شده: ' . count($ownFiles) . ' فایل');
+if (is_dir($panelLlm)) {
+    $panFiles = [];
+    $it2 = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($panelLlm, FilesystemIterator::SKIP_DOTS));
+    foreach ($it2 as $f) {
+        if ($f->isFile()) { $panFiles[] = str_replace($panelLlm . '/', '', $f->getPathname()); }
+    }
+    sort($panFiles);
+    ok($panFiles === $ownFiles, 'فهرست فایل‌های موتور با پنل یکسان است');
+    $drifted = [];
+    foreach ($ownFiles as $rel) {
+        if (is_file($panelLlm . '/' . $rel) && md5_file($ownLlm . '/' . $rel) !== md5_file($panelLlm . '/' . $rel)) {
+            $drifted[] = $rel;
+        }
+    }
+    ok($drifted === [], 'نسخهٔ همراه با پنل یکسان است' . ($drifted === [] ? '' : ' — اختلاف: ' . implode(',', $drifted)));
+}
+
+// ── نصب مستقل: بدون پنل هم نباید ۵۰۰ بدهد ──────────────────────────────
+$cfg = (string)file_get_contents($ROOT . '/config.php');
+ok(str_contains($cfg, 'is_file($__own)'), 'مسیر موتور همراه خودش اول بررسی می‌شود');
+ok(str_contains($cfg, 'llm-stub.php'), 'نبود موتور به موتور خاموش هدایت می‌شود نه خطای مرگبار');
+ok(is_file($ROOT . '/lib/llm-stub.php'), 'فایل موتور خاموش موجود است');
+$stub = (string)file_get_contents($ROOT . '/lib/llm-stub.php');
+ok(str_contains($stub, "'ok' => false"), 'موتور خاموش هرگز موفق گزارش نمی‌کند');
+ok(str_contains($stub, 'engine_missing'), 'کد خطای صریح برمی‌گرداند');
+ok(!preg_match('/api_key|sk-/', $stub), 'موتور خاموش هیچ کلیدی ندارد');
+ok(str_contains($cfg, "config.local.php"), 'فایل تنظیمات محلی بارگذاری می‌شود');
+ok(str_contains($cfg, "'/config.local.php'"), 'مسیر config.local.php داخل خود ماژول هم پشتیبانی می‌شود');
+
+$sc = (string)file_get_contents($ROOT . '/diagnostics/selfcheck.php');
+ok(str_contains($sc, 'JAVAD_LLM_DIR'), 'صفحهٔ بررسی وضعیت موتور را نشان می‌دهد');
+ok(str_contains($sc, 'موتور پیدا نشد'), 'نبود موتور با پیام فارسی توضیح داده می‌شود');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

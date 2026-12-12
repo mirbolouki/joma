@@ -149,7 +149,7 @@ https://YOUR-SITE/envcheck.php?k=REPLACE_WITH_RANDOM_WORD
 
 ## گام ۴ — تنظیم مسیر در PHP
 
-فایل `panel/config.local.php` را باز کنید (اگر نیست، بسازید) و این خط را
+فایل `javad-ai/config.local.php` را باز کنید (اگر نیست، بسازید) و این خط را
 اضافه کنید — با **مسیر واقعی** که در جدول ۲ و ۴ گرفتید:
 
 ```php
@@ -246,7 +246,7 @@ https://YOUR-SITE/javad-ai/diagnostics/knowledge.php
 | ۱۱ | `/javad-ai/.htaccess` | **۴۰۳** | ⬜ | قواعد امنیتی |
 | ۱۲ | `/javad-ai/tests/knowledge.php` | **۴۰۳** | ⬜ | آزمون‌ها |
 | ۱۳ | `/javad-ai/README.txt` | **۴۰۳ یا ۲۰۰** | ⬜ | اگر ۲۰۰ شد، اختلال نیست |
-| ۱۴ | `/panel/config.local.php` | **۴۰۳ یا ۴۰۴** | ⬜ | کلید API |
+| ۱۴ | `/javad-ai/config.local.php` | **۴۰۳ یا ۴۰۴** | ⬜ | کلید API |
 
 ### ۶.۲ مسیرهایی که باید **باز** باشند
 
@@ -301,7 +301,7 @@ https://YOUR-SITE/javad-ai/diagnostics/knowledge.php
 
 اگر چیزی خراب شد:
 
-1. `panel/config.local.php` → خط `JAVAD_KNOWLEDGE_FILE` را بردارید
+1. `javad-ai/config.local.php` → خط `JAVAD_KNOWLEDGE_FILE` را بردارید
 2. فایل `clinic.md` را به جای قبلی برگردانید (اگر لازم بود)
 3. صفحهٔ عیب‌یابی باید «فایل پیدا نشد» یا «داخل Root: بله» نشان دهد
 

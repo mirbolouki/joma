@@ -124,7 +124,7 @@ COEXISTENCE WITH AN EXISTING OWL MODULE
  admin: it asks 4 questions, scans the real page, and returns a verdict.
  It changes nothing.
 
- Placement (put in panel/config.local.php):
+ Placement (put in javad-ai/config.local.php):
     define('JAVAD_SIDE', 'left');            // left | right
     define('JAVAD_LIFT_PX', 72);             // raise above the other widget
     define('JAVAD_Z_INDEX', 9998);
@@ -136,7 +136,7 @@ COEXISTENCE WITH AN EXISTING OWL MODULE
    AI + public         -> only ONE may stay
 
 CONFIGURATION (server only, never commit)
- In panel/config.local.php:
+ In javad-ai/config.local.php:
     define('JOMA_LLM_PROVIDER', 'chabokan');
     define('JOMA_AI_BASE_URL', 'https://ai.chabokan.net/v1');
     define('JOMA_AI_MODEL', '<model confirmed in the real test>');
