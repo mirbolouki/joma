@@ -314,6 +314,18 @@ ok(!str_contains($js, 'تشخیص می‌دهم'), 'ادعای تشخیص ندا
 ok(str_contains($js, 'تشخیص نمی‌دهم'), 'صریحاً می‌گوید تشخیص نمی‌دهم');
 ok(str_contains($js, 'دارو تجویز نمی‌کنم'), 'صریحاً می‌گوید دارو تجویز نمی‌کند');
 
+
+// ── مهار عرض: هیچ بخشی از پاسخ نباید بیرون از کادر بیفتد ──────────────
+$css = (string)file_get_contents($ROOT . '/assets/javad.css');
+ok(str_contains($css, 'overflow-x: hidden'), 'گفت‌وگو اسکرول افقی ندارد');
+ok(preg_match('/\.jw-msg \{[^}]*max-inline-size: 100%/s', $css) === 1,
+   'حباب پاسخ سقف عرض دارد');
+ok(preg_match('/\.jw-msg--bot \{[^}]*max-inline-size/s', $css) === 1,
+   'حباب دستیار سقف عرض مستقل دارد');
+ok(str_contains($css, 'inset-inline-end: clamp('), 'فاصله از لبه در صفحه‌های باریک کم می‌شود');
+ok(str_contains($css, 'min(408px, calc(100vw - 24px))'), 'عرض پنل از عرض صفحه بیشتر نمی‌شود');
+ok(str_contains($css, 'max-width: 100vw'), 'حالت تمام‌صفحه موبایل هم مهار شده');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

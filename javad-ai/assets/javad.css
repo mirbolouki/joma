@@ -92,6 +92,27 @@
 
 .jw-root[data-side="left"] { inset-inline-end: auto; inset-inline-start: 24px; }
 
+/* ── 📐 اصلاح حاشیه در صفحه‌های باریک ────────────────────────────────────
+   پنل ۴۰۸ پیکسل است و ۲۴ پیکسل از لبه فاصله دارد. اگر صفحه از
+   ۴۰۸ + ۴۸ باریک‌تر باشد (تبلت، پنجرهٔ نیمه‌باز، یا صفحه‌ای که نوار
+   کنار دارد)، پنل از لبهٔ چپ/راست بیرون می‌زند و بخشی از متن دیده
+   نمی‌شود.
+
+   قبلاً فقط max-width گذاشته بودم، ولی چون لبهٔ پنل در سمت مقابل
+   ثابت است، با باریک شدن صفحه پنل به بیرون هل داده می‌شد. حالا
+   خودِ لنگر هم متحرک است و در صفحه‌های باریک به لبه می‌چسبد. */
+.jw-root {
+  inset-inline-start: auto;
+  inset-inline-end: clamp(12px, 3vw, 24px);
+}
+.jw-root[data-side="left"] {
+  inset-inline-end: auto;
+  inset-inline-start: clamp(12px, 3vw, 24px);
+}
+.jw-panel {
+  max-width: min(408px, calc(100vw - 24px));
+}
+
 /* ── ۲. دکمهٔ شناور + جملهٔ کنار ویجت — 🔒 اندازه و جایگاه قفل ─────── */
 .jw-launch {
   display: flex;
@@ -402,8 +423,13 @@
 /* ── ۵. فهرست گفت‌وگو ──────────────────────────────────────────────── */
 .jw-log {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  /* 🔒 هرگز اسکرول افقی — اگر محتوایی پهن‌تر شد، می‌شکند نه اینکه
+     از کادر بیرون بزند. قبلاً با CSS سایت میزبان (dir/word-break
+     متفاوت) پیش می‌آمد که بخش راست پاسخ بیرون بماند. */
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding: 18px 16px 14px;
   display: flex;
@@ -522,6 +548,10 @@
 .jw-msg {
   position: relative;
   max-width: 86%;
+  /* 🔒 سه‌گانهٔ مهار عرض: هر کدام در مرورگر/زمینهٔ متفاوتی کار می‌کند */
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-width: 0;
   padding: 12px 15px;
   font-size: 13px;
   font-weight: 500;
@@ -537,6 +567,7 @@
 .jw-msg--bot {
   align-self: flex-start;
   max-width: 91%;
+  max-inline-size: 91%;
   background: linear-gradient(180deg, #fffdf8 0%, var(--jw-cream) 100%);
   border: 1px solid var(--jw-cream-line);
   border-inline-start: 2.5px solid var(--jw-gold-soft);
@@ -548,6 +579,7 @@
 /* پرسش مخاطب — باکس آبی روشن */
 .jw-msg--user {
   align-self: flex-end;
+  max-inline-size: 86%;
   background: linear-gradient(180deg, #f2f7fd 0%, var(--jw-blue-wash) 100%);
   border: 1px solid var(--jw-blue-line);
   border-radius: var(--jw-r-bubble) var(--jw-r-bubble) 5px var(--jw-r-bubble);
@@ -972,7 +1004,8 @@
     inset: 0;
     inset-inline: 0;
     width: auto;
-    max-width: none;
+    /* در حالت تمام‌صفحه هم هیچ لبه‌ای بیرون نمی‌زند */
+    max-width: 100vw;
     height: 100vh;
     height: 100dvh;
     max-height: none;
