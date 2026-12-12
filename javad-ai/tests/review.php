@@ -566,6 +566,40 @@ $addZip = dirname($ROOT) . '/downloads/JAVAD-ADD-SETTINGS.zip';
 ok(is_file($addZip), 'بستهٔ افزودن تنظیمات موجود است');
 ok(filesize($addZip) < 60000, 'بستهٔ افزودن تنظیمات کوچک است (' . round(filesize($addZip) / 1024) . ' KB)');
 
+
+// ── مسیر مطلق دارایی‌ها (جغد بدون ظاهر نشود) ───────────────────────────
+$co = (string)file_get_contents($ROOT . '/lib/coexistence.php');
+ok(str_contains($co, 'function javad_asset_base'), 'تابع مسیر دارایی‌ها موجود است');
+ok(str_contains($co, 'JAVAD_ASSET_BASE'), 'قابل بازنویسی دستی است');
+ok(str_contains($co, "str_starts_with(\$appDir, \$realDoc)"),
+   'مسیر از Document Root واقعی حساب می‌شود');
+ok(str_contains($co, "'/javad-ai/assets'"), 'پیش‌فرض مطلق است');
+$uiSrc = (string)file_get_contents($ROOT . '/ui.php');
+ok(str_contains($uiSrc, 'javad_asset_base()'), 'رابط از تابع مطلق استفاده می‌کند');
+ok(!preg_match("/'base'\s*=>\s*'javad-ai\/assets'/", $uiSrc),
+   'مسیر نسبی سخت‌کدشده حذف شده');
+ok(str_contains($sc, 'مسیر فایل‌های ظاهری'), 'صفحهٔ بررسی مسیر دارایی‌ها را نشان می‌دهد');
+
+
+// ── صفحهٔ آزمایش و نقطهٔ نصب یک‌خطی ────────────────────────────────────
+$demo = (string)file_get_contents($ROOT . '/demo.php');
+ok($demo !== '', 'صفحهٔ آزمایش موجود است');
+ok(str_contains($demo, "require __DIR__ . '/ui.php'"), 'رابط واقعی را بار می‌کند');
+ok(!str_contains($demo, 'llm_call'), 'منطق مدل را تکرار نمی‌کند');
+ok(str_contains($demo, 'اطلاعات مطمئنی ندارم'), 'انتظار fail-closed را توضیح می‌دهد');
+ok(str_contains($demo, 'اورژانس'), 'مسیر بحران را در مثال نشان می‌دهد');
+
+$emb = (string)file_get_contents($ROOT . '/embed.php');
+ok($emb !== '', 'نقطهٔ نصب یک‌خطی موجود است');
+ok(str_contains($emb, "ini_set('display_errors', '0')"), 'هیچ هشداری به JS نمی‌رسد');
+ok(str_contains($emb, 'ob_end_clean()'), 'خروجی نشست در حباب دور ریخته می‌شود');
+ok(str_contains($emb, 'jwMount'), 'تزریق امن در صفحه انجام می‌شود');
+ok(str_contains($emb, "getElementsByTagName('script')"),
+   'تگ‌های script جدا ساخته می‌شوند (innerHTML آن‌ها را اجرا نمی‌کند)');
+ok(!str_contains($emb, 'echo $html'), 'HTML خام چاپ نمی‌شود، JSON می‌شود');
+ok(str_contains($emb, 'JSON_UNESCAPED_UNICODE'), 'متن فارسی سالم منتقل می‌شود');
+ok(!preg_match('/system\(|exec\(|shell_exec\(/', $emb), 'هیچ اجرای دستوری ندارد');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

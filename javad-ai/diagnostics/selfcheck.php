@@ -187,6 +187,23 @@ add($checks, 'پوشهٔ داده‌های دستیار',
     is_dir($dataDir) && is_writable($dataDir) ? ''
         : 'در File Manager پوشهٔ data را بسازید و مجوز 755 بدهید.');
 
+// ۸.۵ مسیر دارایی‌ها — اگر نسبی باشد، جغد بدون ظاهر می‌آید
+if (function_exists("javad_asset_base")) {
+    $assetBase = javad_asset_base();
+    $absOk = str_starts_with($assetBase, '/');
+    $cssFile = JAVAD_ROOT . '/assets/javad.css';
+    $cssOk = is_file($cssFile);
+    add($checks, 'مسیر فایل‌های ظاهری (جغد)',
+        $absOk && $cssOk ? 'ok' : 'bad',
+        $absOk && $cssOk
+            ? 'مطلق است و فایل‌ها سر جایشان هستند: ' . $assetBase
+            : (!$absOk ? 'مسیر نسبی است — در صفحه‌های عمیق جغد بدون ظاهر می‌آید.'
+                       : 'فایل javad.css پیدا نشد.'),
+        $absOk && $cssOk ? ''
+            : 'پوشهٔ javad-ai/assets را کامل آپلود کنید، یا در config.local.php '
+              . "بنویسید: define('JAVAD_ASSET_BASE', '/javad-ai/assets');");
+}
+
 // ۹. فایل‌های حساس در مسیر عمومی
 $leaks = [];
 foreach ([

@@ -258,3 +258,41 @@ function javad_coexistence_verdict(array $a, array $scan = []): array
         'actions' => $actions,
     ];
 }
+
+/**
+ * مسیر مطلق دارایی‌های دستیار از ریشهٔ سایت.
+ *
+ * چرا لازم است: اگر مسیر نسبی باشد (javad-ai/assets)، مرورگری که صفحه‌ای
+ * با آدرس عمیق مثل /blog/post-1 را نشان می‌دهد، فایل‌ها را از
+ * /blog/post-1/javad-ai/assets می‌خواهد و ۴۰۴ می‌گیرد. نتیجه: جغد بدون
+ * ظاهر، بدون تصویر و بدون کارکرد.
+ *
+ * محاسبه از محل واقعی این فایل انجام می‌شود، نه از فرض.
+ * اگر تشخیص ممکن نبود، مسیر پیش‌فرض /javad-ai/assets برمی‌گردد.
+ */
+function javad_asset_base(): string
+{
+    if (defined('JAVAD_ASSET_BASE') && (string)JAVAD_ASSET_BASE !== '') {
+        return rtrim((string)JAVAD_ASSET_BASE, '/');
+    }
+
+    // ۱. از محل فایل روی دیسک نسبت به Document Root
+    $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? (string)$_SERVER['DOCUMENT_ROOT'] : '';
+    $appDir = (string)realpath(JAVAD_ROOT);
+    $realDoc = $docRoot !== '' ? (string)realpath($docRoot) : '';
+
+    if ($realDoc !== '' && $appDir !== '' && str_starts_with($appDir, $realDoc)) {
+        $rel = str_replace('\\', '/', substr($appDir, strlen($realDoc)));
+        return rtrim($rel, '/') . '/assets';
+    }
+
+    // ۲. از مسیر اسکریپت در حال اجرا
+    $script = (string)($_SERVER['SCRIPT_NAME'] ?? '');
+    if ($script !== '' && str_contains($script, '/javad-ai/')) {
+        $prefix = substr($script, 0, (int)strpos($script, '/javad-ai/'));
+        return $prefix . '/javad-ai/assets';
+    }
+
+    // ۳. پیش‌فرض محافظه‌کارانه
+    return '/javad-ai/assets';
+}
