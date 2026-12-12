@@ -1,6 +1,21 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+PLAIN-LANGUAGE GUIDE FOR A NON-TECHNICAL OWNER
+ docs/JAVAD-AI-RAHNAMA-SADE.md - 10 numbered steps, no terminal, no code
+ to write. Every step says exactly what to click and what "success" looks
+ like. Includes a rollback section and a list of what is never asked of
+ the owner (no key in chat, no purchases).
+
+SELF-CHECK PAGE - runs the checks so the owner does not have to
+ javad-ai/diagnostics/selfcheck.php - green/amber/red cards with a plain
+ Persian fix under each. Admin session OR a key defined in
+ config.local.php:
+   define('JAVAD_DIAG_KEY', 'a-random-word-you-pick');
+   /javad-ai/diagnostics/selfcheck.php?key=a-random-word-you-pick
+ Without a key, or with a wrong key, it returns 403. The key is never
+ printed or logged.
+
 INSTALL + HOST TEST GUIDE
  docs/JAVAD-AI-KNOWLEDGE-DEPLOY-TEST.md - step-by-step:
    step 1  discover the real Document Root and home on the host
