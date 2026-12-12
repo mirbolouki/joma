@@ -1,6 +1,21 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+SECURITY REVIEW 1.0 - 5 issues found, 4 fixed
+ 1. metadata was read past the '---' separator -> a pending section could
+    fake its own source. Fixed with a metaClosed flag.
+ 2. section body could forge prompt structure (###, system:, ignore all
+    previous). Fixed with sanitize_body + guard_context.
+ 3. any single-token body match retrieved a section. Fixed with an
+    anchor/hit threshold; below it, nothing is retrieved.
+ 4. HTTP code in the provider test was always '-'. Now derived from the
+    gateway error code, labelled as a display mapping. Network errors
+    still report null - no fake numbers.
+ 5. verdict logic was untestable offline. Extracted to a pure function.
+ OPEN, needs the owner: knowledge/clinic.md sits under the web root and
+ can be downloaded. Needs an .htaccess deny rule.
+ Full report: docs/JAVAD-AI-SECURITY-REVIEW.md
+
 KNOWLEDGE BANK + PERSIAN RETRIEVAL + PROVIDER TEST
  knowledge/clinic.md   20 pending sections, approved+source required
  lib/knowledge.php     Persian normalizer, stemmer, keyword scoring,

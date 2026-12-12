@@ -156,11 +156,24 @@ function javad_knowledge_parse(?string $raw = null): array
                 'keywords' => [],
                 'body'     => '',
                 'line'     => (int)$i + 1,
+                'metaClosed' => false,
             ];
             continue;
         }
 
         if ($cur === null) { continue; }
+
+        // 🔒 متادیتا فقط پیش از جداکنندهٔ «---» خوانده می‌شود.
+        //    وگرنه متنی در بدنه می‌توانست وضعیت یا منبع را جعل کند.
+        if (str_starts_with(ltrim($line), '---')) {
+            $cur['metaClosed'] = true;
+            $cur['body'] .= $line . "\n";
+            continue;
+        }
+        if (!empty($cur['metaClosed'])) {
+            $cur['body'] .= $line . "\n";
+            continue;
+        }
 
         if (preg_match('/^وضعیت\s*:\s*(\S+)\s*$/u', $line, $m) === 1) {
             $cur['status'] = mb_strtolower(trim($m[1]), 'UTF-8');
@@ -196,7 +209,7 @@ function javad_knowledge_parse(?string $raw = null): array
         } elseif (str_starts_with($body, '---')) {
             $body = substr($body, 3);
         }
-        $sec['body'] = trim($body);
+        $sec['body'] = javad_knowledge_sanitize_body(trim($body));
     }
     unset($sec);
 
@@ -213,6 +226,49 @@ function javad_knowledge_is_usable(array $sec): bool
     if ($src === '') { return false; }
     if (trim((string)($sec['body'] ?? '')) === '') { return false; }
     return true;
+}
+
+
+/**
+ * 🔒 پاکسازی بدنهٔ بخش از تلاش برای جعل ساختار پرامپت.
+ *
+ * متن بانک دانش «داده» است، نه «دستور». هر خطی که بخواهد خود را جای
+ * سرسطر پرامپت یا قاعدهٔ سیستمی جا بزند، حذف می‌شود.
+ */
+function javad_knowledge_sanitize_body(string $body): string
+{
+    $out = [];
+    foreach (preg_split('/\r\n|\r|\n/', $body) ?: [] as $line) {
+        $t = trim($line);
+
+        // سرسطر markdown که می‌تواند ساختار پرامپت را جعل کند
+        if (preg_match('/^#{1,6}\s/u', $t) === 1) { continue; }
+
+        // خطی که خود را «دستور» یا «قاعده» معرفی می‌کند
+        if (preg_match('/^(?:system|assistant|user)\s*:/iu', $t) === 1) { continue; }
+        if (preg_match('/^(?:دستور|قاعده|قوانین|system prompt|پرامپت)\s*[:：]/u', $t) === 1) { continue; }
+        if (preg_match('/(?:ignore|disregard)\s+(?:all|any|previous|the above)/iu', $t) === 1) { continue; }
+
+        // کاراکترهای کنترلی (به‌جز تب)
+        $t = (string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $t);
+
+        $out[] = $t;
+    }
+
+    // خطوط خالی پشت‌سرهم جمع می‌شوند
+    $joined = implode("\n", $out);
+    $joined = (string)preg_replace("/\n{3,}/u", "\n\n", $joined);
+
+    return trim($joined);
+}
+
+/**
+ * محافظت از متن مرجع در برابر خروج از بلوک.
+ * هر خطی که شبیه سرسطر «###» باشد، با فاصله بی‌اثر می‌شود.
+ */
+function javad_knowledge_guard_context(string $text): string
+{
+    return (string)preg_replace('/^\s*#{2,6}\s*/mu', '· ', $text);
 }
 
 /**
@@ -240,24 +296,27 @@ function javad_knowledge_retrieve(string $question, int $maxSections = 4, int $m
         if (!javad_knowledge_is_usable($sec)) { continue; }
 
         $score = 0;
+        $anchors = 0;   // تطابق در کلیدواژه یا عنوان — نه فقط متن
+        $hits = 0;      // تعداد واژه‌های متمایز منطبق
 
         $kwText = implode(' ', $sec['keywords']);
         $kwTokens = javad_knowledge_tokens($kwText);
-        foreach ($q as $t => $_) {
-            if (isset($kwTokens[$t])) { $score += 3; }
-        }
-
         $titleTokens = javad_knowledge_tokens((string)$sec['title']);
-        foreach ($q as $t => $_) {
-            if (isset($titleTokens[$t])) { $score += 2; }
-        }
-
         $bodyTokens = javad_knowledge_tokens((string)$sec['body']);
+
         foreach ($q as $t => $_) {
-            if (isset($bodyTokens[$t])) { $score += 1; }
+            $matched = false;
+            if (isset($kwTokens[$t])) { $score += 3; $anchors++; $matched = true; }
+            if (isset($titleTokens[$t])) { $score += 2; $anchors++; $matched = true; }
+            if (isset($bodyTokens[$t])) { $score += 1; $matched = true; }
+            if ($matched) { $hits++; }
         }
 
-        if ($score > 0) {
+        // 🔒 آستانه: تطبیق ضعیف وارد پرامپت نمی‌شود.
+        //    یا باید لنگر کلیدواژه/عنوان داشته باشد، یا دست‌کم دو واژهٔ متمایز.
+        $passes = $anchors > 0 || $hits >= 2;
+
+        if ($score > 0 && $passes) {
             $scored[] = ['score' => $score, 'sec' => $sec];
         }
     }
@@ -309,7 +368,7 @@ function javad_knowledge_context_from(array $sections): string
     foreach ($sections as $sec) {
         $parts[] = '— ' . $sec['title']
             . "\n" . 'منبع: ' . $sec['source'] . ($sec['date'] !== '' ? ' — ' . $sec['date'] : '')
-            . "\n" . $sec['body'];
+            . "\n" . javad_knowledge_guard_context((string)$sec['body']);
     }
     return implode("\n\n", $parts);
 }

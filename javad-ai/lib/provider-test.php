@@ -17,6 +17,85 @@
 
 declare(strict_types=1);
 
+
+/**
+ * 🔒 هستهٔ خالص حکم — без شبکه، بدون تنظیمات.
+ * همهٔ تصمیم‌ها اینجا گرفته می‌شوند تا آزمون بتواند حالت‌های خطا را
+ * بدون هیچ درخواست واقعی بسنجد.
+ *
+ * @param array $res پاسخ llm_call (یا ساختگی)
+ * @param string $primary نام Provider اصلی پیکربندی‌شده
+ * @return array{live:bool,state:string,http_status:?int,error_code:?string,note:string}
+ */
+function javad_provider_test_verdict(array $res, string $primary, string $model): array
+{
+    $ok = !empty($res['ok']);
+    $mode = (string)($res['execution_mode'] ?? 'none');
+    $servedBy = (string)($res['provider'] ?? '');
+    $errCode = $res['error']['code'] ?? null;
+    $errCode = is_string($errCode) && $errCode !== '' ? $errCode : null;
+
+    // کد HTTP: اگر Gateway آن را در error بگذارد استفاده می‌کنیم؛
+    // وگرنه از کد داخلی استنتاج می‌کنیم (بدون تغییر قرارداد Gateway).
+    $http = null;
+    if (isset($res['error']['http_status'])) {
+        $http = (int)$res['error']['http_status'];
+    } elseif ($errCode !== null) {
+        $http = javad_provider_test_http_from_code($errCode);
+    }
+
+    if ($ok && $mode === 'live' && $servedBy === $primary) {
+        return ['live' => true, 'state' => 'live', 'http_status' => null,
+                'error_code' => null, 'note' => 'پاسخ واقعی از Provider اصلی دریافت شد.'];
+    }
+
+    if ($ok) {
+        return ['live' => false, 'state' => 'fallback_only', 'http_status' => null,
+                'error_code' => null,
+                'note' => 'پاسخ از مسیر جایگزین آمد؛ این «اتصال زندهٔ Provider اصلی» نیست.'];
+    }
+
+    return ['live' => false, 'state' => 'failed', 'http_status' => $http,
+            'error_code' => $errCode ?? 'unknown',
+            'note' => javad_provider_test_explain($errCode)];
+}
+
+/**
+ * نگاشت کد خطای داخلی Gateway به کد HTTP معادل.
+ * ⚠️ این نگاشت فقط برای «نمایش» است؛ هیچ‌جا جای کد اصلی را نمی‌گیرد.
+ */
+function javad_provider_test_http_from_code(string $code): ?int
+{
+    return match ($code) {
+        'auth' => 401,
+        'quota' => 402,
+        'model_unavailable' => 404,
+        'timeout' => 408,
+        'rate_limit' => 429,
+        'server_error' => 503,
+        'bad_request' => 400,
+        'missing_key' => null,
+        'missing_model' => null,
+        default => null,
+    };
+}
+
+/** توضیح انسانی هر کد خطا — بدون افشای هیچ جزئیات حساسی. */
+function javad_provider_test_explain(?string $code): string
+{
+    return match ($code) {
+        'auth' => 'کلید API رد شد (۴۰۱/۴۰۳). کلید را در پنل Provider بررسی و در صورت نیاز جایگزین کنید.',
+        'quota' => 'اعتبار حساب صفر یا کافی نیست (۴۰۲). بدون شارژ، پاسخ‌ها برنمی‌گردند.',
+        'model_unavailable' => 'نام مدل شناخته نشد (۴۰۴). نام دقیق مدل را از داشبورد Provider کپی کنید.',
+        'timeout' => 'پاسخ در زمان مجاز نرسید. اتصال شبکه یا بار Provider را بررسی کنید.',
+        'rate_limit' => 'محدودیت نرخ Provider فعال شد (۴۲۹). چند دقیقه بعد دوباره تست کنید.',
+        'server_error' => 'خطای سمت Provider (۵xx). مشکل موقت است؛ بعداً تکرار کنید.',
+        'bad_request' => 'درخواست پذیرفته نشد (۴۰۰). معمولاً به نام مدل یا پارامتر نامعتبر مربوط است.',
+        'network' => 'اتصال شبکه برقرار نشد. خروجی HTTPS سرور را بررسی کنید.',
+        default => 'اتصال برقرار نشد. کد خطا را برای عیب‌یابی ببینید.',
+    };
+}
+
 /** متن ثابت و بی‌خطر تست — هیچ داده‌ای از کلینیک یا مراجع ندارد. */
 function javad_provider_test_prompt(): string
 {
@@ -110,45 +189,23 @@ function javad_provider_test_run(): array
     $res = llm_call($req, $cfg);
     $latency = (int)round((microtime(true) - $t0) * 1000);
 
-    $mode = (string)($res['execution_mode'] ?? 'none');
-    $ok = !empty($res['ok']);
+    $verdict = javad_provider_test_verdict($res, $primary, $model);
     $servedBy = (string)($res['provider'] ?? $primary);
-    $errCode = $res['error']['code'] ?? null;
-
-    // 🔒 fallback هرگز «اتصال زنده» شمرده نمی‌شود
-    $live = $ok && $mode === 'live' && $servedBy === $primary;
-
-    if ($ok && !$live) {
-        return array_merge($base, [
-            'ran' => true, 'live' => false, 'state' => 'fallback_only',
-            'provider' => $servedBy, 'model' => (string)($res['model'] ?? $model),
-            'latency_ms' => $latency, 'execution_mode' => $mode,
-            'attempts' => (int)($res['attempts'] ?? 0),
-            'note' => 'Provider اصلی پاسخ نداد و پاسخ از مسیر جایگزین آمد. این «اتصال زندهٔ Provider اصلی» نیست.',
-        ]);
-    }
-
-    if (!$ok) {
-        return array_merge($base, [
-            'ran' => true, 'live' => false, 'state' => 'failed',
-            'provider' => $servedBy !== '' ? $servedBy : $primary,
-            'model' => (string)($res['model'] ?? $model),
-            'error_code' => is_string($errCode) ? $errCode : 'unknown',
-            'error_message' => (string)($res['error']['message'] ?? ''),
-            'latency_ms' => $latency, 'execution_mode' => $mode,
-            'http_status' => isset($res['error']['http_status']) ? (int)$res['error']['http_status'] : null,
-            'attempts' => (int)($res['attempts'] ?? 0),
-            'note' => 'اتصال برقرار نشد. کد خطا را برای عیب‌یابی ببینید.',
-        ]);
-    }
 
     return array_merge($base, [
-        'ran' => true, 'live' => true, 'state' => 'live',
-        'provider' => $servedBy, 'model' => (string)($res['model'] ?? $model),
-        'latency_ms' => $latency, 'execution_mode' => 'live',
-        'attempts' => (int)($res['attempts'] ?? 0),
-        'note' => 'پاسخ واقعی از Provider اصلی دریافت شد.',
-        'reply_preview' => javad_provider_test_sanitize_reply((string)($res['text'] ?? '')),
+        'ran'      => true,
+        'live'     => $verdict['live'],
+        'state'    => $verdict['state'],
+        'provider' => $servedBy !== '' ? $servedBy : $primary,
+        'model'    => (string)($res['model'] ?? $model),
+        'error_code'    => $verdict['error_code'],
+        'error_message' => (string)($res['error']['message'] ?? ''),
+        'latency_ms'    => $latency,
+        'execution_mode' => (string)($res['execution_mode'] ?? 'none'),
+        'http_status'   => $verdict['http_status'],
+        'attempts'      => (int)($res['attempts'] ?? 0),
+        'note'          => $verdict['note'],
+        'reply_preview' => $verdict['live'] ? javad_provider_test_sanitize_reply((string)($res['text'] ?? '')) : '',
     ]);
 }
 
