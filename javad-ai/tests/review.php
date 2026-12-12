@@ -341,6 +341,7 @@ ok(str_contains($hta, 'RewriteRule .* - [F,L]'), 'لایهٔ rewrite هم ۴۰۳
 // .htaccess پوشهٔ عمومی
 $hta2 = (string)file_get_contents($ROOT . '/.htaccess');
 ok(str_contains($hta2, 'knowledge'), 'مسیر knowledge در قواعد عمومی مسدود شده');
+ok(str_contains($hta2, 'diagnostics'), 'پوشهٔ عیب‌یابی هم در قواعد مسدود شده');
 ok(str_contains($hta2, 'clinic'), 'فایل‌های دانش‌مانند با نام مشابه بسته شده');
 ok(str_contains($hta2, 'bak'), 'پشتیبان‌ها بسته شده‌اند');
 
@@ -378,6 +379,17 @@ $sec = (string)file_get_contents(dirname($ROOT) . "/docs/JAVAD-AI-SECURITY-REVIE
 ok(str_contains($sec, 'چرخش رمز'), 'مورد چرخش رمز ثبت شده');
 ok(str_contains($sec, 'test (7).zip'), 'فایل منبع نشت نام‌برده شده');
 ok(!preg_match('/password\s*=\s*[\'"]?[A-Za-z0-9!@#%^&*]{6,}/i', $sec), 'گزارش هیچ رمز واقعی ندارد');
+
+
+$diag = (string)file_get_contents($ROOT . '/diagnostics/knowledge.php');
+ok($diag !== '', 'صفحهٔ عیب‌یابی موجود است');
+ok(str_contains($diag, "'admin'"), 'فقط نقش admin');
+ok(str_contains($diag, 'http_response_code(403)'), 'غیرمدیر ۴۰۳');
+ok(!str_contains($diag, "jv_h(\$sec['body'])"), 'محتوای بانک دانش چاپ نمی‌شود');
+ok(!preg_match('/echo\s+\$r\[/', $diag), 'گزارش خام چاپ نمی‌شود');
+ok(!str_contains($diag, 'file_put_contents'), 'هیچ نوشتنی انجام نمی‌شود');
+ok(str_contains($diag, 'javad_knowledge_fail_closed_test'), 'آزمون fail-closed نمایش داده می‌شود');
+ok(str_contains($diag, 'امنیت استقرار تأیید نشده'), 'ادعای تأیید امنیت نمی‌کند');
 
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";

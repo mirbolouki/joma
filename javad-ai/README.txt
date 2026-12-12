@@ -1,6 +1,24 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+INSTALL + HOST TEST GUIDE
+ docs/JAVAD-AI-KNOWLEDGE-DEPLOY-TEST.md - step-by-step:
+   step 1  discover the real Document Root and home on the host
+           (envcheck.php method, delete it right after)
+   step 2  fill in the environment table - no path is assumed
+   step 3  move clinic.md outside the real Document Root
+   step 4  set JAVAD_KNOWLEDGE_FILE with the measured absolute path
+   step 5  verify from PHP via diagnostics/knowledge.php
+   step 6  HTTP checklist, 23 URLs with an expected status each
+   step 7  sign-off table - empty until the owner runs it
+ Nothing in this repo claims deployment security is verified.
+
+DIAGNOSTICS PAGE
+ javad-ai/diagnostics/knowledge.php - admin only, shows the resolved
+ path, whether it is inside the Document Root (measured from
+ $_SERVER['DOCUMENT_ROOT'], never assumed), parse health, and a live
+ fail-closed test. It prints no knowledge content.
+
 KNOWLEDGE FILE MOVED OUT OF THE WEB ROOT
  clinic.md now lives in ../javad-ai-secure/knowledge/, outside public_html.
  lib/knowledge.php resolves it via dirname(JAVAD_ROOT,2) and refuses any

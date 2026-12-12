@@ -225,6 +225,65 @@ ok(str_contains($cfg, 'JAVAD_KNOWLEDGE_MAX_CHARS'), 'سقف حجم');
 ok(str_contains($cfg, "lib/knowledge.php"), 'بارگذاری موتور دانش');
 ok(str_contains($cfg, "lib/provider-test.php"), 'بارگذاری تست اتصال');
 
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۲. گزارش موقعیت و fail-closed');
+
+$rep = javad_knowledge_location_report();
+foreach (['path','realpath','exists','readable','app_root','document_root',
+          'document_root_known','inside_app','inside_docroot','override_used',
+          'sections','approved_usable','approved_no_source','pending','fail_closed'] as $k) {
+    ok(array_key_exists($k, $rep), "کلید «$k» در گزارش هست");
+}
+ok($rep['exists'] === true, 'فایل دانش موجود تشخیص داده می‌شود');
+ok($rep['readable'] === true, 'فایل قابل خواندن است');
+ok($rep['inside_app'] === false, 'داخل ریشهٔ ماژول نیست');
+ok($rep['sections'] >= 20, 'تعداد موضوع شمارش می‌شود (' . $rep['sections'] . ')');
+ok($rep['pending'] >= 20, 'همه pending شمرده می‌شوند');
+ok($rep['approved_usable'] === 0, 'هیچ بخش تأییدشده‌ای قابل استفاده نیست');
+
+// گزارش نباید محتوای بانک دانش را برگرداند
+$json = json_encode($rep, JSON_UNESCAPED_UNICODE);
+ok(!str_contains($json, 'کلیدواژه'), 'گزارش کلیدواژه‌ها را لو نمی‌دهد');
+ok(!str_contains($json, 'وضعیت:'), 'گزارش متن بخش‌ها را لو نمی‌دهد');
+ok(mb_strlen($json, 'UTF-8') < 2000, 'گزارش کوچک است');
+
+// fail-closed
+$fc = javad_knowledge_fail_closed_test();
+ok($fc['empty_parse_count'] === 0, 'بانک خالی هیچ بخشی ندارد');
+ok($fc['retrieve_found'] === false, 'بانک خالی چیزی بازیابی نمی‌کند');
+ok($fc['expect_no_leak'] === true, 'fail-closed درست عمل می‌کند');
+ok($fc['retrieve_reason'] === 'empty_bank', 'دلیل: بانک خالی');
+
+// بازیابی از بانک دلخواه — approved کار می‌کند، pending نه
+$demoBank = <<<'MD'
+## ساعات کاری
+وضعیت: approved
+منبع: آزمون فنی — ۱۴۰۵/۰۹/۰۱
+کلیدواژه: ساعت، باز، تعطیل
+---
+شنبه تا چهارشنبه ۱۰ تا ۱۹.
+
+## تعرفه
+وضعیت: pending
+منبع: آزمون فنی — ۱۴۰۵/۰۹/۰۱
+کلیدواژه: تعرفه، هزینه
+---
+این نباید هرگز بازیابی شود.
+MD;
+$r1 = javad_knowledge_retrieve_from_string($demoBank, 'ساعت کاری چنده؟');
+ok($r1['found'] === true, 'بخش approved بازیابی می‌شود');
+ok(count($r1['sections']) === 1, 'فقط یک بخش');
+ok($r1['sections'][0]['title'] === 'ساعات کاری', 'بخش درست انتخاب شد');
+ok(!str_contains(javad_knowledge_context_from($r1['sections']), 'نباید هرگز'), 'متن pending وارد Context نشد');
+
+$r2 = javad_knowledge_retrieve_from_string($demoBank, 'تعرفه چقدره؟');
+ok($r2['found'] === false, 'پرسش مربوط به بخش pending چیزی بازیابی نمی‌کند');
+
+// پرسش بی‌ربط
+$r3 = javad_knowledge_retrieve_from_string($demoBank, 'امروز هوا چطوره');
+ok($r3['found'] === false, 'پرسش بی‌ربط چیزی بازیابی نمی‌کند');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
