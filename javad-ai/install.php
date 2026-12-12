@@ -218,12 +218,39 @@ jrow($rows, 'آزمون نوشتن واقعی', $writeOk ? 'ok' : 'bad',
     $writeOk ? '' : 'مجوز پوشهٔ data را از ۷۵۵ به ۷۷۵ تغییر دهید '
         . '(راست‌کلیک → Change Permissions).');
 
+// ۷. آیا مراجع می‌تواند دستیار را ببیند؟
+// حالت پیش‌فرض internal است یعنی «فقط کاربر واردشده». روی ساب‌دامینی که
+// سیستم ورود ندارد، این یعنی هیچ مراجعی هرگز دستیار را نمی‌بیند.
+if ($fatal === '') {
+    $accessMode = defined('JAVAD_ACCESS_MODE') ? (string)JAVAD_ACCESS_MODE : 'internal';
+    $hasLogin = is_file(dirname(__DIR__) . '/panel/index.php')
+        || is_file(dirname(__DIR__) . '/panel/lib/auth-bridge.php');
+    if ($accessMode === 'internal' && !$hasLogin) {
+        jrow($rows, 'دسترسی مراجعین به دستیار', 'warn',
+            'دستیار روی حالت «فقط کاربر واردشده» است، ولی روی این سایت '
+            . 'سیستم ورود نصب نیست — یعنی هیچ مراجعی نمی‌تواند از آن استفاده کند.',
+            'اگر می‌خواهید مراجعین بدون ورود از دستیار استفاده کنند، '
+            . 'به من بگویید تا یک خط تنظیم اضافه کنیم. این کار عمداً خودکار نیست، '
+            . 'چون دستیار برای عموم باز می‌شود.');
+    } elseif ($accessMode === 'public') {
+        jrow($rows, 'دسترسی مراجعین به دستیار', 'ok',
+            'برای همهٔ مراجعین باز است.', '');
+    } else {
+        jrow($rows, 'دسترسی مراجعین به دستیار', 'ok',
+            'فقط برای کاربران واردشده — همان‌طور که تنظیم شده.', '');
+    }
+}
+
 $counts = ['ok' => 0, 'warn' => 0, 'bad' => 0];
 foreach ($rows as $r) { $counts[$r['s']]++; }
 
 $verdict = $counts['bad'] > 0 ? 'bad' : ($counts['warn'] > 0 ? 'warn' : 'ok');
 $base = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/javad-ai/install.php'))), '/');
-$keyUrl = $base . '/install.php?k=' . rawurlencode($key);
+$hostNow = (string)($_SERVER['HTTP_HOST'] ?? '');
+$schemeNow = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$keyUrl = $hostNow !== ''
+    ? $schemeNow . '://' . $hostNow . $base . '/install.php?k=' . rawurlencode($key)
+    : $base . '/install.php?k=' . rawurlencode($key);
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -322,6 +349,46 @@ $keyUrl = $base . '/install.php?k=' . rawurlencode($key);
      دیگر لازم نیست چیزی تایپ کنید.</p>
   <code><?= ji($keyUrl) ?></code>
 </div>
+
+<?php if (function_exists('javad_provider_test_run') && defined('JAVAD_LLM_DIR') && JAVAD_LLM_DIR !== ''): ?>
+<div class="step">
+  <h3>آزمون اتصال (اختیاری)</h3>
+  <p style="margin:0 0 12px;font-size:13.5px;color:#41505e">
+    اگر کلید سرویس هوش مصنوعی را گذاشته‌اید، می‌توانید همین‌جا امتحان کنید.
+    یک درخواست کوچک و بی‌خطر فرستاده می‌شود. کلید نه چاپ می‌شود نه تغییر می‌کند.
+  </p>
+  <?php
+  $testState = null;
+  if ($unlocked && isset($_POST['selftest']) && $_POST['selftest'] === '1'
+      && isset($_POST['k']) && is_string($_POST['k'])
+      && hash_equals($key, (string)$_POST['k'])) {
+      $testState = javad_provider_test_run();
+  }
+  ?>
+  <?php if ($testState !== null): ?>
+    <div style="background:<?= $testState['live'] ? '#f1f8f5' : '#fdf9ef' ?>;
+                border:1px solid <?= $testState['live'] ? '#cfe6dc' : '#ecdfbd' ?>;
+                border-radius:9px;padding:13px 15px;font-size:13.5px;
+                color:<?= $testState['live'] ? '#0f766e' : '#8a6a2f' ?>">
+      <b><?= $testState['live'] ? '✅ اتصال واقعی برقرار شد' : '⚠️ اتصال برقرار نشد' ?></b><br>
+      <?= ji((string)$testState['note']) ?>
+      <?php if ($testState['latency_ms']): ?>
+        <br><span style="font-size:12px">زمان پاسخ: <?= (int)$testState['latency_ms'] ?> میلی‌ثانیه</span>
+      <?php endif; ?>
+      <?php if ($testState['reply_preview']): ?>
+        <br><span style="font-size:12px">پاسخ مدل: «<?= ji($testState['reply_preview']) ?>»</span>
+      <?php endif; ?>
+    </div>
+  <?php endif; ?>
+  <form method="post" style="margin-top:12px">
+    <input type="hidden" name="k" value="<?= ji($key) ?>">
+    <input type="hidden" name="selftest" value="1">
+    <button type="submit" style="background:#0e2233;color:#fff;border:0;
+            border-radius:9px;padding:10px 20px;font-size:13.5px;font-weight:600;
+            cursor:pointer;font-family:inherit">آزمون اتصال</button>
+  </form>
+</div>
+<?php endif; ?>
 
 <?php if ($counts['bad'] === 0): ?>
 <div class="step">
