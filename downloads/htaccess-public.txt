@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  Javad AI — لایهٔ دفاعی دوم
+#  ---------------------------------------------------------------------
+#  بانک دانش بیرون از این پوشه است (javad-ai-secure/).
+#  این قواعد فقط برای این هستند که اگر کسی فایلی با نام مشابه یا
+#  پشتیبان اینجا گذاشت، از HTTP خوانده نشود.
+#
+#  ⚠️ Apache/cPanel. روی Nginx بی‌اثر است — تنظیم Nginx در docs.
+# ═══════════════════════════════════════════════════════════════════════
+
+Options -Indexes
+
+# پوشه‌های غیرعمومی
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(knowledge|data|lib|tests|admin)/ - [F,L]
+  # ⚠️ diagnostics/ عامدانه مسدود نشده — صفحهٔ عیب‌یابی باید برای مدیر باز باشد.
+  #    آن صفحه در PHP با نقش admin یا JAVAD_DIAG_KEY محافظت می‌شود.
+  RewriteRule ^(config\.php|README\.txt) - [F,L]
+</IfModule>
+
+# هر فایل دانش‌مانند یا پشتیبان، با هر پسوندی
+<FilesMatch "(?i)(clinic|knowledge|kb)[^/]*\.(md|txt|json|ya?ml|bak|old|orig|save|swp|zip|tar|gz|sql)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# پشتیبان‌های عمومی
+<FilesMatch "(?i)\.(bak|old|orig|save|swp|swo|zip|tar|gz|tgz|sql|log|ini|env)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
