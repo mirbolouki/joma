@@ -1,6 +1,18 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+KNOWLEDGE BANK + PERSIAN RETRIEVAL + PROVIDER TEST
+ knowledge/clinic.md   20 pending sections, approved+source required
+ lib/knowledge.php     Persian normalizer, stemmer, keyword scoring,
+                       max 4 sections / 2400 chars, source+date to model
+ lib/provider-test.php tiny live probe; live ONLY if execution_mode=live
+                       and served by the primary provider
+ admin/index.php       "Test connection" button - admin + CSRF, 15s cooldown,
+                       never shows the key, never changes settings
+ lib/pipeline.php      retrieval sits between system prompt and gateway;
+                       crisis path returns BEFORE retrieval
+ Docs: docs/JAVAD-AI-KNOWLEDGE.md
+
 UI v5.0 — OWL-MATCHED BUBBLES
  Owl, its size/placement and the panel frame are locked. Only the
  question/answer boxes and the interactive buttons were rebuilt:

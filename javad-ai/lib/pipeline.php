@@ -93,8 +93,31 @@ function javad_handle_message(string $message, array $sessionHistory = []): arra
         return ['ok' => true, 'reply' => $reply, 'risk' => $risk['level'], 'execution_mode' => 'crisis_library'];
     }
 
-    // ── ۴. System Prompt + تاریخچه
-    $messages = [['role' => 'system', 'content' => javad_system_prompt()]];
+    // ── ۴. System Prompt + دانش تأییدشده + تاریخچه
+    // 🔒 فقط بخش‌های «approved» و دارای منبع وارد می‌شوند.
+    //    اگر چیزی پیدا نشد، دستیار باید بگوید نمی‌داند — نه حدس بزند.
+    $kbContext = '';
+    $kbCount = 0;
+    if (JAVAD_KNOWLEDGE_ENABLED) {
+        $kb = javad_knowledge_retrieve($safeMessage, JAVAD_KNOWLEDGE_MAX_SECTIONS, JAVAD_KNOWLEDGE_MAX_CHARS);
+        $kbCount = count($kb['sections']);
+        if ($kb['found']) {
+            $kbContext = javad_knowledge_context_from($kb['sections']);
+        }
+    }
+
+    $systemPrompt = javad_system_prompt();
+    if ($kbContext !== '') {
+        $systemPrompt .= "\n\n" . javad_knowledge_prompt() . "\n\n### متن مرجع تأییدشده\n" . $kbContext;
+    } else {
+        // هیچ دانش تأییدشده‌ای برای این پرسش نیست
+        $systemPrompt .= "\n\n### نکته دربارهٔ اطلاعات کلینیک\n"
+            . "هیچ متن مرجع تأییدشده‌ای برای این پرسش در دسترس نیست. "
+            . "اگر پرسش به اطلاعات اختصاصی کلینیک مربوط است (ساعات کاری، آدرس، تعرفه، بیمه، نوبت، خدمات)، "
+            . "حدس نزن و هیچ جزئیاتی نساز؛ بگو اطلاعات مطمئنی نداری و کاربر باید از منشی کلینیک بپرسد.";
+    }
+
+    $messages = [['role' => 'system', 'content' => $systemPrompt]];
     foreach ($sessionHistory as $h) {
         if (!empty($h['role']) && isset($h['content'])) {
             $messages[] = [
@@ -148,6 +171,7 @@ function javad_handle_message(string $message, array $sessionHistory = []): arra
         'guard_actions' => $guarded['actions'],
         'tokens_in' => $res['usage']['input_tokens'] ?? null,
         'tokens_out' => $res['usage']['output_tokens'] ?? null,
+        'knowledge_sections' => $kbCount,
     ]);
     javad_daily_increment($actor);
 

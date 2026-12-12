@@ -78,8 +78,24 @@ if (!defined('JAVAD_SUPPRESS_SELECTORS')) {
     define('JAVAD_SUPPRESS_SELECTORS', getenv('JAVAD_SUPPRESS_SELECTORS') ?: '');
 }
 
+// ── بانک دانش اختصاصی کلینیک ─────────────────────────────────────────
+// فقط بخش‌هایی که «وضعیت: approved» و «منبع» دارند به مدل می‌رسند.
+// خاموش کردن این پرچم، دستیار را به دانش عمومی مدل برمی‌گرداند —
+// که برای اطلاعات اختصاصی کلینیک توصیه نمی‌شود.
+if (!defined('JAVAD_KNOWLEDGE_ENABLED')) {
+    define('JAVAD_KNOWLEDGE_ENABLED', filter_var(getenv('JAVAD_KNOWLEDGE_ENABLED') ?: '1', FILTER_VALIDATE_BOOL));
+}
+if (!defined('JAVAD_KNOWLEDGE_MAX_SECTIONS')) {
+    define('JAVAD_KNOWLEDGE_MAX_SECTIONS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_SECTIONS') ?: 4));
+}
+if (!defined('JAVAD_KNOWLEDGE_MAX_CHARS')) {
+    define('JAVAD_KNOWLEDGE_MAX_CHARS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_CHARS') ?: 2400));
+}
+
 // ── بارگذاری Gateway موجود ────────────────────────────────────────────
 require_once JAVAD_LIB_ROOT . '/panel/lib/llm/bootstrap.php';
+require_once JAVAD_ROOT . '/lib/knowledge.php';
+require_once JAVAD_ROOT . '/lib/provider-test.php';
 require_once JAVAD_ROOT . '/lib/system-prompt.php';
 require_once JAVAD_ROOT . '/lib/risk.php';
 require_once JAVAD_ROOT . '/lib/crisis-library.php';
