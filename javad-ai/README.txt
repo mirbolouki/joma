@@ -1,7 +1,12 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
-UI v2.0 — REDESIGNED
+UI v3.0 — SIMPLE CHAT, REFINED LOOK
+ One launcher -> one panel -> one text box. No sidebar, no dashboard,
+ no tabs. Bubbles kept but refined; bone/white/navy/teal palette with
+ muted gold only in details. Preview: preview/javad-preview.html
+
+UI v2.0 (superseded)
  The install entry point is owl.php, which loads ui.php (structure),
  assets/javad.css (design system) and assets/javad.js (display logic).
  Palette: bone #F7F5F1 / white / navy #0E2233 / teal #0F766E /

@@ -52,65 +52,68 @@ ok(str_contains($css, 'direction: rtl'), 'RTL در CSS');
 ok(str_contains($css, 'text-align: right'), 'تراز راست');
 
 // ══════════════════════════════════════════════════════════════════
-group('۳. ساختار اختصاصی — نه چت‌بات عمومی');
+group('۳. ساختار ساده — بدون داشبورد');
 
-ok(str_contains($ui, 'jw-rail'), 'ریل آیکون‌های اختصاصی');
-ok(str_contains($ui, 'jw-side'), 'نوار کناری');
-ok(str_contains($ui, 'jw-new'), 'دکمهٔ گفت‌وگوی جدید');
-ok(str_contains($ui, 'data-jw-tab="history"'), 'بخش تاریخچه');
-ok(str_contains($ui, 'data-jw-tab="exercises"'), 'بخش تمرین‌های من');
-ok(str_contains($ui, 'data-jw-tab="safety"'), 'بخش ایمنی');
-ok(str_contains($ui, 'data-jw-tab="services"'), 'بخش خدمات');
-ok(str_contains($ui, 'jw-top'), 'سربرگ با وضعیت');
-ok(str_contains($ui, 'jw-status-dot'), 'نشانگر وضعیت');
-ok(str_contains($ui, 'jw-progress'), 'نوار پیشرفت پردازش');
+ok(str_contains($ui, 'jw-panel'), 'یک پنل واحد');
+ok(str_contains($ui, 'jw-log'), 'یک فهرست گفت‌وگو');
+ok(str_contains($ui, 'jw-compose'), 'یک کادر نوشتن');
+ok(str_contains($ui, 'jw-launcher'), 'دکمهٔ شناور');
 
-// صفحهٔ شروع
-ok(str_contains($js, 'jw-hero'), 'صفحهٔ شروع با معرفی');
-ok(str_contains($js, 'jw-eyebrow'), 'برچسب برند در صفحهٔ شروع');
-ok(str_contains($js, 'jw-cards'), 'کارت‌های دسترسی سریع');
-ok(str_contains($js, 'jw-suggest'), 'پیشنهادهای شروع');
-ok(str_contains($js, 'jw-safety'), 'بلوک ایمنی در صفحهٔ شروع');
+// ممنوعیت‌های صریح
+ok(!str_contains($ui, 'jw-rail'), 'بدون ریل آیکون');
+ok(!str_contains($ui, 'jw-side'), 'بدون سایدبار');
+ok(!str_contains($ui, 'jw-group'), 'بدون گروه‌بندی منو');
+ok(!str_contains($ui, 'data-jw-tab'), 'بدون تب');
+ok(!str_contains($ui, 'jw-cards'), 'بدون کارت‌های داشبورد');
+ok(!str_contains($ui, 'jw-hero'), 'بدون هیروی داشبورد');
+ok(!str_contains($js, 'showTab'), 'بدون منطق تب');
+ok(!str_contains($js, 'PANELS'), 'بدون پنل‌های اضافه');
 
-// ══════════════════════════════════════════════════════════════════
-group('۴. محیط گفت‌وگو — بدون حباب پیام‌رسان');
+// معرفی ساده داخل پنل
+ok(str_contains($js, 'jw-intro'), 'معرفی داخل پنل');
+ok(str_contains($js, 'jw-chip'), 'پیشنهادهای شروع');
+ok(str_contains($js, 'دستیار هوش مصنوعی'), 'برچسب نقش');
 
-ok(str_contains($css, '.jw-reply'), 'بلوک پاسخ دستیار');
-ok(str_contains($css, 'border-inline-start: 2px solid var(--jw-gold)'), 'خط طلایی کنار پاسخ — امضای برند');
-ok(str_contains($css, '.jw-ask'), 'پیام کاربر');
-ok(str_contains($css, '.jw-critical'), 'کارت مسیر بحرانی');
-ok(str_contains($css, '.jw-err'), 'نوار خطا');
-ok(str_contains($css, '.jw-thinking'), 'نشانگر در حال نوشتن');
-ok(!str_contains($css, 'border-radius: 20px 20px 20px 3px'), 'حباب پیام‌رسان حذف شد');
-
-// تایپوگرافی
-ok(str_contains($css, 'line-height: 2.05'), 'ارتفاع خط پاسخ');
-ok(str_contains($css, '.jw-reply-body h4'), 'سلسله‌مراتب عنوان');
-ok(str_contains($css, 'li::marker'), 'نشانگر فهرست با رنگ طلایی');
+ok(str_contains($css, '.jw-msg--note'), 'بلوک ایمنی');
 
 // ══════════════════════════════════════════════════════════════════
-group('۵. Composer');
+group('۴. حباب‌ها — طراحی تازه');
 
-ok(str_contains($ui, 'jw-composer'), 'کادر اختصاصی');
-ok(str_contains($ui, 'jw-counter'), 'شمارندهٔ کاراکتر');
-ok(str_contains($ui, 'jw-hint'), 'راهنمای Enter');
+ok(str_contains($css, '.jw-msg--bot'), 'حباب دستیار');
+ok(str_contains($css, '.jw-msg--user'), 'حباب کاربر');
+ok(str_contains($css, 'border-radius: 14px 14px 14px 5px'), 'گوشهٔ تیز دستیار');
+ok(str_contains($css, 'border-radius: 14px 14px 5px 14px'), 'گوشهٔ تیز کاربر');
+ok(str_contains($css, '.jw-msg--crisis'), 'کارت مسیر بحرانی');
+ok(str_contains($css, '.jw-msg--err'), 'نوار خطا');
+ok(str_contains($css, '.jw-typing'), 'نشانگر در حال نوشتن');
+ok(str_contains($css, '.jw-msg--note'), 'بلوک هشدار ایمنی');
+ok(str_contains($css, '0 3px 10px rgba(14, 34, 51, .04)'), 'سایهٔ ملایم حباب');
+ok(str_contains($js, 'inline('), 'پشتیبانی از **پررنگ**');
+ok(str_contains($js, 'textContent'), 'متن با textContent — ضد XSS');
+
+// ══════════════════════════════════════════════════════════════════
+group('۵. کادر نوشتن');
+
+ok(str_contains($ui, 'jw-compose'), 'کادر اختصاصی');
 ok(str_contains($ui, 'jw-send'), 'دکمهٔ ارسال');
+ok(str_contains($ui, 'jw-count'), 'شمارندهٔ کاراکتر');
+ok(str_contains($ui, 'jw-keys'), 'راهنمای Enter');
+ok(str_contains($ui, 'jw-foot'), 'پاورقی ایمنی');
 ok(str_contains($css, 'focus-within'), 'واکنش به فوکوس');
 ok(str_contains($js, 'autoGrow'), 'رشد خودکار کادر');
-ok(str_contains($js, 'maxlen'), 'احترام به سقف کاراکتر');
+ok(str_contains($js, 'updateCount'), 'به‌روزرسانی شمارنده');
 
 // ══════════════════════════════════════════════════════════════════
-group('۶. پاسخ‌گویی — سه اندازه');
+group('۶. پاسخ‌گویی');
 
-ok(str_contains($css, '@media (max-width: 1024px)'), 'تبلت');
-ok(str_contains($css, '@media (max-width: 640px)'), 'موبایل');
-ok(str_contains($css, '@media (max-width: 380px)'), 'موبایل کوچک');
+ok(str_contains($css, '@media (max-width: 480px)'), 'موبایل');
+ok(str_contains($css, '@media (max-width: 360px)'), 'موبایل کوچک');
 ok(str_contains($css, '100dvh'), 'ارتفاع واقعی موبایل');
 ok(str_contains($css, 'env(safe-area-inset-bottom)'), 'حاشیهٔ ایمن آیفون');
 ok(str_contains($css, 'font-size: 16px'), 'جلوگیری از زوم iOS');
-ok(str_contains($css, 'side-open'), 'کشوی کناری در تبلت/موبایل');
-ok(str_contains($css, 'jw-only-mobile'), 'دکمهٔ منو فقط موبایل');
+ok(str_contains($css, 'max-width: calc(100vw - 32px)'), 'پنل در صفحهٔ باریک');
 ok(str_contains($css, '@media print'), 'پنهان در چاپ');
+ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
 
 // ══════════════════════════════════════════════════════════════════
 group('۷. امنیت — هیچ تغییری در لایه‌ها');
@@ -128,7 +131,7 @@ ok(str_contains($js, 'csrf'), 'توکن CSRF ارسال می‌شود');
 ok(str_contains($js, 'credentials: '), 'کوکی نشست');
 ok(str_contains($js, 'JSON.stringify'), 'بدنهٔ JSON — نه URL');
 ok(!str_contains($js, '?message=') && !str_contains($js, '?q='), 'متن در query string نمی‌رود');
-ok(str_contains($js, 'replaceChildren'), 'پاک‌سازی با DOM، بدون innerHTML برای داده');
+ok(!preg_match('/innerHTML\s*=\s*[a-z]+\.reply/', $js), 'پاسخ سرور با innerHTML نوشته نمی‌شود');
 ok(str_contains($js, "'< 400'") || str_contains($js, '< 400'), 'محافظ ارسال دوباره');
 ok(str_contains($js, 'busy'), 'قفل ارسال');
 
@@ -166,11 +169,11 @@ group('۹. محتوا و داده‌ها حفظ شده');
 ok(str_contains($ui, 'JAVAD_DISCLOSURE'), 'افشای هوش مصنوعی');
 ok(str_contains($ui, '۱۲۳'), 'شمارهٔ ۱۲۳ در پاورقی');
 ok(str_contains($ui, '۱۴۸۰'), 'شمارهٔ ۱۴۸۰ در پاورقی');
-ok(str_contains($js, 'jw-critical'), 'مسیر بحران نمایش متمایز دارد');
-ok(str_contains($js, 'history'), 'تاریخچهٔ نشست نگه داشته می‌شود');
-ok(str_contains($js, 'تمرین'), 'بخش تمرین‌ها موجود');
-ok(str_contains($js, 'تأیید درمانگر') || str_contains($js, 'تأیید'), 'قید تأیید درمانگر');
-ok(str_contains($js, 'ذخیره نمی‌شود'), 'اعلام نبود ذخیره‌سازی سرور');
+ok(str_contains($js, "'crisis'"), 'مسیر بحران نمایش متمایز دارد');
+ok(str_contains($js, 'jw-intro'), 'معرفی حفظ شده');
+ok(str_contains($js, 'تمرین'), 'اشاره به تمرین‌ها در معرفی');
+ok(str_contains($js, 'جلسهٔ اول'), 'پیشنهاد جلسهٔ اول');
+ok(str_contains($js, 'تشخیص نمی‌دهم'), 'اعلام مرز بالینی');
 
 // ══════════════════════════════════════════════════════════════════
 group('۱۰. بدون وابستگی سنگین');
@@ -190,7 +193,7 @@ ok(str_contains($ui, 'aria-expanded'), 'aria-expanded روی دکمهٔ شناو
 ok(str_contains($ui, 'aria-live'), 'aria-live روی فهرست گفت‌وگو');
 ok(str_contains($ui, 'role="dialog"'), 'نقش dialog');
 ok(str_contains($css, ':focus-visible'), 'حلقهٔ فوکوس');
-ok(str_contains($css, 'prefers-reduced-motion') || str_contains(file_get_contents(dirname(__DIR__).'/assets/owl-motion.css'), 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
+ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
 ok(str_contains($js, 'Escape'), 'بستن با Esc');
 
 // ══════════════════════════════════════════════════════════════════
