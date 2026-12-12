@@ -424,6 +424,16 @@ ok(str_contains($g, 'خطرناک'), 'هشدار مسیر خطرناک');
 ok(str_contains($g, 'بازگردانی'), 'بخش بازگردانی دارد');
 ok(str_contains($g, 'هرگز از شما نمی‌خواهم'), 'مرزهای درخواست مشخص');
 
+
+// راهنمای از صفر باید وجود داشته باشد و از آپلود شروع شود
+$z = (string)file_get_contents(dirname($ROOT) . '/docs/JAVAD-AI-AZ-SEFR.md');
+ok($z !== '', 'راهنمای از صفر موجود است');
+ok(str_contains($z, 'STEP1-public.zip'), 'بستهٔ اول نام برده شده');
+ok(str_contains($z, 'STEP2-secure.zip'), 'بستهٔ دوم نام برده شده');
+ok(str_contains($z, 'هنوز هیچ فایلی روی هاست نگذاشته'), 'از نقطهٔ صفر شروع می‌شود');
+ok(str_contains($z, '404'), 'عیب‌یابی ۴۰۴ دارد');
+ok(str_contains($z, '500'), 'عیب‌یابی ۵۰۰ دارد');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
