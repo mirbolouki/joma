@@ -1,7 +1,14 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
-UI v3.0 — SIMPLE CHAT, REFINED LOOK
+UI v4.0 — PREMIUM CONVERSATIONAL EXPERIENCE
+ Quiet luxury: bone/white, deep navy, soft teal, muted gold in details.
+ Side card next to the widget ("salam, khosh amadi!") + round owl button.
+ Long answers get headings, gold rules and bullet lists; errors offer
+ a resend button; 2px teal-gold progress bar while the reply is built.
+ Same one-panel chat, no dashboard. Preview: preview/javad-preview.html
+
+UI v3.0 (superseded) — simple chat, first refinement
  One launcher -> one panel -> one text box. No sidebar, no dashboard,
  no tabs. Bubbles kept but refined; bone/white/navy/teal palette with
  muted gold only in details. Preview: preview/javad-preview.html

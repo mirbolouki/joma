@@ -81,15 +81,36 @@ group('۴. حباب‌ها — طراحی تازه');
 
 ok(str_contains($css, '.jw-msg--bot'), 'حباب دستیار');
 ok(str_contains($css, '.jw-msg--user'), 'حباب کاربر');
-ok(str_contains($css, 'border-radius: 14px 14px 14px 5px'), 'گوشهٔ تیز دستیار');
-ok(str_contains($css, 'border-radius: 14px 14px 5px 14px'), 'گوشهٔ تیز کاربر');
+ok(str_contains($css, 'var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble) 5px'), 'گوشهٔ تیز دستیار');
+ok(str_contains($css, 'var(--jw-r-bubble) var(--jw-r-bubble) 5px var(--jw-r-bubble)'), 'گوشهٔ تیز کاربر');
 ok(str_contains($css, '.jw-msg--crisis'), 'کارت مسیر بحرانی');
 ok(str_contains($css, '.jw-msg--err'), 'نوار خطا');
 ok(str_contains($css, '.jw-typing'), 'نشانگر در حال نوشتن');
 ok(str_contains($css, '.jw-msg--note'), 'بلوک هشدار ایمنی');
 ok(str_contains($css, '0 3px 10px rgba(14, 34, 51, .04)'), 'سایهٔ ملایم حباب');
 ok(str_contains($js, 'inline('), 'پشتیبانی از **پررنگ**');
+ok(str_contains($js, 'function render('), 'ساختاردهی پاسخ‌های بلند');
+ok(str_contains($js, "el('ul')") || str_contains($js, "el(tag)") || str_contains($js, 'listTag'), 'فهرست نشانه‌دار');
+ok(str_contains($js, "el('h3')") || str_contains($js, 'isHeading'), 'عنوان بخش در پاسخ بلند');
+ok(str_contains($js, 'is-long'), 'پاسخ بلند بازتر نمایش داده می‌شود');
 ok(str_contains($js, 'textContent'), 'متن با textContent — ضد XSS');
+
+// ══════════════════════════════════════════════════════════════════
+group('۴.۵. خوش‌آمد کنار ویجت + ارسال مجدد');
+
+ok(str_contains($ui, 'jw-hail'), 'کارت خوش‌آمد کنار ویجت');
+ok(str_contains($ui, 'سلام، خوش آمدی!'), 'عنوان «سلام، خوش آمدی!»');
+ok(str_contains($ui, 'درباره روان‌شناسی، خدمات کلینیک و دیدگاه‌های جواد میربلوکی هر سؤالی داری، بپرس'),
+   'جملهٔ کامل کنار ویجت');
+ok(str_contains($css, '.jw-hail'), 'استایل کارت خوش‌آمد');
+ok(str_contains($css, '.jw-hail::after'), 'دُم گفت‌وگویی کارت');
+ok(str_contains($js, 'offerRetry'), 'ارسال مجدد پس از خطا');
+ok(str_contains($css, '.jw-retry'), 'دکمهٔ ارسال مجدد');
+ok(str_contains($css, '.jw-typing-label'), 'برچسب «در حال نوشتن»');
+ok(str_contains($css, '.jw-bar.is-busy'), 'نوار پیشرفت تولید پاسخ');
+ok(str_contains($css, '.jw-msg.is-long'), 'استایل پاسخ بلند');
+ok(str_contains($css, '.jw-msg h3'), 'استایل عنوان درون پاسخ');
+ok(str_contains($css, '.jw-msg li'), 'استایل فهرست درون پاسخ');
 
 // ══════════════════════════════════════════════════════════════════
 group('۵. کادر نوشتن');
@@ -111,6 +132,8 @@ ok(str_contains($css, '@media (max-width: 360px)'), 'موبایل کوچک');
 ok(str_contains($css, '100dvh'), 'ارتفاع واقعی موبایل');
 ok(str_contains($css, 'env(safe-area-inset-bottom)'), 'حاشیهٔ ایمن آیفون');
 ok(str_contains($css, 'font-size: 16px'), 'جلوگیری از زوم iOS');
+ok(str_contains($css, 'width: min(268px, calc(100vw - 100px))'), 'کارت خوش‌آمد در موبایل');
+ok(str_contains($css, 'max-width: 408px') || str_contains($css, 'width: 408px'), 'عرض پنل دسکتاپ');
 ok(str_contains($css, 'max-width: calc(100vw - 32px)'), 'پنل در صفحهٔ باریک');
 ok(str_contains($css, '@media print'), 'پنهان در چاپ');
 ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
@@ -172,6 +195,9 @@ ok(str_contains($ui, '۱۴۸۰'), 'شمارهٔ ۱۴۸۰ در پاورقی');
 ok(str_contains($js, "'crisis'"), 'مسیر بحران نمایش متمایز دارد');
 ok(str_contains($js, 'jw-intro'), 'معرفی حفظ شده');
 ok(str_contains($js, 'تمرین'), 'اشاره به تمرین‌ها در معرفی');
+ok(str_contains($js, 'روان‌شناسی'), 'اشاره به روان‌شناسی در معرفی');
+ok(str_contains($js, 'خدمات کلینیک'), 'اشاره به خدمات کلینیک');
+ok(str_contains($js, 'جواد میربلوکی'), 'نام جواد میربلوکی');
 ok(str_contains($js, 'جلسهٔ اول'), 'پیشنهاد جلسهٔ اول');
 ok(str_contains($js, 'تشخیص نمی‌دهم'), 'اعلام مرز بالینی');
 
