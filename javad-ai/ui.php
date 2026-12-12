@@ -39,9 +39,11 @@ $jvIcon = static function (string $d, string $cls = ''): string {
         . ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"'
         . ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
 };
+
+$jvBase = htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8');
 ?>
 <!-- ═══════════ Javad AI — شروع ═══════════ -->
-<link rel="stylesheet" href="<?= htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8') ?>/javad.css">
+<link rel="stylesheet" href="<?= $jvBase ?>/javad.css">
 <style>
   .jw-root { bottom: <?= 22 + (int)$jv['lift'] ?>px; z-index: <?= (int)$jv['z'] ?>; }
 <?php if ($jv['hide'] !== []): ?>
@@ -51,34 +53,40 @@ $jvIcon = static function (string $d, string $cls = ''): string {
 
 <div class="jw-root" data-javad="1" data-side="<?= $jv['side'] === 'left' ? 'left' : 'right' ?>" dir="rtl" lang="fa">
 
-  <!-- ── دکمهٔ شناور ───────────────────────────────────────────── -->
-  <button type="button" class="jw-launcher" aria-label="<?= htmlspecialchars($jv['intro'], ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false">
-    <img class="jw-launcher-owl" src="<?= htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png" alt="" width="52" height="52" decoding="async">
-    <span class="jw-launcher-text">
-      <span class="jw-launcher-title">دستیار جواد</span>
-      <span class="jw-launcher-sub">هر سؤالی داری بپرس</span>
-    </span>
-    <span class="jw-launcher-dot" aria-hidden="true"></span>
-  </button>
+  <!-- ── دکمهٔ شناور + خوش‌آمد کنار ویجت ─────────────────────────── -->
+  <div class="jw-launch">
+
+    <button type="button" class="jw-hail" data-jw="hail" aria-label="شروع گفت‌وگو با دستیار">
+      <span class="jw-hail-title">سلام، خوش آمدی!</span>
+      <span class="jw-hail-rule" aria-hidden="true"></span>
+      <span class="jw-hail-text">درباره روان‌شناسی، خدمات کلینیک و دیدگاه‌های جواد میربلوکی هر سؤالی داری، بپرس</span>
+    </button>
+
+    <button type="button" class="jw-launcher" aria-label="<?= htmlspecialchars($jv['intro'], ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="jw-panel">
+      <img class="jw-launcher-owl" src="<?= $jvBase ?>/owl-poses/avatar.png" alt="" width="40" height="40" decoding="async">
+      <span class="jw-launcher-dot" aria-hidden="true"></span>
+    </button>
+
+  </div>
 
   <!-- ── پنل گفت‌وگو ───────────────────────────────────────────── -->
-  <section class="jw-panel" role="dialog" aria-modal="false" aria-labelledby="jw-title">
+  <section class="jw-panel" id="jw-panel" role="dialog" aria-modal="false" aria-labelledby="jw-title">
+
+    <div class="jw-bar" data-jw="bar" aria-hidden="true"></div>
 
     <header class="jw-head">
-      <img class="jw-head-owl" src="<?= htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8') ?>/owl-poses/avatar.png" alt="" width="46" height="46">
+      <img class="jw-head-owl" src="<?= $jvBase ?>/owl-poses/agent3.png" alt="" width="40" height="40" decoding="async">
       <div class="jw-head-text">
         <p class="jw-head-title" id="jw-title"><?= htmlspecialchars($jv['name'], ENT_QUOTES, 'UTF-8') ?></p>
         <p class="jw-head-sub">
-          <span class="jw-dot" data-jw="dot" data-state="ready"></span>
-          <span data-jw="status">آمادهٔ گفت‌وگو</span>
+          <span class="jw-dot" data-jw="dot" data-state="ready" aria-hidden="true"></span>
+          <span data-jw="status" aria-live="polite">آمادهٔ گفت‌وگو</span>
         </p>
       </div>
       <button type="button" class="jw-close" data-jw="close" aria-label="بستن گفت‌وگو">
         <?= $jvIcon('<path d="M6 6l12 12M18 6 6 18"/>') ?>
       </button>
     </header>
-
-    <div class="jw-bar" data-jw="bar" aria-hidden="true"></div>
 
     <div class="jw-log" data-jw="log" role="log" aria-live="polite" aria-atomic="false"></div>
 
@@ -126,5 +134,5 @@ window.JAVAD_UI = {
   maintenance: <?= $jv['maint'] ? 'true' : 'false' ?>
 };
 </script>
-<script src="<?= htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8') ?>/javad.js" defer></script>
+<script src="<?= $jvBase ?>/javad.js" defer></script>
 <!-- ═══════════ Javad AI — پایان ═══════════ -->
