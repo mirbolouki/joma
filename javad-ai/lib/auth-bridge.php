@@ -8,6 +8,33 @@
 
 declare(strict_types=1);
 
+/**
+ * شروع نشست با پارامترهای یکسان در همهٔ فایل‌ها.
+ *
+ * چرا لازم است: اگر یک فایل کوکی را با مسیر یا نام دیگری بسازد،
+ * مرورگر دو کوکی جدا نگه می‌دارد و توکن CSRF صفحه در نشستِ
+ * endpoint پیدا نمی‌شود — یعنی «نشست منقضی شده» برای همهٔ پیام‌ها.
+ */
+function javad_session_start(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    if (headers_sent()) {
+        return;
+    }
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    ]);
+    ob_start();
+    @session_start();
+    ob_end_clean();
+}
+
 /** آیا کاربر واردشده است؟ (سازگار با ساختار سامانه آزمون) */
 function javad_current_user(): ?array
 {

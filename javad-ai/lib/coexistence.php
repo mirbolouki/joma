@@ -296,3 +296,19 @@ function javad_asset_base(): string
     // ۳. پیش‌فرض محافظه‌کارانه
     return '/javad-ai/assets';
 }
+
+/**
+ * آدرس مطلق نقطهٔ پایانی گفت‌وگو.
+ * از همان مبنای دارایی‌ها ساخته می‌شود، سپس assets با api عوض می‌شود.
+ */
+function javad_api_url(): string
+{
+    if (defined('JAVAD_API_URL') && (string)JAVAD_API_URL !== '') {
+        return (string)JAVAD_API_URL;
+    }
+    $base = javad_asset_base();
+    if (str_ends_with($base, '/assets')) {
+        return substr($base, 0, -strlen('/assets')) . '/api/chat.php';
+    }
+    return rtrim(dirname($base), '/') . '/api/chat.php';
+}

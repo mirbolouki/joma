@@ -21,6 +21,15 @@ if (!JAVAD_ENABLED) {
     return;
 }
 
+// 🔒 اگر نشستی شروع نشده باشد، توکن CSRF ساخته می‌شود ولی در هیچ
+//    نشستی ذخیره نمی‌شود — و بعد endpoint نمی‌تواند آن را تأیید کند.
+//    نتیجه: «نشست شما منقضی شده است» برای همهٔ پیام‌ها.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    ob_start();
+    @session_start();
+    ob_end_clean();
+}
+
 $jv = [
     'side'   => javad_side(),
     'lift'   => javad_lift_px(),
@@ -32,6 +41,10 @@ $jv = [
     //    /blog/post-1/javad-ai/... می‌خواهد و ۴۰۴ می‌گیرد — یعنی
     //    جغد بدون ظاهر و بدون تصویر بالا می‌آید.
     'base'   => javad_asset_base(),
+    // 🔒 آدرس endpoint باید از «ریشهٔ سایت» ساخته شود، نه با /../ نسبت به
+    //    پوشهٔ assets. با /../ مرورگر ممکن است آن را نرمال نکند و
+    //    درخواست به مسیر اشتباه برود.
+    'api'    => javad_api_url(),
     'maint'  => JAVAD_ACCESS_MODE === 'maintenance',
     'maxlen' => (int)JAVAD_MAX_INPUT_CHARS,
     'name'   => JAVAD_NAME,
@@ -131,7 +144,7 @@ $jvBase = htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8');
 
 <script>
 window.JAVAD_UI = {
-  endpoint: <?= json_encode($jv['base'] . '/../api/chat.php', JSON_UNESCAPED_SLASHES) ?>,
+  endpoint: <?= json_encode($jv['api'], JSON_UNESCAPED_SLASHES) ?>,
   csrf: <?= json_encode(javad_csrf_token(), JSON_UNESCAPED_SLASHES) ?>,
   base: <?= json_encode($jv['base'] . '/', JSON_UNESCAPED_SLASHES) ?>,
   avatar: <?= json_encode($jv['base'] . '/owl-poses/avatar.png', JSON_UNESCAPED_SLASHES) ?>,

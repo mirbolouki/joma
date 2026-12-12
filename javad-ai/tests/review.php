@@ -600,6 +600,31 @@ ok(!str_contains($emb, 'echo $html'), 'HTML خام چاپ نمی‌شود، JSON
 ok(str_contains($emb, 'JSON_UNESCAPED_UNICODE'), 'متن فارسی سالم منتقل می‌شود');
 ok(!preg_match('/system\(|exec\(|shell_exec\(/', $emb), 'هیچ اجرای دستوری ندارد');
 
+
+// ── نشست مشترک بین صفحه و endpoint (باگ «نشست منقضی») ─────────────────
+$chat = (string)file_get_contents($ROOT . '/api/chat.php');
+ok(str_contains($chat, 'javad_session_start()'), 'endpoint نشست را شروع می‌کند');
+$chatCall = strpos($chat, 'javad_session_start();');
+$chatCsrfPos = strpos($chat, "if (!javad_csrf_verify(");
+ok($chatCall !== false && $chatCsrfPos !== false && $chatCall < $chatCsrfPos,
+   'نشست پیش از بررسی CSRF شروع می‌شود');
+ok(substr_count($chat, '@session_start(') === 0,
+   'خود endpoint نشست را مستقیم شروع نمی‌کند (فقط تابع مشترک)');
+
+$ab = (string)file_get_contents($ROOT . '/lib/auth-bridge.php');
+ok(str_contains($ab, 'function javad_session_start'), 'تابع مشترک شروع نشست هست');
+ok(str_contains($ab, "'samesite' => 'Lax'"), 'کوکی SameSite دارد');
+ok(str_contains($ab, "'httponly' => true"), 'کوکی HttpOnly است');
+ok(str_contains($ab, "'path'     => '/'"), 'مسیر کوکی کل سایت است (یک نشست، نه دو)');
+
+ok(str_contains($uiSrc, 'javad_session_start') || str_contains($uiSrc, '@session_start'),
+   'رابط خودش نشست را تضمین می‌کند');
+
+// ── آدرس endpoint نباید با .. ساخته شود ───────────────────────────────
+ok(str_contains($uiSrc, 'javad_api_url()'), 'آدرس endpoint از تابع مطلق می‌آید');
+ok(!preg_match("/base\]\s*\.\s*'\/\.\.\/api/", $uiSrc), 'از /../ استفاده نمی‌شود');
+ok(str_contains($co, 'function javad_api_url'), 'تابع آدرس endpoint موجود است');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

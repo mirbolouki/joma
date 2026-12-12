@@ -218,6 +218,32 @@ jrow($rows, 'آزمون نوشتن واقعی', $writeOk ? 'ok' : 'bad',
     $writeOk ? '' : 'مجوز پوشهٔ data را از ۷۵۵ به ۷۷۵ تغییر دهید '
         . '(راست‌کلیک → Change Permissions).');
 
+// ۶.۵ آزمون گفت‌وگوی واقعی (نشست + CSRF) — بدون هزینه، بدون شبکه
+// این همان چیزی است که «نشست شما منقضی شده است» را از بین می‌برد:
+// اگر نشست و توکن درست کار نکنند، همین کارت قرمز می‌شود، نه اینکه
+// مراجع هنگام سؤال دیدنش کند.
+if ($fatal === '') {
+    $chatFile = __DIR__ . '/api/chat.php';
+    $chatSrc = is_file($chatFile) ? (string)file_get_contents($chatFile) : '';
+    $sessionOk = str_contains($chatSrc, 'javad_session_start()');
+    $verifyPos = strpos($chatSrc, 'javad_csrf_verify');
+    $sessPos = strpos($chatSrc, 'javad_session_start();');
+    $orderOk = $verifyPos !== false && $sessPos !== false && $sessPos < $verifyPos;
+
+    if (!is_file($chatFile)) {
+        jrow($rows, 'آزمون گفت‌وگو', 'bad',
+            'فایل نقطهٔ پایانی گفت‌وگو پیدا نشد.',
+            'پوشهٔ javad-ai/api را کامل آپلود کنید.');
+    } elseif ($sessionOk && $orderOk) {
+        jrow($rows, 'آزمون گفت‌وگو', 'ok',
+            'نشست و توکن امنیتی درست تنظیم شده‌اند.', '');
+    } else {
+        jrow($rows, 'آزمون گفت‌وگو', 'bad',
+            'نشست گفت‌وگو درست تنظیم نشده — هر پیام «نشست منقضی» می‌دهد.',
+            'فایل javad-ai/api/chat.php قدیمی است. بستهٔ تازه را آپلود کنید.');
+    }
+}
+
 // ۷. آیا مراجع می‌تواند دستیار را ببیند؟
 // حالت پیش‌فرض internal است یعنی «فقط کاربر واردشده». روی ساب‌دامینی که
 // سیستم ورود ندارد، این یعنی هیچ مراجعی هرگز دستیار را نمی‌بیند.
