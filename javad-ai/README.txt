@@ -1,6 +1,17 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
+KNOWLEDGE FILE MOVED OUT OF THE WEB ROOT
+ clinic.md now lives in ../javad-ai-secure/knowledge/, outside public_html.
+ lib/knowledge.php resolves it via dirname(JAVAD_ROOT,2) and refuses any
+ path that resolves inside javad-ai/. If nothing safe is found it returns
+ a missing path - empty knowledge, never a public file.
+ Override with JAVAD_KNOWLEDGE_FILE in config.local.php.
+ Layers: javad-ai-secure/.htaccess (deny all), javad-ai/.htaccess
+ (knowledge/data/lib/tests/admin + *.bak/clinic* patterns).
+ HTTP test: node tools/http-deny-test.mjs <base> [prefix]
+ Docs: docs/JAVAD-AI-KNOWLEDGE-ACCESS.md
+
 SECURITY REVIEW 1.0 - 5 issues found, 4 fixed
  1. metadata was read past the '---' separator -> a pending section could
     fake its own source. Fixed with a metaClosed flag.

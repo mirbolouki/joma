@@ -1,0 +1,8 @@
+# هیچ فایل دیگری در این پوشه نباید به مخزن برود
+# (کلید، پشتیبان، دادهٔ مراجع)
+*
+!knowledge/
+!knowledge/clinic.md
+!.htaccess
+!.gitignore
+!README.md

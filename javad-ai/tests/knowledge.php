@@ -178,7 +178,13 @@ ok(!str_contains($k, 'llm_call'), 'موتور بازیابی مدل را صدا 
 ok(!str_contains($k, 'file_put_contents'), 'هیچ نوشتنی در فایل دانش انجام نمی‌شود');
 ok(!preg_match('/\b09\d{9}\b/', $k), 'شماره تلفن در کد نیست');
 
-$md = (string)file_get_contents($ROOT . '/knowledge/clinic.md');
+// 🔒 بانک دانش بیرون از مسیر وب است
+ok(javad_knowledge_path() !== '', 'مسیر بانک دانش تعیین می‌شود');
+ok(is_file(javad_knowledge_path()), 'فایل بانک دانش از PHP خوانده می‌شود');
+ok(!str_starts_with(realpath(javad_knowledge_path()) ?: '', realpath($ROOT) . '/'),
+   'بانک دانش داخل پوشهٔ عمومی نیست');
+
+$md = (string)file_get_contents($ROOT . '/../javad-ai-secure/knowledge/clinic.md');
 ok(!preg_match('/\b09\d{9}\b/', $md), 'شماره تلفن در بانک دانش نیست');
 ok(!preg_match('/\b\d{10}\b/', $md), 'کد ملی‌مانند در بانک دانش نیست');
 ok(substr_count($md, 'وضعیت: pending') >= 20, 'همه ۲۰ بخش pending هستند');

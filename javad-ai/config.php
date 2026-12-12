@@ -88,6 +88,10 @@ if (!defined('JAVAD_KNOWLEDGE_ENABLED')) {
 if (!defined('JAVAD_KNOWLEDGE_MAX_SECTIONS')) {
     define('JAVAD_KNOWLEDGE_MAX_SECTIONS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_SECTIONS') ?: 4));
 }
+// مسیر دلخواه فایل دانش (اختیاری — اگر هاست ساختار دیگری دارد)
+if (!defined('JAVAD_KNOWLEDGE_FILE')) {
+    define('JAVAD_KNOWLEDGE_FILE', getenv('JAVAD_KNOWLEDGE_FILE') ?: '');
+}
 if (!defined('JAVAD_KNOWLEDGE_MAX_CHARS')) {
     define('JAVAD_KNOWLEDGE_MAX_CHARS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_CHARS') ?: 2400));
 }

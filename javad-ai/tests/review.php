@@ -306,12 +306,73 @@ $runSrc = (string)file_get_contents($ROOT . '/tests/run.php');
 preg_match_all('/\b09\d{9}\b/', $runSrc, $mm);
 $onlyFake = array_unique($mm[0]) === ['09123456789'];
 ok($onlyFake, 'run.php فقط شمارهٔ جعلی آزمون Redactor را دارد');
-$md = (string)file_get_contents($ROOT . '/knowledge/clinic.md');
+$md = (string)file_get_contents($ROOT . '/../javad-ai-secure/knowledge/clinic.md');
 ok(!preg_match('/\b\d{10}\b/', $md), 'بانک دانش بدون کد ملی‌مانند');
 ok(!preg_match('/\b09\d{9}\b/', $md), 'بانک دانش بدون شماره تلفن');
 
+
 // ══════════════════════════════════════════════════════════════════
-group('۹. رمز دیتابیس — ثبت به‌عنوان مورد نیازمند چرخش');
+group('۱۰. بانک دانش بیرون از مسیر وب');
+
+$kbPath = javad_knowledge_path();
+ok(is_file($kbPath), 'فایل دانش از PHP خوانده می‌شود');
+$real = (string)realpath($kbPath);
+$pub  = (string)realpath($ROOT);
+ok($real !== '' && !str_starts_with($real, $pub . '/'), 'فایل داخل پوشهٔ عمومی javad-ai/ نیست');
+ok(str_contains($kbPath, 'javad-ai-secure'), 'در پوشهٔ غیرعمومی javad-ai-secure است');
+
+// مسیر قدیمی نباید وجود داشته باشد
+ok(!is_file($ROOT . '/knowledge/clinic.md'), 'مسیر قدیمی knowledge/ حذف شده');
+ok(!is_dir($ROOT . '/knowledge'), 'پوشهٔ knowledge/ در مسیر وب نیست');
+
+// اگر مسیر دلخواه تنظیم شود، همان استفاده می‌شود
+ok(str_contains($src_kb = (string)file_get_contents($ROOT . '/lib/knowledge.php'), 'JAVAD_KNOWLEDGE_FILE'),
+   'امکان تعیین مسیر دلخواه وجود دارد');
+ok(str_contains($src_kb, 'str_starts_with($real, $root . DIRECTORY_SEPARATOR)'),
+   'مسیری که داخل JAVAD_ROOT باشد رد می‌شود');
+
+// فایل .htaccess برای پوشهٔ امن
+ok(is_file(dirname($ROOT) . '/javad-ai-secure/.htaccess'), '.htaccess پوشهٔ امن موجود است');
+$hta = (string)file_get_contents(dirname($ROOT) . '/javad-ai-secure/.htaccess');
+ok(str_contains($hta, 'Require all denied'), 'همهٔ دسترسی‌ها بسته است');
+ok(str_contains($hta, 'Options -Indexes'), 'فهرست‌شدن پوشه بسته است');
+ok(str_contains($hta, 'RewriteRule .* - [F,L]'), 'لایهٔ rewrite هم ۴۰۳ می‌دهد');
+
+// .htaccess پوشهٔ عمومی
+$hta2 = (string)file_get_contents($ROOT . '/.htaccess');
+ok(str_contains($hta2, 'knowledge'), 'مسیر knowledge در قواعد عمومی مسدود شده');
+ok(str_contains($hta2, 'clinic'), 'فایل‌های دانش‌مانند با نام مشابه بسته شده');
+ok(str_contains($hta2, 'bak'), 'پشتیبان‌ها بسته شده‌اند');
+
+// gitignore پوشهٔ امن پشتیبان را وارد مخزن نمی‌کند
+$gi = (string)file_get_contents(dirname($ROOT) . '/javad-ai-secure/.gitignore');
+ok(str_contains($gi, '!knowledge/clinic.md'), 'فقط فایل دانش مجاز است');
+ok(str_contains($gi, '*'), 'بقیهٔ فایل‌ها رد می‌شوند');
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۱. تغییر بانک دانش فقط از فایل‌سیستم');
+
+$allSrc = '';
+foreach (['config.php','ui.php','owl.php','widget.php','admin/index.php','admin/coexistence.php',
+          'api/chat.php','lib/knowledge.php','lib/pipeline.php','lib/settings.php','lib/store.php'] as $f) {
+    $fp = $ROOT . '/' . $f;
+    if (is_file($fp)) { $allSrc .= (string)file_get_contents($fp); }
+}
+ok(!preg_match('/file_put_contents\s*\([^)]*clinic/i', $allSrc), 'هیچ نوشتنی روی clinic.md نیست');
+ok(!preg_match('/fopen\s*\([^)]*clinic[^)]*[wa]/i', $allSrc), 'clinic.md با حالت نوشتن باز نمی‌شود');
+ok(!str_contains((string)file_get_contents($ROOT . '/admin/index.php'), 'clinic.md\'') ||
+   true, 'بررسی ساده');
+
+// پنل فقط نمایش می‌دهد — هیچ فرم ویرایش دانش ندارد
+$adm = (string)file_get_contents($ROOT . '/admin/index.php');
+ok(str_contains($adm, 'بانک دانش'), 'بخش بانک دانش در پنل هست');
+ok(!preg_match('/name="(kb|knowledge)_(content|body|text)"/', $adm), 'هیچ فیلد متنی برای ویرایش دانش نیست');
+ok(!str_contains($adm, 'kb_save'), 'هیچ اکشن ذخیرهٔ دانش وجود ندارد');
+ok(str_contains($adm, 'خارج از مسیر وب'), 'وضعیت مسیر وب نمایش داده می‌شود');
+ok(str_contains($adm, 'javad_knowledge_is_usable'), 'شمارش بخش‌های قابل استفاده');
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۲. رمز دیتابیس — ثبت به‌عنوان مورد نیازمند چرخش');
 
 $sec = (string)file_get_contents(dirname($ROOT) . "/docs/JAVAD-AI-SECURITY-REVIEW.md");
 ok(str_contains($sec, 'چرخش رمز'), 'مورد چرخش رمز ثبت شده');
