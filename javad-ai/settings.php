@@ -346,6 +346,8 @@ $modeNow  = defined('JAVAD_ACCESS_MODE') ? (string)JAVAD_ACCESS_MODE : 'internal
   <button type="submit">ذخیرهٔ تنظیمات</button>
   <a href="install.php?k=<?= jsh(rawurlencode($key)) ?>"
      style="font-size:13px;color:#41505e">برگشت به صفحهٔ بررسی</a>
+  <a href="knowledge-editor.php?k=<?= jsh(rawurlencode($key)) ?>"
+     style="font-size:13px;color:#41505e">ویرایش بانک دانش →</a>
 </div>
 </form>
 

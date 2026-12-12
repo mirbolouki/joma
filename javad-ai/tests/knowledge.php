@@ -284,6 +284,43 @@ ok($r2['found'] === false, 'پرسش مربوط به بخش pending چیزی ب�
 $r3 = javad_knowledge_retrieve_from_string($demoBank, 'امروز هوا چطوره');
 ok($r3['found'] === false, 'پرسش بی‌ربط چیزی بازیابی نمی‌کند');
 
+
+// ── ویرایشگر بانک دانش: قواعد سخت در کد ──────────────────────────────
+$ke = (string)file_get_contents(dirname(__DIR__) . '/knowledge-editor.php');
+ok($ke !== '', 'ویرایشگر بانک دانش موجود است');
+ok(str_contains($ke, 'install.key'), 'با کلید نصب محافظت می‌شود');
+ok(str_contains($ke, 'hash_equals'), 'مقایسهٔ کلید امن است');
+ok(!preg_match('/echo\s+\$key\b/', $ke), 'کلید نصب چاپ نمی‌شود');
+
+// قاعده ۱: بدون منبع، تأیید ممنوع
+ok(str_contains($ke, "منبع ندارد"), 'تأیید بدون منبع در کد رد می‌شود');
+// قاعده ۲: متن خالی، تأیید ممنوع
+ok(str_contains($ke, "متن خالی است"), 'تأیید با متن خالی رد می‌شود');
+// قاعده ۳: بخش اورژانسی هرگز
+ok(str_contains($ke, "str_contains(\$title, 'اورژانس')"),
+   'بخش اورژانسی در کد شناسایی می‌شود');
+ok(str_contains($ke, 'هرگز تأیید نمی‌شود'), 'تأیید بخش اورژانسی رد می‌شود');
+ok(str_contains($ke, 'name="status[<?= $i ?>]" value="pending"'),
+   'وضعیت بخش اورژانسی در فرم ثابت pending است');
+
+// قاعده ۴: پشتیبان
+ok(str_contains($ke, "'.bak-'"), 'از نسخهٔ قبلی پشتیبان گرفته می‌شود');
+ok(str_contains($ke, 'rename($tmp'), 'نوشتن اتمیک است');
+ok(str_contains($ke, 'LOCK_EX'), 'نوشتن با قفل انجام می‌شود');
+
+// قاعده ۵: خروجی امن
+ok(str_contains($ke, 'htmlspecialchars'), 'خروجی HTML امن می‌شود');
+ok(!preg_match('/system\(|exec\(|shell_exec\(/', $ke), 'هیچ اجرای دستوری ندارد');
+
+// قاعده ۶: فقط approved و pending نوشته می‌شود
+ok(str_contains($ke, "\$status === 'approved' ? 'approved' : 'pending'"),
+   'وضعیت فقط دو مقدار مجاز دارد');
+
+// قالب ۲۰ بخش
+foreach (['۱. معرفی کلینیک','۹. ساعات کاری','۱۱. تعرفه','۱۹. شرایط اورژانسی'] as $t) {
+    ok(str_contains($ke, $t), 'قالب شامل «' . $t . '» است');
+}
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

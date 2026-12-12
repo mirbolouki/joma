@@ -368,6 +368,11 @@ $keyUrl = $hostNow !== ''
        style="color:#f0d9a8;font-weight:600;text-decoration:none">
       ← رفتن به صفحهٔ تنظیمات (گذاشتن کلید سرویس و باز کردن دسترسی)
     </a>
+    <br>
+    <a href="knowledge-editor.php?k=<?= ji(rawurlencode($key)) ?>"
+       style="color:#f0d9a8;font-weight:600;text-decoration:none">
+      ← پر کردن بانک دانش (اطلاعات کلینیک)
+    </a>
   </p>
 </div>
 
