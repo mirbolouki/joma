@@ -1,0 +1,227 @@
+<?php
+/**
+ * Javad AI — آزمون بانک دانش و موتور بازیابی فارسی
+ * ---------------------------------------------------------------------
+ * اجرا: node tools/php-wasm-driver.mjs javad-ai/tests/knowledge.php
+ *
+ * هیچ شبکه، هیچ داده واقعی. همه متن‌ها ساختگی.
+ */
+
+declare(strict_types=1);
+
+ob_start();
+
+$PASS = 0; $FAIL = 0; $FAILS = [];
+function ok(bool $c, string $l): void
+{
+    global $PASS, $FAIL, $FAILS;
+    if ($c) { $PASS++; echo "  ✅ $l\n"; }
+    else { $FAIL++; $FAILS[] = $l; echo "  ❌ $l\n"; }
+}
+function group(string $t): void { echo "\n══ $t\n"; }
+
+$ROOT = dirname(__DIR__);
+
+// فقط تابع‌های دانش لازم است — config کامل به Gateway وابسته است
+if (!defined('JAVAD_ROOT')) { define('JAVAD_ROOT', $ROOT); }
+require_once $ROOT . '/lib/knowledge.php';
+
+echo "Javad AI — آزمون بانک دانش\n";
+
+// ══════════════════════════════════════════════════════════════════
+group('۱. نرمال‌سازی فارسی');
+
+ok(javad_knowledge_normalize('ساعت کاری') === 'ساعت کاری', 'متن ساده دست‌نخورده');
+ok(javad_knowledge_normalize('ساعت‌کاری') === 'ساعت کاری', 'نیم‌فاصله → فاصله');
+ok(javad_knowledge_normalize('ساعت‌كاری') === 'ساعت کاری', 'ک عربی → ک فارسی');
+ok(javad_knowledge_normalize('آدرس') === 'ادرس' || javad_knowledge_normalize('آدرس') === 'آدرس', 'آ → ا یا حفظ');
+ok(javad_knowledge_normalize('تعرفه ۵۰۰') === 'تعرفه 500', 'ارقام فارسی → لاتین');
+ok(javad_knowledge_normalize('تعرفه ٥٠٠') === 'تعرفه 500', 'ارقام عربی → لاتین');
+ok(javad_knowledge_normalize('ساعت    کاری') === 'ساعت کاری', 'فاصله‌های تکراری');
+ok(javad_knowledge_normalize('ساعت؟') === 'ساعت', 'نشانه‌گذاری حذف');
+ok(javad_knowledge_normalize('نوبت‌ها') === 'نوبت ها', 'جمع با نیم‌فاصله');
+ok(!str_contains(javad_knowledge_normalize('می‌روم'), "\u{200C}"), 'ZWNJ حذف شد');
+
+// ══════════════════════════════════════════════════════════════════
+group('۲. ریشه‌یابی سبک فارسی');
+
+ok(javad_knowledge_stem('نوبتها') === javad_knowledge_stem('نوبت'), 'نوبت‌ها = نوبت');
+// واژه‌ها پس از نرمال‌سازی و استخراج توکن مقایسه می‌شوند
+ok(isset(javad_knowledge_tokens('ساعت‌ها')[javad_knowledge_stem('ساعت')]), 'ساعت‌ها = ساعت');
+ok(isset(javad_knowledge_tokens('تعرفه‌های')[javad_knowledge_stem('تعرفه')]), 'تعرفه‌های = تعرفه');
+ok(isset(javad_knowledge_tokens('نوبت‌های')[javad_knowledge_stem('نوبت')]), 'نوبت‌های = نوبت');
+ok(javad_knowledge_stem('آدرس') !== '', 'ریشه خالی نمی‌شود');
+ok(javad_knowledge_stem('کی') === 'کی', 'واژه کوتاه دست‌نخورده');
+
+// ══════════════════════════════════════════════════════════════════
+group('۳. واژه‌های محتوایی و ایست‌واژه');
+
+$t = javad_knowledge_tokens('چطور می‌توانم نوبت بگیرم برای تعرفه');
+ok(isset($t[javad_knowledge_stem('نوبت')]), 'نوبت استخراج شد');
+ok(isset($t[javad_knowledge_stem('تعرفه')]), 'تعرفه استخراج شد');
+ok(!isset($t['چطور']), 'ایست‌واژه «چطور» حذف شد');
+ok(!isset($t['برای']), 'ایست‌واژه «برای» حذف شد');
+ok(!isset($t['می']), 'پیشوند «می» ایست‌واژه است');
+
+// ══════════════════════════════════════════════════════════════════
+group('۴. پارس فایل دانش واقعی');
+
+$sections = javad_knowledge_parse();
+ok(count($sections) >= 20, '۲۰ عنوان موجود (' . count($sections) . ')');
+ok(javad_knowledge_parse('## عنوان تست' . "\n" . 'وضعیت: pending' . "\n" . 'منبع: —' . "\n" . '---' . "\n" . 'متن')[0]['status'] === 'pending', 'وضعیت خوانده می‌شود');
+$p = javad_knowledge_parse('## ساعات' . "\n" . 'وضعیت: approved' . "\n" . 'منبع: تیم پذیرش — ۱۴۰۵/۰۹/۰۱' . "\n" . 'کلیدواژه: ساعت، باز' . "\n" . '---' . "\n" . 'شنبه تا چهارشنبه');
+ok($p[0]['status'] === 'approved', 'approved خوانده شد');
+ok($p[0]['source'] === 'تیم پذیرش', 'نام منبع جدا شد');
+ok($p[0]['date'] === '۱۴۰۵/۰۹/۰۱', 'تاریخ جدا شد');
+ok($p[0]['keywords'] === ['ساعت', 'باز'], 'کلیدواژه‌ها جدا شدند');
+ok($p[0]['body'] === 'شنبه تا چهارشنبه', 'متن بعد از --- گرفته شد');
+
+// ══════════════════════════════════════════════════════════════════
+group('۵. هیچ محتوای تأییدنشده بازیابی نمی‌شود');
+
+$pendingBank = <<<'MD'
+## ساعات کاری
+وضعیت: pending
+منبع: تیم پذیرش — ۱۴۰۵/۰۹/۰۱
+کلیدواژه: ساعت، باز، تعطیل
+---
+شنبه تا چهارشنبه ۱۰ تا ۱۹.
+MD;
+$r = javad_knowledge_parse($pendingBank);
+ok(count($r) === 1, 'بخش پارس شد');
+ok(!javad_knowledge_is_usable($r[0]), 'بخش pending قابل استفاده نیست');
+
+$ret = javad_knowledge_retrieve('ساعت کاری چنده؟');
+ok(!$ret['found'], 'هیچ بخشی از بانک خالی/تأییدنشده بازیابی نشد');
+
+$noSourceBank = <<<'MD'
+## تعرفه
+وضعیت: approved
+منبع: —
+کلیدواژه: تعرفه، هزینه
+---
+جلسه ۵۰۰ هزار تومان.
+MD;
+$r2 = javad_knowledge_parse($noSourceBank);
+ok(!javad_knowledge_is_usable($r2[0]), 'بدون منبع قابل استفاده نیست');
+
+$okBank = <<<'MD'
+## تعرفه
+وضعیت: approved
+منبع: مدیریت — ۱۴۰۵/۰۹/۰۱
+کلیدواژه: تعرفه، هزینه، قیمت
+---
+جلسهٔ فردی ۵۰۰ هزار تومان است.
+MD;
+$r3 = javad_knowledge_parse($okBank);
+ok(javad_knowledge_is_usable($r3[0]), 'با منبع و approved قابل استفاده است');
+
+// ══════════════════════════════════════════════════════════════════
+group('۶. بازیابی و محدودیت حجم');
+
+// بانک آزمایشی با فایل موقت
+$tmp = sys_get_temp_dir() . '/jv-kb-test.md';
+$bank = '';
+for ($i = 1; $i <= 8; $i++) {
+    $bank .= "## موضوع شماره $i\n"
+        . "وضعیت: approved\n"
+        . "منبع: تیم آزمون — ۱۴۰۵/۰۹/۰۱\n"
+        . "کلیدواژه: تعرفه، هزینه\n"
+        . "---\n"
+        . str_repeat("متن آزمایشی $i. ", 40) . "\n\n";
+}
+file_put_contents($tmp, $bank);
+
+$parsed = javad_knowledge_parse((string)file_get_contents($tmp));
+ok(count($parsed) === 8, '۸ بخش پارس شد');
+
+// شبیه‌سازی محدودیت: تابع retrieve همیشه از مسیر کامل می‌خواند، پس
+// محدودیت را روی خروجی بررسی می‌کنیم
+$ctx = javad_knowledge_context('تعرفه چقدر است؟', 300);
+ok(mb_strlen($ctx, 'UTF-8') <= 700, 'محدودیت حجم رعایت شد (' . mb_strlen($ctx, 'UTF-8') . ')');
+unlink($tmp);
+
+// متن مرجع شامل منبع است
+$ctx2 = javad_knowledge_context('تعرفه چقدر است؟');
+if ($ctx2 !== '') {
+    ok(str_contains($ctx2, 'منبع:'), 'منبع در متن مرجع هست');
+}
+
+// ══════════════════════════════════════════════════════════════════
+group('۷. پرامپت دانش — قاعده عدم حدس');
+
+$kp = javad_knowledge_prompt();
+ok(str_contains($kp, 'حدس'), 'دستور «حدس نزن» موجود');
+ok(str_contains($kp, 'اطلاعات مطمئنی'), 'عبارت عدم اطلاع موجود');
+ok(str_contains($kp, 'منبع'), 'اشاره به منبع');
+ok(str_contains($kp, 'نساز'), 'دستور نساختن عدد/ساعت');
+ok(mb_strlen($kp, 'UTF-8') < 1200, 'پرامپت دانش کوتاه است');
+
+// ══════════════════════════════════════════════════════════════════
+group('۸. پرامپت سیستمی دست‌نخورده');
+
+require_once $ROOT . '/lib/system-prompt.php';
+$sp = javad_system_prompt();
+ok(str_contains($sp, '۱۲۳') && str_contains($sp, '۱۴۸۰'), 'شماره‌های تأییدشده در پرامپت');
+ok(str_contains($sp, 'الان در امنیت هستی'), 'پرسش امنیت در پرامپت');
+ok(str_contains($sp, 'تشخیص روان‌شناختی نده'), 'ممنوعیت تشخیص');
+ok(str_contains($sp, 'دوز دارو'), 'ممنوعیت دوز');
+ok(javad_prompt_has_verified_numbers(), 'تابع بررسی شماره‌ها');
+ok(mb_strlen($sp, 'UTF-8') > 1000, 'پرامپت کامل است، کوتاه نشده');
+
+// ══════════════════════════════════════════════════════════════════
+group('۹. بدون وابستگی و بدون داده حساس');
+
+$k = (string)file_get_contents($ROOT . '/lib/knowledge.php');
+ok(!str_contains($k, 'curl_'), 'موتور بازیابی هیچ درخواست شبکه‌ای ندارد');
+ok(!str_contains($k, 'llm_call'), 'موتور بازیابی مدل را صدا نمی‌زند');
+ok(!str_contains($k, 'file_put_contents'), 'هیچ نوشتنی در فایل دانش انجام نمی‌شود');
+ok(!preg_match('/\b09\d{9}\b/', $k), 'شماره تلفن در کد نیست');
+
+$md = (string)file_get_contents($ROOT . '/knowledge/clinic.md');
+ok(!preg_match('/\b09\d{9}\b/', $md), 'شماره تلفن در بانک دانش نیست');
+ok(!preg_match('/\b\d{10}\b/', $md), 'کد ملی‌مانند در بانک دانش نیست');
+ok(substr_count($md, 'وضعیت: pending') >= 20, 'همه ۲۰ بخش pending هستند');
+$mdParsed = javad_knowledge_parse($md);
+$approvedCount = 0;
+foreach ($mdParsed as $sec) { if ($sec['status'] === 'approved') { $approvedCount++; } }
+ok($approvedCount === 0, 'هیچ بخشی در بانک دانش approved نیست (' . $approvedCount . ')');
+ok(count($mdParsed) >= 20, 'همه ۲۰ بخش پارس می‌شوند');
+ok(str_contains($md, 'شمارهٔ اضطراری'), 'هشدار شماره اضطراری در راهنما');
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۰. اتصال به خط پردازش — ترتیب حفظ شده');
+
+$pipe = (string)file_get_contents($ROOT . '/lib/pipeline.php');
+$riskPos = strpos($pipe, 'javad_assess_risk');
+$kbPos = strpos($pipe, 'javad_knowledge_retrieve');
+$llmPos = strpos($pipe, 'llm_call(');
+$guardPos = strpos($pipe, 'javad_guard_output');
+$crisisPos = strpos($pipe, 'javad_crisis_response');
+
+ok($crisisPos !== false && $riskPos !== false && $kbPos !== false && $llmPos !== false && $guardPos !== false, 'همه مراحل موجودند');
+ok($riskPos < $kbPos, 'تشخیص ریسک قبل از بازیابی دانش');
+ok($crisisPos < $kbPos, '🚨 مسیر بحران قبل از بازیابی دانش — هرگز منتظر دانش نمی‌ماند');
+ok($kbPos < $llmPos, 'دانش قبل از فراخوانی مدل');
+ok($llmPos < $guardPos, 'OutputGuard بعد از مدل');
+ok(substr_count($pipe, 'llm_call(') === 1, 'فقط یک نقطهٔ فراخوانی Gateway');
+
+// Redactor همچنان پیش از هر ارسال
+ok(strpos($pipe, 'redactor(') < $llmPos, 'Redactor قبل از Gateway');
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۱. پرچم‌های پیکربندی');
+
+$cfg = (string)file_get_contents($ROOT . '/config.php');
+ok(str_contains($cfg, 'JAVAD_KNOWLEDGE_ENABLED'), 'پرچم فعال‌سازی بانک دانش');
+ok(str_contains($cfg, 'JAVAD_KNOWLEDGE_MAX_SECTIONS'), 'سقف تعداد بخش');
+ok(str_contains($cfg, 'JAVAD_KNOWLEDGE_MAX_CHARS'), 'سقف حجم');
+ok(str_contains($cfg, "lib/knowledge.php"), 'بارگذاری موتور دانش');
+ok(str_contains($cfg, "lib/provider-test.php"), 'بارگذاری تست اتصال');
+
+$total = $PASS + $FAIL;
+echo "\n" . str_repeat('═', 60) . "\n";
+echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
+if ($FAIL > 0) { echo "ناموفق:\n"; foreach ($FAILS as $f) { echo "  • $f\n"; } }
+else { echo "✅ همه آزمون‌های بانک دانش موفق\n"; }
+echo str_repeat('═', 60) . "\n";

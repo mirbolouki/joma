@@ -29,10 +29,13 @@ if (!$isAdmin) {
 }
 
 $flash = '';
-$csv ='';
+$testResult = null;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!javad_csrf_verify($_POST['csrf'] ?? null)) {
         $flash = 'خطا: اعتبار درخواست منقضی شده است. صفحه را بازخوانی کنید.';
+    } elseif (isset($_POST['do_provider_test'])) {
+        // 🔒 فقط مدیر + CSRF + محدودیت نرخ. هیچ تنظیمی تغییر نمی‌کند.
+        $testResult = javad_provider_test_run();
     } else {
         $patch = [];
         $patch['enabled'] = isset($_POST['enabled']);
@@ -169,6 +172,71 @@ function jv_num($v, string $suffix = ''): string
         هنوز هیچ درخواستی ثبت نشده است. اعداد بالا ساخته نمی‌شوند — خالی می‌مانند تا داده واقعی بیاید.
       </p>
     <?php endif; ?>
+  </section>
+
+  <!-- ── تست واقعی اتصال ─────────────────────────────────────── -->
+  <section>
+    <h2>تست واقعی اتصال</h2>
+    <p style="font-size:12px;color:#64748b;margin:0 0 12px">
+      یک درخواست کوچک و غیرحساس به مدل فرستاده می‌شود تا مشخص شود اتصال واقعاً برقرار است.
+      هیچ تنظیمی تغییر نمی‌کند و کلید API نه خوانده و نه نمایش داده می‌شود.
+      حداکثر یک تست در هر ۱۵ ثانیه.
+    </p>
+
+    <form method="post" action="" style="margin-bottom:14px">
+      <input type="hidden" name="csrf" value="<?= jv_h(javad_csrf_token()) ?>">
+      <button type="submit" name="do_provider_test" value="1">تست اتصال</button>
+    </form>
+
+    <?php if ($testResult !== null): ?>
+      <?php
+        $tr = $testResult;
+        $badge = match ($tr['state']) {
+            'live' => 'ok',
+            'offline_engine' => 'warn',
+            'throttled', 'no_key', 'no_model', 'fallback_only' => 'warn',
+            default => 'no',
+        };
+        $label = match ($tr['state']) {
+            'live' => 'اتصال زنده',
+            'offline_engine' => 'موتور محلی',
+            'no_key' => 'کلید تنظیم نشده',
+            'no_model' => 'مدل تعیین نشده',
+            'fallback_only' => 'فقط مسیر جایگزین',
+            'throttled' => 'کمی صبر کنید',
+            'failed' => 'شکست اتصال',
+            default => 'اجرا نشد',
+        };
+      ?>
+      <table style="margin-bottom:10px">
+        <tr><th>نتیجه</th><td><span class="badge <?= $badge ?>"><?= jv_h($label) ?></span></td></tr>
+        <tr><th>Provider</th><td><?= jv_h($tr['provider'] !== '' ? $tr['provider'] : '—') ?></td></tr>
+        <tr><th>مدل</th><td><?= jv_h($tr['model'] !== '' ? $tr['model'] : 'تعیین نشده') ?></td></tr>
+        <tr><th>حالت اجرا</th><td><?= jv_h($tr['execution_mode']) ?></td></tr>
+        <tr><th>کد خطا</th><td><?= $tr['error_code'] !== null ? jv_h((string)$tr['error_code']) : '—' ?></td></tr>
+        <?php if (($tr['error_message'] ?? '') !== ''): ?>
+        <tr><th>پیام خطا</th><td style="direction:ltr;text-align:left;font-size:11.5px"><?= jv_h((string)$tr['error_message']) ?></td></tr>
+        <?php endif; ?>
+        <tr><th>زمان پاسخ</th><td><?= $tr['latency_ms'] !== null ? jv_num($tr['latency_ms'], ' ms') : '—' ?></td></tr>
+        <tr><th>تلاش‌ها</th><td><?= (int)$tr['attempts'] ?></td></tr>
+        <tr><th>کلید API</th><td><?= $keyOk ? 'موجود (مقدار نمایش داده نمی‌شود)' : 'موجود نیست' ?></td></tr>
+        <?php if (($tr['reply_preview'] ?? '') !== ''): ?>
+        <tr><th>پاسخ مدل</th><td style="direction:ltr;text-align:left;font-size:11.5px"><?= jv_h((string)$tr['reply_preview']) ?></td></tr>
+        <?php endif; ?>
+      </table>
+      <div class="<?= $tr['live'] ? 'flash' : 'note' ?>"><?= jv_h($tr['note']) ?></div>
+      <?php if ($tr['state'] === 'failed'): ?>
+        <div class="danger" style="margin-top:10px">
+          اتصال واقعی تأیید نشد. تا رفع این خطا، در پنل «اتصال زنده» اعلام نکنید.
+          راهنما: نام دقیق مدل از داشبورد Provider کپی شود، اعتبار حساب مثبت باشد،
+          و آدرس Base URL با نسخهٔ `/v1` درست باشد.
+        </div>
+      <?php endif; ?>
+    <?php endif; ?>
+
+    <div class="note" style="margin-top:6px">
+      نتیجهٔ این تست فقط <b>اتصال فنی</b> را می‌سنجد. هیچ ادعایی دربارهٔ کیفیت بالینی پاسخ‌ها نمی‌کند.
+    </div>
   </section>
 
   <!-- ── کنترل ───────────────────────────────────────────────── -->
