@@ -510,6 +510,26 @@ ok(substr_count($sh, '## کار ') === 3, 'دقیقاً سه کار گفته ش�
 ok(str_contains($sh, 'install.php'), 'آدرس نصب در راهنما هست');
 ok(str_contains($sh, 'این هم موفقیت است'), 'زرد به‌عنوان موفقیت توضیح داده شده');
 
+
+// ── کارت دسترسی مراجعین ───────────────────────────────────────────────
+ok(str_contains($ins, 'دسترسی مراجعین به دستیار'), 'وضعیت دسترسی مراجعین نشان داده می‌شود');
+ok(str_contains($ins, "$accessMode === 'internal' && !$hasLogin"),
+   'حالت internal بدون سیستم ورود به‌عنوان مشکل گزارش می‌شود');
+ok(str_contains($ins, 'عمداً خودکار نیست'), 'باز کردن دسترسی عمداً دستی است');
+ok(!preg_match('/define\(\s*.JAVAD_ACCESS_MODE.*public/', $ins),
+   'صفحهٔ نصب خودش دسترسی عمومی را روشن نمی‌کند');
+
+
+// ── آزمون اتصال از داخل صفحهٔ نصب ─────────────────────────────────────
+ok(str_contains($ins, 'javad_provider_test_run()'), 'دکمهٔ آزمون اتصال به تست واقعی وصل است');
+ok(str_contains($ins, "\$_POST['selftest']"), 'آزمون فقط با POST اجرا می‌شود');
+ok(str_contains($ins, "hash_equals(\$key, (string)\$_POST['k'])"),
+   'آزمون فقط با کلید درست اجرا می‌شود');
+ok(str_contains($ins, 'method="post"'), 'فرم آزمون POST است نه GET');
+ok(str_contains($ins, 'زمان پاسخ'), 'زمان پاسخ نشان داده می‌شود');
+ok(str_contains($ins, 'پاسخ مدل'), 'پاسخ واقعی مدل (کوتاه) نشان داده می‌شود');
+ok(str_contains($ins, '$schemeNow'), 'آدرس ذخیره‌شدنی کامل است (با https)');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
