@@ -482,6 +482,34 @@ $sc = (string)file_get_contents($ROOT . '/diagnostics/selfcheck.php');
 ok(str_contains($sc, 'JAVAD_LLM_DIR'), 'صفحهٔ بررسی وضعیت موتور را نشان می‌دهد');
 ok(str_contains($sc, 'موتور پیدا نشد'), 'نبود موتور با پیام فارسی توضیح داده می‌شود');
 
+
+// ── صفحهٔ نصب: تنها نقطهٔ ورود مالک ────────────────────────────────────
+$ins = (string)file_get_contents($ROOT . '/install.php');
+ok($ins !== '', 'صفحهٔ نصب موجود است');
+ok(str_contains($ins, 'install.key'), 'کلید نصب روی فایل ذخیره می‌شود');
+ok(str_contains($ins, 'hash_equals'), 'مقایسهٔ کلید امن است');
+ok(str_contains($ins, 'random_bytes'), 'کلید تصادفی ساخته می‌شود');
+ok(!preg_match('/echo\s+\$key\b/', $ins), 'کلید مستقیم چاپ نمی‌شود');
+ok(str_contains($ins, 'آزمون نوشتن واقعی'), 'نوشتن واقعی آزموده می‌شود');
+ok(str_contains($ins, '.probe-'), 'فایل آزمایشی ساخته و پاک می‌شود');
+ok(str_contains($ins, 'unlink'), 'فایل آزمایشی پاک می‌شود');
+ok(str_contains($ins, 'inside_docroot'), 'وضعیت داخل Document Root سنجیده می‌شود');
+ok(str_contains($ins, 'curl_init'), 'دسترسی از بیرون با درخواست واقعی سنجیده می‌شود');
+ok(str_contains($ins, 'JAVAD_LLM_DIR'), 'وضعیت موتور نشان داده می‌شود');
+ok(!str_contains($ins, 'api_key') || !preg_match('/echo[^;]*api_key/', $ins),
+   'کلید API چاپ نمی‌شود');
+ok(!str_contains($ins, 'file_put_contents($keyFile, $key, LOCK_EX)') === false,
+   'کلید نصب با قفل نوشته می‌شود');
+ok(str_contains($ins, 'chmod($keyFile, 0600)'), 'مجوز فایل کلید محدود است');
+
+// راهنمای سه‌کاری باید ساده و کوتاه باشد
+$sh = (string)file_get_contents(dirname($ROOT) . '/docs/JAVAD-AI-SHOROO.md');
+ok($sh !== '', 'راهنمای سه‌کاری موجود است');
+ok(str_contains($sh, 'JAVAD-ASSISTANT-ALL.zip'), 'نام بستهٔ تکی در راهنما هست');
+ok(substr_count($sh, '## کار ') === 3, 'دقیقاً سه کار گفته شده');
+ok(str_contains($sh, 'install.php'), 'آدرس نصب در راهنما هست');
+ok(str_contains($sh, 'این هم موفقیت است'), 'زرد به‌عنوان موفقیت توضیح داده شده');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
