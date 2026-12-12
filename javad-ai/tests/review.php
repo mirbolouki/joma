@@ -626,6 +626,19 @@ ok(str_contains($uiSrc, 'javad_api_url()'), 'آدرس endpoint از تابع م�
 ok(!preg_match("/base\]\s*\.\s*'\/\.\.\/api/", $uiSrc), 'از /../ استفاده نمی‌شود');
 ok(str_contains($co, 'function javad_api_url'), 'تابع آدرس endpoint موجود است');
 
+
+// ── صفحهٔ اندازه‌گیری چیدمان ───────────────────────────────────────────
+$lay = (string)file_get_contents($ROOT . '/layout.php');
+ok($lay !== '', 'صفحهٔ اندازه‌گیری چیدمان موجود است');
+ok(str_contains($lay, 'getBoundingClientRect'), 'اندازه‌ها از خود مرورگر خوانده می‌شود');
+ok(str_contains($lay, 'overRight'), 'بیرون‌زدگی از راست سنجیده می‌شود');
+ok(str_contains($lay, 'overLeft'), 'بیرون‌زدگی از چپ سنجیده می‌شود');
+ok(str_contains($lay, 'scrollWidth'), 'سرریز افقی گفت‌وگو سنجیده می‌شود');
+ok(str_contains($lay, 'clamp'), 'بار شدن قاعدهٔ جدید CSS بررسی می‌شود');
+ok(str_contains($lay, 'filemtime'), 'نسخهٔ فایل CSS نشان داده می‌شود');
+ok(!preg_match('/fetch\(|XMLHttpRequest|sendBeacon/', $lay), 'هیچ داده‌ای جایی فرستاده نمی‌شود');
+ok(str_contains($lay, "require __DIR__ . '/ui.php'"), 'همان ویجت واقعی را بار می‌کند');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
