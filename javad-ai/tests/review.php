@@ -391,6 +391,39 @@ ok(!str_contains($diag, 'file_put_contents'), 'هیچ نوشتنی انجام ن
 ok(str_contains($diag, 'javad_knowledge_fail_closed_test'), 'آزمون fail-closed نمایش داده می‌شود');
 ok(str_contains($diag, 'امنیت استقرار تأیید نشده'), 'ادعای تأیید امنیت نمی‌کند');
 
+
+// دسترسی جایگزین با کلید تشخیص
+ok(str_contains($diag, 'JAVAD_DIAG_KEY'), 'کلید دسترسی تشخیص پشتیبانی می‌شود');
+ok(str_contains($diag, 'hash_equals'), 'مقایسهٔ کلید امن (hash_equals)');
+ok(str_contains($diag, '$keyOk'), 'بررسی کلید وجود دارد');
+ok(str_contains($diag, "require_once dirname(__DIR__) . '/config.php'"), 'پیکربندی قبل از بررسی کلید بارگذاری می‌شود');
+ok(!preg_match('/echo\s+.*JAVAD_DIAG_KEY/', $diag), 'کلید چاپ نمی‌شود');
+ok(!str_contains($diag, 'error_log'), 'کلید لاگ نمی‌شود');
+ok(str_contains($diag, '$allowed'), 'شرط دسترسی واحد');
+ok(strpos($diag, 'hash_equals') < strpos($diag, 'javad_knowledge_location_report'), 'کلید قبل از نمایش گزارش بررسی می‌شود');
+
+
+// صفحهٔ بررسی خودکار
+$sc = (string)file_get_contents($ROOT . '/diagnostics/selfcheck.php');
+ok($sc !== '', 'صفحهٔ بررسی خودکار موجود است');
+ok(str_contains($sc, 'JAVAD_DIAG_KEY'), 'کلید دسترسی پشتیبانی می‌شود');
+ok(str_contains($sc, 'hash_equals'), 'مقایسهٔ امن کلید');
+ok(!preg_match('/echo\s+.*JAVAD_DIAG_KEY/', $sc), 'کلید چاپ نمی‌شود');
+ok(str_contains($sc, 'http_response_code(403)'), 'دسترسی بدون مجوز ۴۰۳');
+ok(str_contains($sc, 'api_key'), 'کلید API بررسی می‌شود');
+ok(!preg_match("/echo[^;]*\\\$keyPresent[^;]*\['|echo[^;]*api_key\]/", $sc), 'مقدار کلید چاپ نمی‌شود');
+ok(str_contains($sc, 'امنیت استقرار تأیید'), 'ادعای تأیید نمی‌کند');
+ok(!str_contains($sc, 'file_put_contents'), 'هیچ نوشتنی انجام نمی‌شود');
+ok(!str_contains($sc, 'javad_settings_set'), 'تنظیمات تغییر نمی‌کند');
+
+// راهنمای ساده
+$g = (string)file_get_contents(dirname($ROOT) . '/docs/JAVAD-AI-RAHNAMA-SADE.md');
+ok($g !== '', 'راهنمای ساده موجود است');
+ok(str_contains($g, 'قدم ۱'), 'قدم‌بندی شده');
+ok(str_contains($g, 'خطرناک'), 'هشدار مسیر خطرناک');
+ok(str_contains($g, 'بازگردانی'), 'بخش بازگردانی دارد');
+ok(str_contains($g, 'هرگز از شما نمی‌خواهم'), 'مرزهای درخواست مشخص');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

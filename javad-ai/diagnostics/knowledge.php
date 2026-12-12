@@ -26,6 +26,24 @@ function jd(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES
 $user = javad_current_user();
 $isAdmin = $user !== null && ($user['role'] ?? '') === 'admin';
 
+/**
+ * دسترسی جایگزین برای مالک سایت که حساب مدیر JOMA ندارد.
+ * کلید در panel/config.local.php تعریف می‌شود (کامیت نمی‌شود):
+ *   define('JAVAD_DIAG_KEY', 'یک-واژه-تصادفی-خودت');
+ * سپس: /javad-ai/diagnostics/knowledge.php?key=یک-واژه-تصادفی-خودت
+ *
+ * 🔒 بدون کلید تعریف‌شده، این مسیر بسته است.
+ *    کلید هرگز چاپ، لاگ یا در پاسخ قرار نمی‌گیرد.
+ */
+$diagKeySet = defined('JAVAD_DIAG_KEY') && (string)JAVAD_DIAG_KEY !== '';
+$keyOk = false;
+if ($diagKeySet) {
+    $given = isset($_GET['key']) && is_string($_GET['key']) ? $_GET['key'] : '';
+    $keyOk = $given !== '' && hash_equals((string)JAVAD_DIAG_KEY, $given);
+}
+
+$allowed = $isAdmin || $keyOk;
+
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
@@ -33,12 +51,12 @@ header('Cache-Control: no-store');
 // ── آزمون fail-closed: هیچ داده‌ای افشا نمی‌کند، پس قبل از بررسی نقش اجرا می‌شود
 $failClosed = javad_knowledge_fail_closed_test();
 
-if (!$isAdmin) {
+if (!$allowed) {
     http_response_code(403);
     echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
        . '<title>دسترسی</title><body style="font-family:Tahoma;padding:40px;text-align:center">'
        . '<h2>دسترسی مجاز نیست</h2><p>این صفحه فقط برای مدیر سامانه است.</p>'
-       . '<p style="font-size:12px;color:#666">مسیر و وضعیت بانک دانش فقط برای مدیر نمایش داده می‌شود.</p>'
+       . '<p style="font-size:12px;color:#666">این صفحه فقط برای مدیر سامانه، یا با کلید دسترسی تعیین‌شده در تنظیمات، باز می‌شود.</p>'
        . '</body></html>';
     exit;
 }
@@ -81,6 +99,12 @@ $badge = static function (bool $ok, string $yes, string $no): string {
 <div class="w">
 
 <h1>عیب‌یابی بانک دانش</h1>
+<?php if (!$isAdmin && $keyOk): ?>
+  <p class="sub" style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:9px 12px;border-radius:9px">
+    وارد شده با کلید دسترسی. پس از پایان بررسی، کلید را از
+    <code>panel/config.local.php</code> بردارید تا این صفحه دوباره بسته شود.
+  </p>
+<?php endif; ?>
 <p class="sub">این صفحه فقط مسیر و وضعیت را نشان می‌دهد — هیچ محتوایی از بانک دانش نمایش داده نمی‌شود.</p>
 
 <section>
