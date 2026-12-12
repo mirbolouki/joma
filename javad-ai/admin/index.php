@@ -174,6 +174,55 @@ function jv_num($v, string $suffix = ''): string
     <?php endif; ?>
   </section>
 
+  <!-- ── بانک دانش ──────────────────────────────────────────── -->
+  <section>
+    <h2>بانک دانش</h2>
+    <?php
+      $kbPath = javad_knowledge_path();
+      $kbExists = is_file($kbPath);
+      $kbSecs = javad_knowledge_parse();
+      $kbApproved = 0; $kbMissingSource = 0;
+      foreach ($kbSecs as $ks) {
+          if ($ks['status'] === 'approved') {
+              if (javad_knowledge_is_usable($ks)) { $kbApproved++; } else { $kbMissingSource++; }
+          }
+      }
+      $kbInsideWeb = $kbExists && realpath($kbPath) !== false
+          && str_starts_with((string)realpath($kbPath), (string)realpath(dirname(__DIR__)) . DIRECTORY_SEPARATOR);
+    ?>
+    <table>
+      <tr><th>مسیر فایل</th><td style="direction:ltr;text-align:left;font-size:11.5px"><?= jv_h(dirname($kbPath) . '/' . basename($kbPath)) ?></td></tr>
+      <tr><th>وضعیت فایل</th><td><?= $kbExists ? '<span class="badge ok">موجود</span>' : '<span class="badge no">یافت نشد</span>' ?></td></tr>
+      <tr><th>خارج از مسیر وب</th><td><?= $kbInsideWeb ? '<span class="badge no">نه — خطرناک</span>' : ($kbExists ? '<span class="badge ok">بله</span>' : '—') ?></td></tr>
+      <tr><th>تعداد موضوع</th><td><?= count($kbSecs) ?></td></tr>
+      <tr><th>تأییدشده و قابل استفاده</th><td><?= $kbApproved ?></td></tr>
+      <tr><th>تأییدشده ولی بدون منبع</th><td><?= $kbMissingSource > 0 ? '<span class="badge warn">' . $kbMissingSource . '</span>' : '۰' ?></td></tr>
+    </table>
+
+    <?php if (!$kbExists): ?>
+      <div class="danger" style="margin-top:10px">
+        فایل بانک دانش پیدا نشد. تا رفع این مشکل، دستیار دربارهٔ اطلاعات اختصاصی
+        کلینیک پاسخ نمی‌دهد و می‌گوید اطلاعاتی ندارد — که رفتار امن است.
+      </div>
+    <?php elseif ($kbInsideWeb): ?>
+      <div class="danger" style="margin-top:10px">
+        <b>خطر:</b> بانک دانش داخل پوشهٔ عمومی وب است و با آدرس مستقیم دانلود می‌شود.
+        پوشه را به <code>javad-ai-secure/</code> بیرون از مسیر وب منتقل کنید.
+      </div>
+    <?php elseif ($kbApproved === 0): ?>
+      <div class="note" style="margin-top:10px">
+        هیچ بخش تأییدشده‌ای وجود ندارد. تا تأیید بالینی، دستیار دربارهٔ ساعات کاری،
+        تعرفه، بیمه و خدمات پاسخ قطعی نمی‌دهد.
+      </div>
+    <?php endif; ?>
+
+    <div class="note" style="margin-top:10px">
+      ویرایش بانک دانش از این پنل انجام نمی‌شود — عامدانه. فایل فقط با دسترسی
+      فایل‌سیستم (cPanel File Manager) و پس از تأیید بالینی تغییر می‌کند.
+      هر تغییر باید <b>تاریخ</b>، <b>منبع</b> و <b>وضعیت تأیید</b> داشته باشد.
+    </div>
+  </section>
+
   <!-- ── تست واقعی اتصال ─────────────────────────────────────── -->
   <section>
     <h2>تست واقعی اتصال</h2>

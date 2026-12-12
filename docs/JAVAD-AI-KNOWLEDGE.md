@@ -8,7 +8,8 @@
 
 ### فایل
 
-`javad-ai/knowledge/clinic.md` — تنها منبع مجاز دستیار برای اطلاعات اختصاصی کلینیک.
+`javad-ai-secure/knowledge/clinic.md` — **بیرون از مسیر عمومی وب**.
+تنها منبع مجاز دستیار برای اطلاعات اختصاصی کلینیک.
 
 ### ساختار هر بخش
 
@@ -271,3 +272,17 @@ panel/tests/independence.php        97 موفق، ۰ ناموفق
 **یک ایراد باز که نیازمند اقدام شماست:** فایل `knowledge/clinic.md` در مسیر
 عمومی سایت قرار می‌گیرد و از مرورگر قابل دانلود است. قفل `.htaccess` پیشنهاد
 شده اما به ساختار سرور شما بستگی دارد.
+
+
+---
+
+## به‌روزرسانی — انتقال بانک دانش بیرون از وب
+
+پس از بازبینی، بانک دانش از `javad-ai/knowledge/clinic.md` به
+`javad-ai-secure/knowledge/clinic.md` منتقل شد — **بیرون از Document Root**.
+
+دلیل: آزمون HTTP نشان داد «کنار javad-ai/» کافی نیست و فایل با
+`/javad-ai-secure/knowledge/clinic.md` خوانده می‌شد.
+
+جزئیات کامل، خروجی آزمون و تنظیم Nginx:
+`docs/JAVAD-AI-KNOWLEDGE-ACCESS.md`

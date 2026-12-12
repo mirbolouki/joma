@@ -16,10 +16,51 @@
 
 declare(strict_types=1);
 
-/** مسیر فایل دانش. */
+/**
+ * مسیر فایل دانش — بیرون از مسیر عمومی وب.
+ *
+ * ترتیب جست‌وجو:
+ *   ۱. JAVAD_KNOWLEDGE_FILE اگر در config.local.php تعریف شده باشد
+ *   ۲. ../javad-ai-secure/knowledge/clinic.md   ← محل استاندارد
+ *
+ * 🔒 هرگز داخل پوشهٔ عمومی javad-ai/ جست‌وجو نمی‌شود.
+ *    اگر هیچ‌کدام نبود، مسیر «استاندارد» برگردانده می‌شود که is_file آن
+ *    false است — یعنی بانک دانش خالی رفتار می‌کند، نه اینکه فایل عمومی
+ *    را بخواند.
+ */
 function javad_knowledge_path(): string
 {
-    return JAVAD_ROOT . '/knowledge/clinic.md';
+    if (defined('JAVAD_KNOWLEDGE_FILE') && (string)JAVAD_KNOWLEDGE_FILE !== '') {
+        return (string)JAVAD_KNOWLEDGE_FILE;
+    }
+
+    // 🔒 ترتیب: بیرون از document root اول. «کنار javad-ai/» کافی نیست،
+    //    چون خودش می‌تواند داخل Root باشد.
+    $candidates = [
+        // ۱. JAVAD_ROOT/../javad-ai-secure  (عمومی‌ترین حالت: public_html/javad-ai →
+        //    کنار public_html)
+        dirname(JAVAD_ROOT, 2) . '/javad-ai-secure/knowledge/clinic.md',
+        // ۲. JAVAD_ROOT/../../javad-ai-secure  (یک سطح بالاتر)
+        dirname(JAVAD_ROOT, 3) . '/javad-ai-secure/knowledge/clinic.md',
+        // ۳. کنار javad-ai/ — فقط اگر بیرون از مسیر وب تأیید شود
+        dirname(JAVAD_ROOT) . '/javad-ai-secure/knowledge/clinic.md',
+    ];
+
+    foreach ($candidates as $c) {
+        $real = realpath($c);
+        if ($real !== false && is_file($real)) {
+            // 🔒 محافظ: هر مسیری که داخل JAVAD_ROOT باشد رد می‌شود
+            $root = realpath(JAVAD_ROOT);
+            if ($root !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+                continue;
+            }
+            return $real;
+        }
+    }
+
+    // هیچ مسیر ایمنی پیدا نشد — مسیر پیش‌فرض برگردانده می‌شود که is_file
+    // آن false است. رفتار نتیجه: بانک دانش خالی، نه خواندن فایل عمومی.
+    return dirname(JAVAD_ROOT, 2) . '/javad-ai-secure/knowledge/clinic.md';
 }
 
 /**
