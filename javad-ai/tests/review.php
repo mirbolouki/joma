@@ -560,6 +560,12 @@ ok(str_contains($hta3, 'config\\.local\\.php'), 'config.local.php از HTTP مس
 
 ok(str_contains($ins, 'settings.php?k='), 'صفحهٔ نصب به تنظیمات لینک می‌دهد');
 
+
+// ── بستهٔ تک‌فایلی افزودن تنظیمات ─────────────────────────────────────
+$addZip = dirname($ROOT) . '/downloads/JAVAD-ADD-SETTINGS.zip';
+ok(is_file($addZip), 'بستهٔ افزودن تنظیمات موجود است');
+ok(filesize($addZip) < 60000, 'بستهٔ افزودن تنظیمات کوچک است (' . round(filesize($addZip) / 1024) . ' KB)');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
