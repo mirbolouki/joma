@@ -26,7 +26,12 @@ $jv = [
     'lift'   => javad_lift_px(),
     'z'      => javad_z_index(),
     'hide'   => javad_suppress_selectors(),
-    'base'   => 'javad-ai/assets',
+    // 🔒 مسیر دارایی‌ها باید «مطلق از ریشهٔ سایت» باشد، نه نسبی.
+    //    اگر نسبی باشد و ماژول در صفحه‌ای با آدرس عمیق بار شود
+    //    (مثلاً /blog/post-1 )، مرورگر فایل CSS را از
+    //    /blog/post-1/javad-ai/... می‌خواهد و ۴۰۴ می‌گیرد — یعنی
+    //    جغد بدون ظاهر و بدون تصویر بالا می‌آید.
+    'base'   => javad_asset_base(),
     'maint'  => JAVAD_ACCESS_MODE === 'maintenance',
     'maxlen' => (int)JAVAD_MAX_INPUT_CHARS,
     'name'   => JAVAD_NAME,
