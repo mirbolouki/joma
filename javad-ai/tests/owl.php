@@ -194,7 +194,7 @@ ok(str_contains($uif, 'سلام، خوش آمدی!') || str_contains($uif, 'JAVA
 ok(str_contains($uif, 'jw-head-title'), 'عنوان پنل');
 ok(str_contains($uif, 'jw-head-sub'), 'زیرنویس سربرگ');
 ok(str_contains($uicss, '#f7f5f1'), 'پس‌زمینهٔ استخوانی');
-ok(str_contains($uicss, '#0f766e'), 'فیروزه‌ای اصلی');
+ok(str_contains($uicss, '#1e4f7a'), 'آبی هماهنگ با جغد');
 ok(str_contains($uicss, '#b08d57'), 'طلایی مات');
 ok(str_contains($uicss, '.jw-launcher {') && str_contains($uicss, 'border-radius: 50%'), 'دکمهٔ شناور گرد');
 ok(str_contains($uicss, '--jw-r-panel: 22px'), 'شعاع پنل');

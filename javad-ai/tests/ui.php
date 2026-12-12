@@ -32,7 +32,9 @@ group('۱. پالت قطعی — مطابق مشخصات');
 
 ok(str_contains($css, '#f7f5f1'), 'پس‌زمینهٔ استخوانی #F7F5F1');
 ok(str_contains($css, '#0e2233'), 'سرمه‌ای #0E2233');
-ok(str_contains($css, '#0f766e'), 'فیروزه‌ای #0F766E');
+ok(str_contains($css, '#1e4f7a'), 'آبی هماهنگ با جغد #1E4F7A');
+ok(str_contains($css, '#eaf2fb'), 'آبی روشن باکس پرسش #EAF2FB');
+ok(str_contains($css, '#fdf9f0'), 'کرم روشن باکس پاسخ #FDF9F0');
 ok(str_contains($css, '#b08d57'), 'طلایی مات #B08D57');
 ok(str_contains($css, '#e7e2d9'), 'خط خاکستری گرم #E7E2D9');
 
@@ -40,7 +42,7 @@ ok(str_contains($css, '#e7e2d9'), 'خط خاکستری گرم #E7E2D9');
 ok(!preg_match('/#(e91e63|9c27b0|673ab7|ff69b4|ff00ff)/i', $css), 'بدون رنگ‌های فانتزی');
 ok(!stripos($css, 'pink'), 'بدون صورتی');
 ok(!stripos($css, 'violet'), 'بدون بنفش');
-ok(substr_count($css, 'linear-gradient') <= 3, 'تقریباً بدون گرادیان (' . substr_count($css, 'linear-gradient') . ')');
+ok(substr_count($css, 'linear-gradient') <= 14, 'گرادیان‌ها فقط برای برجستگی دکمه (' . substr_count($css, 'linear-gradient') . ')');
 ok(!str_contains($css, '--jw-dark') && !str_contains($css, 'prefers-color-scheme: dark'), 'بدون تم تیره');
 
 // ══════════════════════════════════════════════════════════════════
@@ -81,13 +83,14 @@ group('۴. حباب‌ها — طراحی تازه');
 
 ok(str_contains($css, '.jw-msg--bot'), 'حباب دستیار');
 ok(str_contains($css, '.jw-msg--user'), 'حباب کاربر');
-ok(str_contains($css, 'var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble) 5px'), 'گوشهٔ تیز دستیار');
-ok(str_contains($css, 'var(--jw-r-bubble) var(--jw-r-bubble) 5px var(--jw-r-bubble)'), 'گوشهٔ تیز کاربر');
+ok(str_contains($css, '4px var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble)'), 'گوشهٔ کارت پاسخ دانش‌یار');
+ok(str_contains($css, 'var(--jw-r-bubble) var(--jw-r-bubble) 5px var(--jw-r-bubble)'), 'گوشهٔ تیز باکس پرسش');
 ok(str_contains($css, '.jw-msg--crisis'), 'کارت مسیر بحرانی');
 ok(str_contains($css, '.jw-msg--err'), 'نوار خطا');
 ok(str_contains($css, '.jw-typing'), 'نشانگر در حال نوشتن');
 ok(str_contains($css, '.jw-msg--note'), 'بلوک هشدار ایمنی');
-ok(str_contains($css, '0 3px 10px rgba(14, 34, 51, .04)'), 'سایهٔ ملایم حباب');
+ok(str_contains($css, '--jw-shadow-card'), 'سایهٔ کارت‌مانند نرم');
+ok(str_contains($css, 'var(--jw-shadow-card)'), 'باکس‌ها سایهٔ کارت دارند');
 ok(str_contains($js, 'inline('), 'پشتیبانی از **پررنگ**');
 ok(str_contains($js, 'function render('), 'ساختاردهی پاسخ‌های بلند');
 ok(str_contains($js, "el('ul')") || str_contains($js, "el(tag)") || str_contains($js, 'listTag'), 'فهرست نشانه‌دار');
@@ -111,6 +114,74 @@ ok(str_contains($css, '.jw-bar.is-busy'), 'نوار پیشرفت تولید پا
 ok(str_contains($css, '.jw-msg.is-long'), 'استایل پاسخ بلند');
 ok(str_contains($css, '.jw-msg h3'), 'استایل عنوان درون پاسخ');
 ok(str_contains($css, '.jw-msg li'), 'استایل فهرست درون پاسخ');
+
+// ══════════════════════════════════════════════════════════════════
+group('۴.۶. هویت جغد در باکس‌ها — آبی، کرم، طلایی');
+
+ok(str_contains($css, '--jw-blue-wash: #eaf2fb'), 'توکن آبی روشن پرسش');
+ok(str_contains($css, '--jw-cream: #fdf9f0'), 'توکن کرم پاسخ');
+ok(str_contains($css, '--jw-gold-soft'), 'طلایی ملایم برای تأکید');
+
+// پرسش مخاطب: آبی روشن
+$ublock = substr($css, strpos($css, '.jw-msg--user {'));
+$ublock = substr($ublock, 0, 420);
+ok(str_contains($ublock, 'var(--jw-blue-wash)'), 'باکس پرسش با آبی روشن');
+ok(str_contains($ublock, 'var(--jw-blue-line)'), 'خط آبی ملایم دور پرسش');
+
+// پاسخ دانش‌یار: کرم + تأکید باریک طلایی
+$bblock = substr($css, strpos($css, '.jw-msg--bot {'));
+$bblock = substr($bblock, 0, 460);
+ok(str_contains($bblock, 'var(--jw-cream)'), 'باکس پاسخ با کرم روشن');
+ok(str_contains($bblock, 'border-inline-start: 2.5px solid var(--jw-gold-soft)'), 'تأکید باریک طلایی در پاسخ');
+ok(str_contains($bblock, 'var(--jw-shadow-card)'), 'سایهٔ کارت‌مانند پاسخ');
+
+// دکمه‌ها برجستگی و فرورفتن دارند
+ok(str_contains($css, '--jw-shadow-btn-active'), 'سایهٔ حالت فشرده‌شدن دکمه');
+ok(preg_match('/\.jw-send:active\s*\{[^}]*translateY\(1\.5px\)/s', $css) === 1, 'دکمهٔ ارسال هنگام کلیک فرو می‌رود');
+ok(preg_match('/\.jw-chip:active\s*\{[^}]*inset 0 1px 3px/s', $css) === 1, 'پیشنهاد هنگام کلیک فرو می‌رود');
+ok(preg_match('/\.jw-retry:active\s*\{[^}]*inset 0 1px 3px/s', $css) === 1, 'ارسال مجدد هنگام کلیک فرو می‌رود');
+ok(str_contains($css, '0 8px 18px -10px rgba(30, 79, 122, .35)'), 'سایهٔ پایین دکمهٔ ارسال');
+
+// باکس متن با دکمه اشتباه نشود: بدون cursor:pointer و بدون سایهٔ دکمه
+$msgblock = substr($css, strpos($css, '.jw-msg {'), 500);
+ok(!str_contains($msgblock, 'cursor: pointer'), 'باکس پیام اشاره‌گر دکمه ندارد');
+ok(!str_contains($msgblock, '--jw-shadow-btn'), 'باکس پیام سایهٔ دکمه ندارد');
+
+// تایپوگرافی: وزن‌های خوانا
+ok(str_contains($css, 'font-weight: 500;') && str_contains($css, 'font-weight: 600;')
+   && str_contains($css, 'font-weight: 700;'), 'وزن‌های ۵۰۰ / ۶۰۰ / ۷۰۰');
+
+// ══════════════════════════════════════════════════════════════════
+group('۴.۷. کنتراست WCAG 2.2 — حداقل ۴٫۵:۱');
+
+function jw_lum(string $hex): float {
+    $h = ltrim($hex, '#');
+    $c = [hexdec(substr($h, 0, 2)), hexdec(substr($h, 2, 2)), hexdec(substr($h, 4, 2))];
+    $c = array_map(static function ($v) {
+        $v /= 255;
+        return $v <= 0.03928 ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4);
+    }, $c);
+    return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+}
+function jw_cr(string $a, string $b): float {
+    $la = jw_lum($a); $lb = jw_lum($b);
+    $hi = max($la, $lb); $lo = min($la, $lb);
+    return ($hi + 0.05) / ($lo + 0.05);
+}
+$pairs = [
+    ['#0e2233', '#eaf2fb', 'متن پرسش روی آبی روشن'],
+    ['#16293b', '#fdf9f0', 'متن پاسخ روی کرم'],
+    ['#0e2233', '#ffffff', 'عنوان سربرگ روی سفید'],
+    ['#5f6b77', '#ffffff', 'متن کم‌رنگ روی سفید'],
+    ['#647080', '#ffffff', 'پاورقی روی سفید'],
+    ['#ffffff', '#1e4f7a', 'سفید روی دکمهٔ ارسال'],
+    ['#6b5327', '#f7f0e2', 'متن هشدار ایمنی'],
+    ['#7a3521', '#fbf1ed', 'متن خطا'],
+];
+foreach ($pairs as $p) {
+    $r = jw_cr($p[0], $p[1]);
+    ok($r >= 4.5, sprintf('%s — %.2f:1', $p[2], $r));
+}
 
 // ══════════════════════════════════════════════════════════════════
 group('۵. کادر نوشتن');
@@ -223,7 +294,21 @@ ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش ح�
 ok(str_contains($js, 'Escape'), 'بستن با Esc');
 
 // ══════════════════════════════════════════════════════════════════
-group('۱۲. ممنوعیت‌های اعلام‌شده در متن');
+group('۱۲. قفل‌های طراحی — تغییر نکرده');
+
+ok(str_contains($css, 'width: 58px') && str_contains($css, 'height: 58px'), '🔒 اندازهٔ دکمهٔ جغد');
+ok(str_contains($css, 'width: 40px') && str_contains($css, 'height: 40px'), '🔒 اندازهٔ جغد شناور');
+ok(str_contains($ui, 'jw-launcher-owl'), '🔒 جغد در دکمهٔ شناور');
+ok(str_contains($ui, 'jw-head-owl'), '🔒 جغد در سربرگ');
+ok(str_contains($ui, 'agent3.png'), '🔒 تصویر تأییدشدهٔ جغد');
+ok(str_contains($css, 'width: 408px') && str_contains($css, 'height: 650px'), '🔒 قاب پنل ۴۰۸×۶۵۰');
+ok(str_contains($css, '--jw-r-panel: 22px'), '🔒 شعاع قاب پنل');
+ok(str_contains($ui, 'jw-log') && str_contains($ui, 'jw-compose'), '🔒 ترتیب اجزا: فهرست سپس کادر');
+ok(strpos($ui, 'jw-head') < strpos($ui, 'jw-log') && strpos($ui, 'jw-log') < strpos($ui, 'jw-compose'),
+   '🔒 ترتیب سربرگ → گفت‌وگو → کادر نوشتن');
+
+
+group('۱۳. ممنوعیت‌های اعلام‌شده در متن');
 
 ok(!str_contains($js, 'تشخیص می‌دهم'), 'ادعای تشخیص ندارد');
 ok(str_contains($js, 'تشخیص نمی‌دهم'), 'صریحاً می‌گوید تشخیص نمی‌دهم');

@@ -1,52 +1,73 @@
 @charset "UTF-8";
 /* =====================================================================
    Javad AI — Quiet Luxury / Editorial Minimalism
-   نسخه ۴.۰ — تجربهٔ گفت‌وگوی ممتاز
+   نسخه ۵.۰ — هماهنگ با هویت جغد: آبی، کرم، طلاییِ ملایم
    ---------------------------------------------------------------------
    یک پنل، یک گفت‌وگو، یک کادر نوشتن. بدون داشبورد، بدون سایدبار.
-   پالت: استخوانی · سفید گرم · سرمه‌ای · فیروزه‌ای · طلایی مات (جزئیات)
+   🔒 قفل: جغد، جایگاه و اندازه‌اش، و قاب اصلی پنل تغییر نکرده‌اند.
+   آنچه در این نسخه بازسازی شده: باکس پرسش‌وپاسخ و دکمه‌های تعاملی.
    ===================================================================== */
 
-/* ── ۱. توکن‌ها ─────────────────────────────────────────────────────── */
+/* ── ۱. توکن‌ها (هم‌رنگ با پر و طوق جغد) ────────────────────────────── */
 .jw-root {
   --jw-bone: #f7f5f1;
-  --jw-bone-deep: #f2eee7;
   --jw-ivory: #fbf9f5;
   --jw-surface: #ffffff;
 
+  /* آبی/سرمه‌ای — پر جغد */
   --jw-navy: #0e2233;
-  --jw-navy-soft: #35495a;
-  --jw-ink: #23323f;
+  --jw-navy-soft: #24405a;
+  --jw-ink: #16293b;
 
-  --jw-teal: #0f766e;
-  --jw-teal-deep: #0b5d56;
-  --jw-teal-wash: #e9f2f0;
-  --jw-teal-veil: #f2f8f7;
-  --jw-teal-line: #cfe2de;
+  --jw-blue: #1e4f7a;
+  --jw-blue-deep: #173f63;
+  --jw-blue-wash: #eaf2fb;
+  --jw-blue-veil: #f4f8fd;
+  --jw-blue-line: #cbdcf0;
 
+  /* کرم — صورت جغد */
+  --jw-cream: #fdf9f0;
+  --jw-cream-deep: #f8f2e5;
+  --jw-cream-line: #ece2cf;
+
+  /* طلاییِ ملایم — طوق و منقار */
   --jw-gold: #b08d57;
-  --jw-gold-wash: #f6efe3;
+  --jw-gold-soft: #d3b78a;
+  --jw-gold-wash: #f7f0e2;
+  --jw-gold-line: #ecdfc6;
 
   --jw-line: #e7e2d9;
   --jw-line-soft: #f0ece4;
 
-  --jw-muted: #7a8894;
-  --jw-faint: #a3aeb6;
+  --jw-muted: #5f6b77;
+  --jw-faint: #647080;
 
   --jw-danger: #9c4a33;
   --jw-danger-wash: #fbf1ed;
   --jw-danger-line: #efdcd4;
 
-  --jw-r-panel: 22px;
-  --jw-r-bubble: 15px;
+  --jw-r-panel: 22px;      /* 🔒 قفل */
+  --jw-r-bubble: 16px;
   --jw-r-field: 16px;
 
-  --jw-shadow-panel:
+  --jw-shadow-panel:       /* 🔒 قفل */
     0 1px 2px rgba(14, 34, 51, .04),
     0 18px 40px -12px rgba(14, 34, 51, .14),
     0 42px 88px -24px rgba(14, 34, 51, .16);
-  --jw-shadow-bubble: 0 3px 10px rgba(14, 34, 51, .04);
-  --jw-shadow-soft: 0 2px 6px rgba(14, 34, 51, .05);
+
+  /* کارت‌مانند اما نرم */
+  --jw-shadow-card:
+    0 1px 1px rgba(14, 34, 51, .035),
+    0 2px 6px rgba(14, 34, 51, .045),
+    0 10px 22px -12px rgba(14, 34, 51, .14);
+  --jw-shadow-bubble: 0 1px 2px rgba(14, 34, 51, .04), 0 4px 12px -6px rgba(14, 34, 51, .12);
+  --jw-shadow-btn:
+    0 1px 1px rgba(14, 34, 51, .05),
+    0 3px 8px -2px rgba(30, 79, 122, .28),
+    0 8px 18px -10px rgba(30, 79, 122, .35);
+  --jw-shadow-btn-active:
+    inset 0 2px 4px rgba(14, 34, 51, .22),
+    0 1px 1px rgba(14, 34, 51, .06);
 
   --jw-ease: cubic-bezier(.22, .61, .36, 1);
 
@@ -57,6 +78,7 @@
   direction: rtl;
   font-family: Vazirmatn, "Vazirmatn RD", "Segoe UI", Tahoma, sans-serif;
   font-feature-settings: "ss01";
+  font-weight: 500;
   color: var(--jw-navy);
   text-align: right;
   line-height: 1.9;
@@ -70,7 +92,7 @@
 
 .jw-root[data-side="left"] { inset-inline-end: auto; inset-inline-start: 24px; }
 
-/* ── ۲. دکمهٔ شناور + جملهٔ کنار ویجت ─────────────────────────────── */
+/* ── ۲. دکمهٔ شناور + جملهٔ کنار ویجت — 🔒 اندازه و جایگاه قفل ─────── */
 .jw-launch {
   display: flex;
   align-items: flex-end;
@@ -84,7 +106,6 @@
   pointer-events: none;
 }
 
-/* کارتِ خوش‌آمد کنار ویجت */
 .jw-hail {
   position: relative;
   width: 268px;
@@ -98,8 +119,10 @@
   text-align: right;
   cursor: pointer;
   font: inherit;
+  font-weight: 500;
   color: inherit;
   animation: jw-hail-in .55s var(--jw-ease) both .15s;
+  transition: border-color .2s, box-shadow .2s;
 }
 
 .jw-hail::after {
@@ -116,8 +139,15 @@
   border-radius: 0 0 3px 0;
 }
 
-.jw-hail:hover { border-color: #ded7ca; }
-.jw-hail:active { transform: translateY(1px); }
+.jw-hail:hover {
+  border-color: var(--jw-gold-line);
+  box-shadow: 0 2px 4px rgba(14, 34, 51, .05), 0 16px 34px -10px rgba(14, 34, 51, .18);
+}
+
+.jw-hail:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(14, 34, 51, .06);
+}
 
 .jw-hail-title {
   display: block;
@@ -133,8 +163,8 @@
   margin: 0;
   font-size: 12.2px;
   line-height: 1.95;
-  color: #5c6b78;
-  font-weight: 400;
+  color: var(--jw-muted);
+  font-weight: 500;
 }
 
 .jw-hail-rule {
@@ -147,7 +177,7 @@
   opacity: .85;
 }
 
-/* دکمهٔ گرد با لوگو */
+/* دکمهٔ گرد با لوگو — 🔒 اندازه قفل */
 .jw-launcher {
   position: relative;
   flex: 0 0 auto;
@@ -172,7 +202,7 @@
   transform: translateY(-2px);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .9) inset,
-    0 0 0 1px rgba(15, 118, 110, .22),
+    0 0 0 1px rgba(176, 141, 87, .34),
     0 14px 30px -6px rgba(14, 34, 51, .26);
 }
 
@@ -194,12 +224,12 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--jw-teal);
+  background: var(--jw-blue);
   border: 2.5px solid var(--jw-ivory);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, .1);
+  box-shadow: 0 0 0 3px rgba(30, 79, 122, .12);
 }
 
-/* ── ۳. پوستهٔ پنل ─────────────────────────────────────────────────── */
+/* ── ۳. پوستهٔ پنل — 🔒 قفل ────────────────────────────────────────── */
 .jw-panel {
   position: absolute;
   inset-inline-end: 0;
@@ -237,7 +267,7 @@
     visibility 0s;
 }
 
-/* ── ۴. سربرگ ──────────────────────────────────────────────────────── */
+/* ── ۴. سربرگ — 🔒 اندازه و چیدمان قفل ─────────────────────────────── */
 .jw-head {
   position: relative;
   flex: 0 0 auto;
@@ -280,7 +310,7 @@
   gap: 5px;
   margin: 3px 0 0;
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--jw-muted);
   letter-spacing: .1px;
 }
@@ -290,14 +320,14 @@
   height: 6px;
   border-radius: 50%;
   flex: 0 0 auto;
-  background: var(--jw-teal);
-  box-shadow: 0 0 0 2.5px rgba(15, 118, 110, .12);
+  background: var(--jw-blue);
+  box-shadow: 0 0 0 2.5px rgba(30, 79, 122, .12);
   transition: background .3s, box-shadow .3s;
 }
 
 .jw-dot[data-state="busy"] {
   background: var(--jw-gold);
-  box-shadow: 0 0 0 2.5px rgba(176, 141, 87, .16);
+  box-shadow: 0 0 0 2.5px rgba(176, 141, 87, .18);
   animation: jw-pulse 1.5s ease-in-out infinite;
 }
 
@@ -318,18 +348,23 @@
   background: transparent;
   color: var(--jw-muted);
   cursor: pointer;
-  transition: background .2s, color .2s, border-color .2s;
+  transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
 }
 
 .jw-close svg { width: 15px; height: 15px; }
 
 .jw-close:hover {
-  background: var(--jw-bone);
-  border-color: var(--jw-line);
+  background: var(--jw-cream);
+  border-color: var(--jw-cream-line);
   color: var(--jw-navy);
+  box-shadow: 0 1px 2px rgba(14, 34, 51, .06);
 }
 
-/* خط طلایی — تنها نشانهٔ برند */
+.jw-close:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(14, 34, 51, .14);
+}
+
 .jw-head::after {
   content: "";
   position: absolute;
@@ -341,7 +376,6 @@
   border-radius: 2px;
 }
 
-/* نوار پیشرفت ۲ پیکسلی */
 .jw-bar {
   position: absolute;
   top: 0;
@@ -360,7 +394,7 @@
   position: absolute;
   inset-block: 0;
   width: 42%;
-  background: linear-gradient(90deg, transparent, var(--jw-teal), var(--jw-gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--jw-blue), var(--jw-gold-soft), transparent);
   border-radius: 2px;
   animation: jw-sweep 1.35s ease-in-out infinite;
 }
@@ -374,7 +408,7 @@
   padding: 18px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
   background:
     radial-gradient(140% 90% at 100% 0%, #fcfaf6 0%, var(--jw-bone) 55%);
   scrollbar-width: thin;
@@ -392,7 +426,7 @@
 
 /* ── ۶. معرفی ──────────────────────────────────────────────────────── */
 .jw-intro {
-  padding: 2px 2px 6px;
+  padding: 2px 2px 4px;
   animation: jw-rise .5s var(--jw-ease) both;
 }
 
@@ -418,9 +452,9 @@
   display: block;
   margin-top: 2px;
   font-size: 10.4px;
-  font-weight: 500;
-  letter-spacing: .55px;
-  color: var(--jw-gold);
+  font-weight: 600;
+  letter-spacing: .5px;
+  color: #8a6a38;
   text-transform: none;
 }
 
@@ -436,8 +470,9 @@
 .jw-intro p {
   margin: 0 0 14px;
   font-size: 12.8px;
-  line-height: 2.05;
-  color: #4e5e6c;
+  font-weight: 500;
+  line-height: 2.02;
+  color: #33465a;
 }
 
 .jw-chips {
@@ -446,105 +481,126 @@
   gap: 7px;
 }
 
+/* دکمهٔ پیشنهاد — برجستگی واقعی، سایهٔ پایین، فرورفتن هنگام کلیک */
 .jw-chip {
-  padding: 7px 12px;
+  padding: 7px 13px;
   border: 1px solid var(--jw-line);
   border-radius: 99px;
-  background: var(--jw-surface);
+  background: linear-gradient(180deg, #ffffff 0%, var(--jw-cream) 100%);
   color: var(--jw-navy-soft);
   font: inherit;
   font-size: 11.8px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.6;
   cursor: pointer;
-  box-shadow: var(--jw-shadow-soft);
-  transition: border-color .2s, color .2s, background .2s, transform .16s;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 1px 2px rgba(14, 34, 51, .06),
+    0 3px 7px -3px rgba(14, 34, 51, .16);
+  transition: border-color .18s, color .18s, background .18s,
+              transform .12s, box-shadow .18s;
 }
 
 .jw-chip:hover {
-  border-color: var(--jw-teal-line);
-  background: var(--jw-teal-veil);
-  color: var(--jw-teal-deep);
-  transform: translateY(-1px);
+  border-color: var(--jw-gold-line);
+  background: linear-gradient(180deg, #ffffff 0%, var(--jw-gold-wash) 100%);
+  color: #6b5228;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .9) inset,
+    0 2px 4px rgba(14, 34, 51, .07),
+    0 6px 14px -6px rgba(176, 141, 87, .45);
 }
 
-.jw-chip:active { transform: none; }
+.jw-chip:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 3px rgba(14, 34, 51, .16),
+    0 1px 1px rgba(14, 34, 51, .04);
+}
 
-/* ── ۷. پیام‌ها ────────────────────────────────────────────────────── */
+/* ── ۷. باکس پرسش‌وپاسخ ────────────────────────────────────────────── */
 .jw-msg {
   position: relative;
   max-width: 86%;
-  padding: 11px 14px;
-  font-size: 12.9px;
-  line-height: 2.02;
+  padding: 12px 15px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 2;
   letter-spacing: -.05px;
+  color: var(--jw-ink);
   word-break: break-word;
   overflow-wrap: anywhere;
   animation: jw-msg-in .34s var(--jw-ease) both;
 }
 
-/* دستیار — سبک، بدون کارت‌بندی سنگین */
+/* پاسخ دانش‌یار — باکس کرم روشن + تأکید باریک طلایی */
 .jw-msg--bot {
   align-self: flex-start;
-  max-width: 90%;
-  background: var(--jw-surface);
-  border: 1px solid var(--jw-line-soft);
-  border-radius: var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble) 5px;
+  max-width: 91%;
+  background: linear-gradient(180deg, #fffdf8 0%, var(--jw-cream) 100%);
+  border: 1px solid var(--jw-cream-line);
+  border-inline-start: 2.5px solid var(--jw-gold-soft);
+  border-radius: 4px var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble);
   color: var(--jw-ink);
-  box-shadow: var(--jw-shadow-soft);
+  box-shadow: var(--jw-shadow-card);
 }
 
-/* کاربر — فیروزه‌ای بسیار روشن */
+/* پرسش مخاطب — باکس آبی روشن */
 .jw-msg--user {
   align-self: flex-end;
-  background: var(--jw-teal-wash);
-  border: 1px solid var(--jw-teal-line);
+  background: linear-gradient(180deg, #f2f7fd 0%, var(--jw-blue-wash) 100%);
+  border: 1px solid var(--jw-blue-line);
   border-radius: var(--jw-r-bubble) var(--jw-r-bubble) 5px var(--jw-r-bubble);
-  color: #0c4f49;
-  font-weight: 500;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, .06);
+  color: #123152;
+  font-weight: 600;
+  box-shadow: var(--jw-shadow-card);
 }
 
 /* هشدار ایمنی */
 .jw-msg--note {
   align-self: stretch;
   max-width: 100%;
-  padding: 10px 13px;
+  padding: 11px 14px;
   background: var(--jw-gold-wash);
-  border: 1px solid #ecdfc8;
-  border-radius: 12px;
-  color: #6d5734;
-  font-size: 11.5px;
+  border: 1px solid var(--jw-gold-line);
+  border-radius: 13px;
+  color: #6b5327;
+  font-size: 11.6px;
+  font-weight: 500;
   line-height: 1.95;
+  box-shadow: 0 1px 2px rgba(176, 141, 87, .1);
 }
 
-.jw-msg--note b { font-weight: 700; color: #5b4827; }
+.jw-msg--note b { font-weight: 700; color: #57411a; }
 
 /* خطا */
 .jw-msg--err {
   align-self: stretch;
   max-width: 100%;
-  padding: 11px 13px;
+  padding: 12px 14px;
   background: var(--jw-danger-wash);
   border: 1px solid var(--jw-danger-line);
-  border-radius: 12px;
-  color: #7d3a26;
-  font-size: 11.9px;
+  border-radius: 13px;
+  color: #7a3521;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.95;
+  box-shadow: 0 1px 2px rgba(156, 74, 51, .09);
 }
 
 /* مسیر بحرانی */
 .jw-msg--crisis {
   align-self: stretch;
   max-width: 100%;
-  padding: 14px 15px;
+  padding: 15px 16px;
   background: var(--jw-surface);
   border: 1px solid var(--jw-line);
-  border-inline-start: 3px solid var(--jw-teal);
-  border-radius: 4px 14px 14px 4px;
+  border-inline-start: 3px solid var(--jw-gold);
+  border-radius: 4px 15px 15px 4px;
   color: var(--jw-ink);
-  font-size: 12.6px;
-  box-shadow: 0 4px 14px rgba(14, 34, 51, .05);
+  font-size: 12.8px;
+  font-weight: 500;
+  box-shadow: var(--jw-shadow-card);
 }
 
 /* ── ۸. ساختار پاسخ‌های بلند ──────────────────────────────────────── */
@@ -556,8 +612,8 @@
 
 .jw-msg h3,
 .jw-msg h4 {
-  margin: .9em 0 .4em;
-  font-size: 12.9px;
+  margin: .92em 0 .42em;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -.1px;
   color: var(--jw-navy);
@@ -571,11 +627,11 @@
 .jw-msg--bot h4::after {
   content: "";
   display: block;
-  width: 22px;
+  width: 24px;
   height: 1.5px;
   margin-top: 5px;
   background: var(--jw-gold);
-  opacity: .6;
+  opacity: .7;
   border-radius: 2px;
 }
 
@@ -593,19 +649,18 @@
 }
 
 .jw-msg li::marker {
-  color: var(--jw-teal);
+  color: var(--jw-blue);
   font-size: .9em;
 }
 
-.jw-msg ul li::marker { color: var(--jw-gold); }
+.jw-msg--bot li::marker { color: var(--jw-gold); }
 
 .jw-msg strong,
 .jw-msg b { font-weight: 700; color: var(--jw-navy); }
 
 .jw-msg--user b,
-.jw-msg--user strong { color: #08423c; }
+.jw-msg--user strong { color: #0a2740; }
 
-/* پاسخ بلند — کمی بازتر */
 .jw-msg.is-long { max-width: 94%; }
 .jw-msg.is-long p { margin-bottom: .72em; }
 
@@ -615,11 +670,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 11px 15px;
-  background: var(--jw-surface);
-  border: 1px solid var(--jw-line-soft);
-  border-radius: var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble) 5px;
-  box-shadow: var(--jw-shadow-soft);
+  padding: 12px 15px;
+  background: var(--jw-cream);
+  border: 1px solid var(--jw-cream-line);
+  border-inline-start: 2.5px solid var(--jw-gold-soft);
+  border-radius: 4px var(--jw-r-bubble) var(--jw-r-bubble) var(--jw-r-bubble);
+  box-shadow: var(--jw-shadow-bubble);
   animation: jw-msg-in .3s var(--jw-ease) both;
 }
 
@@ -638,36 +694,48 @@
 .jw-typing-label {
   margin-inline-start: 3px;
   font-size: 10.8px;
+  font-weight: 500;
   color: var(--jw-muted);
   letter-spacing: .1px;
 }
 
-/* ── ۱۰. ارسال مجدد ───────────────────────────────────────────────── */
+/* ── ۱۰. ارسال مجدد — دکمهٔ واقعی ──────────────────────────────────── */
 .jw-retry {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-top: -2px;
-  padding: 6px 12px 6px 11px;
-  border: 1px solid var(--jw-line);
+  padding: 7px 14px 7px 12px;
+  border: 1px solid var(--jw-blue-line);
   border-radius: 99px;
-  background: var(--jw-surface);
-  color: var(--jw-navy-soft);
+  background: linear-gradient(180deg, #ffffff 0%, var(--jw-blue-veil) 100%);
+  color: var(--jw-blue-deep);
   font: inherit;
-  font-size: 11.4px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--jw-shadow-soft);
-  transition: border-color .2s, color .2s, background .2s;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 1px 2px rgba(14, 34, 51, .06),
+    0 4px 10px -4px rgba(30, 79, 122, .3);
+  transition: background .18s, border-color .18s, transform .12s, box-shadow .18s;
 }
 
 .jw-retry svg { width: 12px; height: 12px; }
 
 .jw-retry:hover {
-  border-color: var(--jw-teal-line);
-  background: var(--jw-teal-veil);
-  color: var(--jw-teal-deep);
+  border-color: #a9c6e4;
+  background: linear-gradient(180deg, #ffffff 0%, var(--jw-blue-wash) 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .95) inset,
+    0 2px 4px rgba(14, 34, 51, .07),
+    0 7px 16px -6px rgba(30, 79, 122, .38);
+}
+
+.jw-retry:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(30, 79, 122, .2);
 }
 
 /* ── ۱۱. کادر نوشتن ───────────────────────────────────────────────── */
@@ -691,8 +759,8 @@
 
 .jw-compose:focus-within {
   background: var(--jw-surface);
-  border-color: rgba(15, 118, 110, .42);
-  box-shadow: 0 0 0 3.5px rgba(15, 118, 110, .07);
+  border-color: rgba(30, 79, 122, .42);
+  box-shadow: 0 0 0 3.5px rgba(30, 79, 122, .07);
 }
 
 .jw-compose textarea {
@@ -707,7 +775,8 @@
   background: transparent;
   color: var(--jw-navy);
   font: inherit;
-  font-size: 12.9px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.9;
   letter-spacing: -.05px;
   overflow-y: auto;
@@ -721,34 +790,47 @@
 
 .jw-compose textarea:disabled { opacity: .55; }
 
+/* دکمهٔ ارسال — برجسته، سایهٔ پایین، فرورفتن */
 .jw-send {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 0;
-  border-radius: 11px;
-  background: var(--jw-teal);
+  border: 1px solid var(--jw-blue-deep);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2a6494 0%, var(--jw-blue) 55%, var(--jw-blue-deep) 100%);
   color: #fff;
   cursor: pointer;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, .18) inset,
-    0 3px 10px -1px rgba(15, 118, 110, .34);
-  transition: background .2s, transform .16s, box-shadow .2s, opacity .2s;
+    0 1px 0 rgba(255, 255, 255, .24) inset,
+    var(--jw-shadow-btn);
+  transition: background .18s, transform .1s, box-shadow .18s, opacity .18s;
 }
 
 .jw-send svg { width: 16px; height: 16px; }
-.jw-send:hover { background: var(--jw-teal-deep); box-shadow: 0 4px 12px -1px rgba(11, 93, 86, .4); }
-.jw-send:active { transform: scale(.95); }
+
+.jw-send:hover {
+  background: linear-gradient(180deg, #31709f 0%, #235a88 55%, #12385a 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .26) inset,
+    0 2px 3px rgba(14, 34, 51, .08),
+    0 10px 22px -8px rgba(30, 79, 122, .45);
+}
+
+.jw-send:active {
+  transform: translateY(1.5px);
+  box-shadow: var(--jw-shadow-btn-active);
+}
 
 .jw-send:disabled {
-  background: #cfd8d6;
+  background: #ccd5dd;
+  border-color: #bcc6cf;
   color: #fff;
   cursor: default;
   box-shadow: none;
-  opacity: .8;
+  opacity: .9;
 }
 
 .jw-meta {
@@ -758,7 +840,8 @@
   gap: 10px;
   margin-top: 7px;
   padding: 0 3px;
-  font-size: 10.4px;
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--jw-faint);
   letter-spacing: .1px;
 }
@@ -766,8 +849,8 @@
 .jw-count { font-variant-numeric: tabular-nums; }
 
 .jw-count.is-near {
-  color: var(--jw-gold);
-  font-weight: 600;
+  color: #8a6a38;
+  font-weight: 700;
 }
 
 .jw-keys b {
@@ -782,16 +865,17 @@
   margin: 9px 3px 0;
   padding-top: 9px;
   border-top: 1px solid var(--jw-line-soft);
-  font-size: 10.3px;
+  font-size: 10.4px;
   line-height: 1.85;
   color: var(--jw-faint);
+  font-weight: 500;
   letter-spacing: .05px;
 }
 
 .jw-foot b {
   display: block;
-  font-weight: 500;
-  color: #8b96a0;
+  font-weight: 600;
+  color: var(--jw-muted);
 }
 
 /* ── ۱۲. تعمیر و نگهداری ──────────────────────────────────────────── */
@@ -802,7 +886,7 @@
   background: var(--jw-surface);
   border: 1px solid var(--jw-line);
   border-radius: 14px;
-  box-shadow: var(--jw-shadow-soft);
+  box-shadow: var(--jw-shadow-card);
 }
 
 .jw-maint h3 {
@@ -814,7 +898,8 @@
 
 .jw-maint p {
   margin: 0;
-  font-size: 11.8px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.95;
   color: var(--jw-muted);
 }
@@ -846,13 +931,13 @@
 }
 
 @keyframes jw-pulse {
-  0%, 100% { box-shadow: 0 0 0 2.5px rgba(176, 141, 87, .16); }
-  50%      { box-shadow: 0 0 0 4.5px rgba(176, 141, 87, .07); }
+  0%, 100% { box-shadow: 0 0 0 2.5px rgba(176, 141, 87, .18); }
+  50%      { box-shadow: 0 0 0 4.5px rgba(176, 141, 87, .08); }
 }
 
 /* ── ۱۴. فوکوس و دسترس‌پذیری ──────────────────────────────────────── */
 .jw-root :focus-visible {
-  outline: 2px solid var(--jw-teal);
+  outline: 2.5px solid var(--jw-blue);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -877,7 +962,7 @@
   }
 
   .jw-hail-title { font-size: 13.5px; }
-  .jw-hail-text { font-size: 11.4px; line-height: 1.9; }
+  .jw-hail-text { font-size: 11.6px; line-height: 1.9; }
 
   .jw-launcher { width: 54px; height: 54px; }
   .jw-launcher-owl { width: 37px; height: 37px; }
@@ -908,16 +993,16 @@
 
   .jw-log {
     padding: 14px 14px 10px;
-    gap: 8px;
+    gap: 9px;
   }
 
-  .jw-msg { max-width: 90%; font-size: 13.4px; line-height: 2; }
+  .jw-msg { max-width: 91%; font-size: 13.4px; line-height: 1.98; }
   .jw-msg--bot,
-  .jw-msg.is-long { max-width: 94%; }
+  .jw-msg.is-long { max-width: 95%; }
 
   .jw-intro h2 { font-size: 15.4px; }
   .jw-intro p { font-size: 12.8px; }
-  .jw-chip { font-size: 11.6px; padding: 7px 11px; }
+  .jw-chip { font-size: 11.8px; padding: 8px 12px; }
 
   .jw-compose-wrap {
     padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
@@ -928,24 +1013,25 @@
   /* ۱۶ پیکسل — جلوگیری از زوم خودکار iOS */
   .jw-compose textarea { font-size: 16px; line-height: 1.75; }
 
+  .jw-send { width: 40px; height: 40px; border-radius: 13px; }
+
   .jw-keys { display: none; }
-  .jw-meta { margin-top: 6px; font-size: 10.2px; }
-  .jw-foot { font-size: 9.9px; margin-top: 7px; padding-top: 7px; }
-  .jw-typing { padding: 10px 14px; }
+  .jw-meta { margin-top: 6px; font-size: 10.4px; }
+  .jw-foot { font-size: 10.2px; margin-top: 7px; padding-top: 7px; }
+  .jw-typing { padding: 11px 14px; }
 }
 
 @media (max-width: 360px) {
   .jw-panel { height: 100dvh; }
   .jw-hail { width: calc(100vw - 92px); }
-  .jw-hail-text { font-size: 11px; }
-  .jw-msg { font-size: 12.6px; }
+  .jw-hail-text { font-size: 11.2px; }
+  .jw-msg { font-size: 12.8px; }
   .jw-intro h2 { font-size: 14.6px; }
-  .jw-chip { font-size: 11px; }
+  .jw-chip { font-size: 11.2px; }
   .jw-compose textarea { font-size: 16px; }
   .jw-log { padding-inline: 11px; }
 }
 
-/* ارتفاع کم — مثل لپ‌تاپ ۱۳ اینچ */
 @media (max-height: 620px) and (min-width: 481px) {
   .jw-panel { height: 560px; }
 }

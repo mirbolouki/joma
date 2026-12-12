@@ -1,7 +1,13 @@
 Javad AI — module for test.mirbolouki.com
 ==========================================
 
-UI v4.0 — PREMIUM CONVERSATIONAL EXPERIENCE
+UI v5.0 — OWL-MATCHED BUBBLES
+ Owl, its size/placement and the panel frame are locked. Only the
+ question/answer boxes and the interactive buttons were rebuilt:
+ question on light blue, answer on light cream with a thin gold edge,
+ navy high-contrast text, 5/6/700 weights, AA contrast (>=4.5:1).
+
+UI v4.0 (superseded) — premium conversational experience
  Quiet luxury: bone/white, deep navy, soft teal, muted gold in details.
  Side card next to the widget ("salam, khosh amadi!") + round owl button.
  Long answers get headings, gold rules and bullet lists; errors offer
