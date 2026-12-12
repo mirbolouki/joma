@@ -97,23 +97,24 @@ function javad_check_access(): array
     return ['allowed' => true, 'reason' => 'ok', 'user' => $user];
 }
 
-/** توکن CSRF — سازگار با الگوی سامانه. */
+/**
+ * توکن CSRF.
+ *
+ * ⚠️ دیگر به $_SESSION وابسته نیست — دلیلش در lib/csrf.php توضیح داده شده.
+ * روی هاست‌هایی که نوشتن فایل نشست شکست می‌خورد، روش قبلی همهٔ پیام‌ها را
+ * «نشست منقضی» می‌کرد، حتی در مرورگر تازه.
+ */
 function javad_csrf_token(): string
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        return '';
-    }
-    if (empty($_SESSION['javad_csrf'])) {
-        $_SESSION['javad_csrf'] = bin2hex(random_bytes(16));
-    }
-    return (string)$_SESSION['javad_csrf'];
+    return function_exists('javad_csrf_issue') ? javad_csrf_issue() : '';
 }
 
+/** بررسی توکن — ریاضی، بدون نشست. */
 function javad_csrf_verify(?string $token): bool
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
+    if (!function_exists('javad_csrf_check')) {
         return false;
     }
-    $expected = (string)($_SESSION['javad_csrf'] ?? '');
-    return $expected !== '' && is_string($token) && hash_equals($expected, $token);
+    $r = javad_csrf_check($token);
+    return $r['ok'] === true;
 }

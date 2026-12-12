@@ -62,9 +62,16 @@ try {
         $body = $_POST;
     }
 
-    // ── CSRF
-    if (!javad_csrf_verify($body['csrf'] ?? null)) {
-        javad_json(['ok' => false, 'reply' => 'نشست شما منقضی شده است. صفحه را دوباره بارگذاری کنید.'], 403);
+    // ── توکن ضدجعل + همین‌دامنه بودن
+    // توکن امضاشده است، نه ذخیره‌شده در نشست — پس نوشتن فایل نشست
+    // روی سرور لازم نیست و «نشست منقضی» دیگر رخ نمی‌دهد.
+    $tokCheck = javad_csrf_check(is_string($body['csrf'] ?? null) ? $body['csrf'] : null);
+    if (!$tokCheck['ok'] || !javad_same_origin_hint()) {
+        javad_json([
+            'ok' => false,
+            'reply' => 'صفحه را یک بار دوباره بارگذاری کنید و دوباره بپرسید.',
+            'code'  => 'csrf_' . $tokCheck['reason'],
+        ], 403);
     }
 
     $message = (string)($body['message'] ?? '');

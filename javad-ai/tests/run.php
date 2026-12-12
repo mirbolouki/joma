@@ -190,7 +190,9 @@ $actor = javad_actor_id();
 ok(str_starts_with($actor, 'u:'), 'شناسه بازیگر از نوع کاربر');
 
 $t = javad_csrf_token();
-ok($t !== '' && strlen($t) === 32, 'توکن CSRF تولید شد');
+// توکن حالا امضاشده است (نه ۳۲ کاراکتر نشستی) — سه بخش با نقطه
+ok($t !== '' && substr_count($t, '.') === 2, 'توکن CSRF تولید شد');
+ok(javad_csrf_verify($t) === true, 'توکن تولیدشده معتبر است');
 ok(javad_csrf_verify($t) === true, 'توکن درست تأیید شد');
 ok(javad_csrf_verify('wrong-token') === false, 'توکن نادرست رد شد');
 ok(javad_csrf_verify(null) === false, 'توکن خالی رد شد');

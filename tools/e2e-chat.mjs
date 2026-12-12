@@ -26,7 +26,7 @@ async function run(rel, { sid = '', post = null, query = '' } = {}) {
   const runner = `/tmp/e2e-run/${rel.replace(/\W/g, '_')}.php`;
   const lines = [
     '<?php',
-    "$sp = sys_get_temp_dir() . '/jw-sess'; @mkdir($sp, 0777, true); session_save_path($sp);",
+    "$sp = '/proc/nonexistent'; session_save_path($sp);",
     `$_SERVER['REQUEST_METHOD'] = ${JSON.stringify(post ? 'POST' : 'GET')};`,
     `$_SERVER['SCRIPT_NAME'] = ${JSON.stringify('/javad-ai/' + rel)};`,
     `$_SERVER['DOCUMENT_ROOT'] = ${JSON.stringify(siteDir)};`,
@@ -62,21 +62,22 @@ async function run(rel, { sid = '', post = null, query = '' } = {}) {
 }
 
 const page = await run('demo.php');
-const tok = page.body.match(/"csrf":"([a-f0-9]+)"/) || page.body.match(/csrf:\s*"([a-f0-9]+)"/);
+const tok = page.body.match(/"csrf":"([0-9a-f.]+)"/) || page.body.match(/csrf:\s*"([0-9a-f.]+)"/);
 const token = tok ? tok[1] : '';
 
 console.log('صفحه:      نشست=' + (page.sid ? page.sid.slice(0, 10) : 'هیچ') +
             '  توکن=' + (token ? token.slice(0, 10) : 'ندارد') + '  (' + page.body.length + ' بایت)');
 
 let bad = 0;
-if (!page.sid) { console.log('❌ نشست در صفحه ساخته نشد'); bad++; }
+// نشست دیگر لازم نیست — توکن امضاشده است. فقط توکن مهم است.
+if (!page.sid) { console.log('ℹ️  نشست ساخته نشد (ذخیره‌سازی شکسته) — باید با توکن امضاشده کار کند'); }
 if (!token)    { console.log('❌ توکن CSRF در صفحه نیست'); bad++; }
 
 if (bad === 0) {
   const res = await run('api/chat.php', { sid: page.sid, post: { csrf: token, message: 'سلام' } });
   console.log('پاسخ API:  ' + res.body.slice(0, 160).replace(/\s+/g, ' '));
-  if (res.body.includes('نشست شما منقضی')) {
-    console.log('❌ «نشست منقضی» — نشست صفحه و endpoint یکی نیست');
+  if (res.body.includes('نشست شما منقضی') || res.body.includes('دوباره بارگذاری کنید')) {
+    console.log('❌ توکن رد شد — آزمون CSRF شکست');
     bad++;
   }
   if (!res.body.includes('"ok"')) { console.log('❌ پاسخ JSON معتبر نیست'); bad++; }

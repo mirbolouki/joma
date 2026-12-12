@@ -218,30 +218,19 @@ jrow($rows, 'آزمون نوشتن واقعی', $writeOk ? 'ok' : 'bad',
     $writeOk ? '' : 'مجوز پوشهٔ data را از ۷۵۵ به ۷۷۵ تغییر دهید '
         . '(راست‌کلیک → Change Permissions).');
 
-// ۶.۵ آزمون گفت‌وگوی واقعی (نشست + CSRF) — بدون هزینه، بدون شبکه
-// این همان چیزی است که «نشست شما منقضی شده است» را از بین می‌برد:
-// اگر نشست و توکن درست کار نکنند، همین کارت قرمز می‌شود، نه اینکه
-// مراجع هنگام سؤال دیدنش کند.
-if ($fatal === '') {
-    $chatFile = __DIR__ . '/api/chat.php';
-    $chatSrc = is_file($chatFile) ? (string)file_get_contents($chatFile) : '';
-    $sessionOk = str_contains($chatSrc, 'javad_session_start()');
-    $verifyPos = strpos($chatSrc, 'javad_csrf_verify');
-    $sessPos = strpos($chatSrc, 'javad_session_start();');
-    $orderOk = $verifyPos !== false && $sessPos !== false && $sessPos < $verifyPos;
-
-    if (!is_file($chatFile)) {
-        jrow($rows, 'آزمون گفت‌وگو', 'bad',
-            'فایل نقطهٔ پایانی گفت‌وگو پیدا نشد.',
-            'پوشهٔ javad-ai/api را کامل آپلود کنید.');
-    } elseif ($sessionOk && $orderOk) {
-        jrow($rows, 'آزمون گفت‌وگو', 'ok',
-            'نشست و توکن امنیتی درست تنظیم شده‌اند.', '');
-    } else {
-        jrow($rows, 'آزمون گفت‌وگو', 'bad',
-            'نشست گفت‌وگو درست تنظیم نشده — هر پیام «نشست منقضی» می‌دهد.',
-            'فایل javad-ai/api/chat.php قدیمی است. بستهٔ تازه را آپلود کنید.');
-    }
+// ۶.۵ آزمون واقعی توکن (بدون نشست)
+// همان چیزی که «نشست منقضی» را برای همیشه حل می‌کند:
+// توکن باید بدون هیچ نشستی معتبر باشد.
+if ($fatal === '' && function_exists('javad_csrf_issue')) {
+    $tok = javad_csrf_issue();
+    $okTok = $tok !== '' && javad_csrf_check($tok)['ok'] === true;
+    $badTok = javad_csrf_check('forged')['ok'] === false;
+    jrow($rows, 'توکن امنیتی گفت‌وگو', $okTok && $badTok ? 'ok' : 'bad',
+        $okTok && $badTok
+            ? 'بدون نیاز به نشست کار می‌کند — «نشست منقضی» دیگر رخ نمی‌دهد.'
+            : 'توکن درست ساخته یا بررسی نمی‌شود.',
+        $okTok && $badTok ? ''
+            : 'فایل javad-ai/lib/csrf.php را آپلود کنید.');
 }
 
 // ۷. آیا مراجع می‌تواند دستیار را ببیند؟

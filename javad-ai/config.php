@@ -146,6 +146,7 @@ require_once JAVAD_ROOT . '/lib/output-guard.php';
 require_once JAVAD_ROOT . '/lib/store.php';
 require_once JAVAD_ROOT . '/lib/settings.php';
 require_once JAVAD_ROOT . '/lib/auth-bridge.php';
+require_once JAVAD_ROOT . '/lib/csrf.php';
 require_once JAVAD_ROOT . '/lib/rate-limit.php';
 require_once JAVAD_ROOT . '/lib/pipeline.php';
 require_once JAVAD_ROOT . '/lib/joma-bridge.php';

@@ -604,10 +604,11 @@ ok(!preg_match('/system\(|exec\(|shell_exec\(/', $emb), 'هیچ اجرای دس�
 // ── نشست مشترک بین صفحه و endpoint (باگ «نشست منقضی») ─────────────────
 $chat = (string)file_get_contents($ROOT . '/api/chat.php');
 ok(str_contains($chat, 'javad_session_start()'), 'endpoint نشست را شروع می‌کند');
-$chatCall = strpos($chat, 'javad_session_start();');
-$chatCsrfPos = strpos($chat, "if (!javad_csrf_verify(");
-ok($chatCall !== false && $chatCsrfPos !== false && $chatCall < $chatCsrfPos,
-   'نشست پیش از بررسی CSRF شروع می‌شود');
+// توکن دیگر در نشست نیست — امضاشده است، پس ترتیب نشست/CSRF بی‌اهمیت شد.
+// مهم این است که بررسی CSRF اصلاً وجود داشته باشد و از تابع امضاشده
+// استفاده کند.
+ok(str_contains($chat, 'javad_csrf_check('), 'بررسی توکن امضاشده انجام می‌شود');
+ok(str_contains($chat, 'javad_same_origin_hint()'), 'همین‌دامنه بودن هم بررسی می‌شود');
 ok(substr_count($chat, '@session_start(') === 0,
    'خود endpoint نشست را مستقیم شروع نمی‌کند (فقط تابع مشترک)');
 

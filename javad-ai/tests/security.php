@@ -65,8 +65,14 @@ group('۲. CSRF');
 
 ok(javad_csrf_verify('') === false, 'توکن خالی رد شد');
 ok(javad_csrf_verify('abc') === false, 'توکن جعلی رد شد');
+// توکن دیگر از نشست خوانده نمی‌شود — امضاشده است.
+// این آزمون قبلاً $_SESSION را می‌نوشت و «موفق» می‌شد، در حالی که
+// روی هاست واقعی همان مسیر به «نشست منقضی» می‌رسید.
+$issued = javad_csrf_issue();
+ok(javad_csrf_verify($issued) === true, 'توکن امضاشده پذیرفته شد');
 $_SESSION['javad_csrf'] = str_repeat('a', 32);
-ok(javad_csrf_verify(str_repeat('a', 32)) === true, 'توکن درست پذیرفته شد');
+ok(javad_csrf_verify(str_repeat('a', 32)) === false,
+   'مقدار داخل نشست دیگر به‌عنوان توکن پذیرفته نمی‌شود');
 ok(javad_csrf_verify(str_repeat('b', 32)) === false, 'توکن مشابه اما نادرست رد شد');
 ok(javad_csrf_verify(null) === false, 'null رد شد');
 
@@ -168,6 +174,48 @@ function rmrf2(string $d): void
 }
 rmrf2($dataDir);
 ok(!is_dir($dataDir), 'داده آزمون پاک شد');
+
+
+// ── توکن ضدجعل بدون وابستگی به نشست ───────────────────────────────────
+// دلیل وجود: روی هاستی که ذخیره‌سازی نشست شکسته است، روش قبلی
+// همهٔ پیام‌ها را «نشست منقضی» می‌کرد. این آزمون‌ها آن را قفل می‌کنند.
+$good = javad_csrf_issue();
+ok(is_string($good) && $good !== '', 'توکن ساخته می‌شود');
+ok(javad_csrf_check($good)['ok'] === true, 'توکن تازه پذیرفته می‌شود');
+ok(javad_csrf_check('')['ok'] === false, 'توکن خالی رد می‌شود');
+ok(javad_csrf_check(null)['ok'] === false, 'توکن null رد می‌شود');
+ok(javad_csrf_check('garbage')['ok'] === false, 'متن بی‌شکل رد می‌شود');
+ok(javad_csrf_check('a.b.c')['ok'] === false, 'شکل درست با امضای غلط رد می‌شود');
+
+[$e, $n, $sig] = explode('.', $good);
+ok(javad_csrf_check(((int)$e + 1000) . '.' . $n . '.' . $sig)['ok'] === false,
+   'دستکاری تاریخ، امضا را می‌شکند');
+ok(javad_csrf_check($e . '.' . $n . '.' . str_repeat('a', 64))['ok'] === false,
+   'امضای جعلی رد می‌شود');
+ok(javad_csrf_check($e . '.' . bin2hex(random_bytes(9)) . '.' . $sig)['ok'] === false,
+   'جایگزینی nonce رد می‌شود');
+ok(javad_csrf_check(javad_csrf_issue(-100))['ok'] === false, 'توکن منقضی رد می‌شود');
+ok(javad_csrf_check(str_repeat('a', 500))['ok'] === false, 'توکن بسیار بلند رد می‌شود');
+ok(javad_csrf_issue() !== javad_csrf_issue(), 'هر بار توکن یکتاست');
+ok(javad_csrf_check($e . '.' . $n . '.' . hash_hmac('sha256', $e . '.' . $n, 'other'))
+   ['ok'] === false, 'توکن نصب دیگر رد می‌شود');
+
+// بدون نشست هم توکن معتبر است — این قلب اصلاح است
+ok(javad_csrf_verify($good) === true, 'بدون نشست باز هم معتبر است');
+ok(javad_csrf_verify('bad') === false, 'توکن بد از مسیر عمومی رد می‌شود');
+
+// همین‌دامنه بودن
+$_SERVER['HTTP_HOST'] = 'my.mirbolouki.com';
+$_SERVER['HTTP_ORIGIN'] = 'https://my.mirbolouki.com';
+ok(javad_same_origin_hint() === true, 'درخواست همین دامنه پذیرفته می‌شود');
+$_SERVER['HTTP_ORIGIN'] = 'https://evil.example.org';
+ok(javad_same_origin_hint() === false, 'درخواست دامنهٔ دیگر رد می‌شود');
+unset($_SERVER['HTTP_ORIGIN']);
+
+// کلید امضا هرگز چاپ نمی‌شود
+$src = (string)file_get_contents(dirname(__DIR__) . '/lib/csrf.php');
+ok(!preg_match('/echo[^;]*csrf_secret/', $src), 'کلید امضا چاپ نمی‌شود');
+ok(str_contains($src, 'hash_equals'), 'مقایسهٔ زمان‌ثابت انجام می‌شود');
 
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
