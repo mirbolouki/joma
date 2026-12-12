@@ -348,6 +348,12 @@ $keyUrl = $hostNow !== ''
   <p>این آدرس مخصوص شماست. هر وقت خواستید دوباره بررسی کنید، همین را باز کنید.
      دیگر لازم نیست چیزی تایپ کنید.</p>
   <code><?= ji($keyUrl) ?></code>
+  <p style="margin:14px 0 0;font-size:13px;color:#c2cfda">
+    <a href="settings.php?k=<?= ji(rawurlencode($key)) ?>"
+       style="color:#f0d9a8;font-weight:600;text-decoration:none">
+      ← رفتن به صفحهٔ تنظیمات (گذاشتن کلید سرویس و باز کردن دسترسی)
+    </a>
+  </p>
 </div>
 
 <?php if (function_exists('javad_provider_test_run') && defined('JAVAD_LLM_DIR') && JAVAD_LLM_DIR !== ''): ?>

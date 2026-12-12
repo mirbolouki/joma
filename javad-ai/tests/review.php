@@ -530,6 +530,36 @@ ok(str_contains($ins, 'زمان پاسخ'), 'زمان پاسخ نشان داده
 ok(str_contains($ins, 'پاسخ مدل'), 'پاسخ واقعی مدل (کوتاه) نشان داده می‌شود');
 ok(str_contains($ins, '$schemeNow'), 'آدرس ذخیره‌شدنی کامل است (با https)');
 
+
+// ── صفحهٔ تنظیمات ──────────────────────────────────────────────────────
+$set = (string)file_get_contents($ROOT . '/settings.php');
+ok($set !== '', 'صفحهٔ تنظیمات موجود است');
+ok(str_contains($set, 'install.key'), 'با کلید نصب محافظت می‌شود');
+ok(str_contains($set, 'hash_equals'), 'مقایسهٔ کلید امن است');
+ok(str_contains($set, 'jsh($key)') || str_contains($set, "jsh(\$key)"),
+   'کلید نصب در فرم‌ها منتقل می‌شود');
+ok(!preg_match('/value="<\?=\s*jsh\(\$keySetNow/', $set),
+   'کلید API در فیلد مقدار قرار نمی‌گیرد');
+ok(str_contains($set, 'type="password"'), 'فیلد کلید از نوع رمز است');
+ok(str_contains($set, 'autocomplete="new-password"'), 'مدیر رمز مرورگر دخالت نمی‌کند');
+ok(str_contains($set, 'jset_ok_key'), 'کلید API اعتبارسنجی می‌شود');
+ok(str_contains($set, 'jset_ok_model'), 'نام مدل اعتبارسنجی می‌شود');
+ok(str_contains($set, 'jset_ok_baseurl'), 'آدرس سرویس اعتبارسنجی می‌شود');
+ok(str_contains($set, "'https'"), 'آدرس سرویس باید https باشد');
+ok(str_contains($set, 'var_export'), 'مقادیر با var_export نوشته می‌شوند نه چسباندن خام');
+ok(str_contains($set, 'jset_strip_block'), 'بلوک مدیریت‌شده قبلی پاک می‌شود (بدون تکرار)');
+ok(str_contains($set, 'chmod($tmp, 0600)'), 'فایل تنظیمات با مجوز محدود نوشته می‌شود');
+ok(str_contains($set, 'rename($tmp'), 'نوشتن اتمیک است');
+ok(str_contains($set, "['public', 'internal']"), 'حالت دسترسی محدود به دو مقدار است');
+ok(str_contains($set, 'javad_provider_test_run()'), 'آزمون اتصال از همین صفحه اجرا می‌شود');
+ok(str_contains($set, 'کلید فعلی حفظ می‌شود'), 'خالی گذاشتن کلید، کلید فعلی را حفظ می‌کند');
+ok(!preg_match('/echo[^;]*JOMA_AI_API_KEY/', $set), 'کلید API چاپ نمی‌شود');
+
+$hta3 = (string)file_get_contents($ROOT . '/.htaccess');
+ok(str_contains($hta3, 'config\\.local\\.php'), 'config.local.php از HTTP مسدود است');
+
+ok(str_contains($ins, 'settings.php?k='), 'صفحهٔ نصب به تنظیمات لینک می‌دهد');
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";
