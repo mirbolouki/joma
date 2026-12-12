@@ -13,7 +13,7 @@ Options -Indexes
 # پوشه‌های غیرعمومی
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(knowledge|data|lib|tests|admin)/ - [F,L]
+  RewriteRule ^(knowledge|data|lib|tests|admin|diagnostics)/ - [F,L]
   RewriteRule ^(config\.php|README\.txt) - [F,L]
 </IfModule>
 

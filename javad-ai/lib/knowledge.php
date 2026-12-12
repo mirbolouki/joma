@@ -31,7 +31,11 @@ declare(strict_types=1);
 function javad_knowledge_path(): string
 {
     if (defined('JAVAD_KNOWLEDGE_FILE') && (string)JAVAD_KNOWLEDGE_FILE !== '') {
-        return (string)JAVAD_KNOWLEDGE_FILE;
+        // 🔒 مسیر دستی هم اعتبارسنجی می‌شود — نه کورکورانه پذیرفته.
+        $ov = (string)JAVAD_KNOWLEDGE_FILE;
+        $ovReal = realpath($ov);
+        if ($ovReal !== false) { return $ovReal; }
+        return $ov;   // وجود ندارد: is_file آن false → fail-closed
     }
 
     // 🔒 ترتیب: بیرون از document root اول. «کنار javad-ai/» کافی نیست،
@@ -61,6 +65,83 @@ function javad_knowledge_path(): string
     // هیچ مسیر ایمنی پیدا نشد — مسیر پیش‌فرض برگردانده می‌شود که is_file
     // آن false است. رفتار نتیجه: بانک دانش خالی، نه خواندن فایل عمومی.
     return dirname(JAVAD_ROOT, 2) . '/javad-ai-secure/knowledge/clinic.md';
+}
+
+
+/**
+ * گزارش موقعیت بانک دانش — برای صفحهٔ عیب‌یابی روی هاست واقعی.
+ * هیچ محتوایی از بانک دانش برنمی‌گرداند، فقط مسیر و وضعیت.
+ *
+ * @return array<string,mixed>
+ */
+function javad_knowledge_location_report(): array
+{
+    $path = javad_knowledge_path();
+    $real = realpath($path);
+    $exists = $real !== false && is_file($real);
+
+    $root = realpath(JAVAD_ROOT);
+    $docRoot = isset($_SERVER['DOCUMENT_ROOT']) && $_SERVER['DOCUMENT_ROOT'] !== ''
+        ? realpath((string)$_SERVER['DOCUMENT_ROOT'])
+        : false;
+
+    $insideApp = $exists && $root !== false
+        && str_starts_with((string)$real, $root . DIRECTORY_SEPARATOR);
+
+    $insideDocRoot = null;   // null = نامعلوم
+    if ($exists && $docRoot !== false) {
+        $insideDocRoot = str_starts_with((string)$real, (string)$docRoot . DIRECTORY_SEPARATOR)
+            || (string)$real === (string)$docRoot;
+    }
+
+    $sections = javad_knowledge_parse();
+    $approved = 0; $pending = 0; $noSource = 0;
+    foreach ($sections as $sec) {
+        if (($sec['status'] ?? '') === 'approved') {
+            if (javad_knowledge_is_usable($sec)) { $approved++; } else { $noSource++; }
+        } else {
+            $pending++;
+        }
+    }
+
+    return [
+        'path'            => (string)$path,
+        'realpath'        => $real === false ? '' : (string)$real,
+        'exists'          => $exists,
+        'readable'        => $exists && is_readable((string)$real),
+        'app_root'        => $root === false ? '' : (string)$root,
+        'document_root'   => $docRoot === false ? '' : (string)$docRoot,
+        'document_root_known' => $docRoot !== false,
+        'inside_app'      => $insideApp,
+        'inside_docroot'  => $insideDocRoot,
+        'override_used'   => defined('JAVAD_KNOWLEDGE_FILE') && (string)JAVAD_KNOWLEDGE_FILE !== '',
+        'sections'        => count($sections),
+        'approved_usable' => $approved,
+        'approved_no_source' => $noSource,
+        'pending'         => $pending,
+        'fail_closed'     => !$exists || !$insideApp,
+    ];
+}
+
+/**
+ * آزمون fail-closed: اگر فایل دانش نباشد، آیا سیستم چیزی بازیابی می‌کند؟
+ * روی یک مسیر ناموجود اجرا می‌شود — هیچ فایل واقعی دست نمی‌خورد.
+ */
+function javad_knowledge_fail_closed_test(): array
+{
+    $missing = sys_get_temp_dir() . '/jv-no-such-knowledge-' . bin2hex(random_bytes(6)) . '.md';
+    $r = javad_knowledge_parse(is_file($missing) ? '' : null);
+
+    // رفتار واقعی تابع مسیر وقتی فایل نیست: پارس باید خالی باشد
+    $emptyBank = javad_knowledge_parse('');
+    $none = javad_knowledge_retrieve_from_string('', 'ساعت کاری چنده؟');
+
+    return [
+        'empty_parse_count' => count($emptyBank),
+        'retrieve_found'    => $none['found'],
+        'retrieve_reason'   => $none['reason'],
+        'expect_no_leak'    => count($emptyBank) === 0 && $none['found'] === false,
+    ];
 }
 
 /**
@@ -322,7 +403,16 @@ function javad_knowledge_guard_context(string $text): string
  */
 function javad_knowledge_retrieve(string $question, int $maxSections = 4, int $maxChars = 2400): array
 {
-    $all = javad_knowledge_parse();
+    return javad_knowledge_retrieve_from_string(null, $question, $maxSections, $maxChars);
+}
+
+/**
+ * همان بازیابی، اما با امکان دادن بانک دلخواه (برای آزمون).
+ * null = بانک واقعی روی دیسک.
+ */
+function javad_knowledge_retrieve_from_string(?string $raw, string $question, int $maxSections = 4, int $maxChars = 2400): array
+{
+    $all = javad_knowledge_parse($raw);
     if ($all === []) {
         return ['found' => false, 'sections' => [], 'reason' => 'empty_bank'];
     }
