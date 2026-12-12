@@ -257,7 +257,7 @@ https://YOUR-SITE/javad-ai/diagnostics/knowledge.php?key=کلیدخودتان
 
 1. به سایت چابکان بروید و وارد شوید
 2. بخش کلیدهای API → **ساخت کلید جدید** → کپی کنید
-3. در cPanel، فایل `panel/config.local.php` را باز کنید
+3. در cPanel، فایل `javad-ai/config.local.php` را باز کنید
 4. این چهار خط را اضافه کنید:
 
 ```php
@@ -325,7 +325,7 @@ define('JOMA_AI_API_KEY',   'کلیدی که ساختی');
 
 ### گزینهٔ ۱: فقط بانک دانش را برگردان
 
-فایل `panel/config.local.php` را باز کنید و خط
+فایل `javad-ai/config.local.php` را باز کنید و خط
 `JAVAD_KNOWLEDGE_FILE` را پاک کنید. ذخیره کنید.
 
 نتیجه: دستیار می‌گوید «اطلاعات مطمئنی ندارم». **این امن است، خرابی نیست.**

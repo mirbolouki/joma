@@ -103,13 +103,13 @@ https://YOUR-SITE/javad-ai/diagnostics/selfcheck.php
 
 1. در File Manager به `public_html/panel/` بروید
 2. فایل **config.local.php** را پیدا کنید
+   - **اگر نیست:** روی `config.local.example.php` راست‌کلیک → **Copy**
+     → اسم مقصد را بگذارید `config.local.php`
    - **اگر هست:** راست‌کلیک → **Edit**
-   - **اگر نیست:** دکمهٔ **+ File** → اسمش را بگذارید `config.local.php`
 
 3. این دو خط را داخلش بگذارید:
 
 ```php
-<?php
 define('JAVAD_DIAG_KEY', 'کلیدمن');
 ```
 
@@ -198,8 +198,9 @@ javad-ai-secure
 ### ۵.۳ — گفتن مسیر به دستیار
 
 1. آدرس پوشه را کپی کنید. از File Manager بالای صفحه، مسیر کامل را ببینید
-2. به `public_html/panel/config.local.php` برگردید و Edit کنید
-3. این خط را **اضافه** کنید (خط قبلی را پاک نکنید):
+2. به `public_html/javad-ai/config.local.php` برگردید و Edit کنید
+   (اگر نبود، از `config.local.example.php` کپی بگیرید)
+3. این خط را **اضافه** کنید:
 
 ```php
 define('JAVAD_KNOWLEDGE_FILE', '/home/نام‌کاربری/javad-ai-secure/knowledge/clinic.md');

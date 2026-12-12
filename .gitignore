@@ -24,3 +24,5 @@ tools/node_modules
 
 # --- benchmark runner: نتایج خام هرگز کامیت نمی‌شود ---
 tools/benchmark/results/
+javad-ai/config.local.php
+javad-ai/data/

@@ -59,6 +59,18 @@ function add(array &$arr, string $title, string $state, string $detail, string $
     $arr[] = ['title' => $title, 'state' => $state, 'detail' => $detail, 'fix' => $fix];
 }
 
+// ۰. موتور مدل — اگر نبود، بقیهٔ بررسی‌ها هم معنایی ندارند
+add($checks, 'موتور هوش مصنوعی روی سرور',
+    JAVAD_LLM_DIR !== '' ? 'ok' : 'bad',
+    JAVAD_LLM_DIR !== ''
+        ? 'موجود است: '
+          . (str_contains(JAVAD_LLM_DIR, JAVAD_ROOT) ? 'نسخهٔ همراه دستیار' : 'نسخهٔ پنل JOMA')
+        : 'فایل‌های موتور پیدا نشد — پوشهٔ lib/llm در آپلود جا افتاده است.',
+    JAVAD_LLM_DIR !== ''
+        ? ''
+        : 'پوشهٔ javad-ai/lib/llm را دوباره آپلود کنید (داخل STEP1-public.zip هست). '
+          . 'تا آن موقع دستیار پاسخ نمی‌دهد، ولی صفحه‌های بررسی باز می‌مانند.');
+
 // ۱. نسخهٔ PHP
 $phpOk = version_compare(PHP_VERSION, '7.4.0', '>=');
 add($checks, 'نسخهٔ PHP سرور', $phpOk ? 'ok' : 'bad',
@@ -150,11 +162,11 @@ $model = (string)($cfgLlm['providers'][$prov]['model'] ?? '');
 if ($prov === 'offline') {
     add($checks, 'اتصال به سرویس هوش مصنوعی', 'warn',
         'هنوز به هیچ سرویس هوش مصنوعی وصل نشده — حالت محلی فعال است.',
-        'کلید چابکان را در panel/config.local.php بگذارید. بخش ۵ راهنما.');
+        'کلید چابکان را در javad-ai/config.local.php بگذارید. بخش ۵ راهنما.');
 } elseif (!$keyPresent) {
     add($checks, 'اتصال به سرویس هوش مصنوعی', 'bad',
         'سرویس انتخاب شده (' . $prov . ') ولی کلید آن تنظیم نشده.',
-        'کلید API را در panel/config.local.php بگذارید — نه در چت، نه در GitHub.');
+        'کلید API را در javad-ai/config.local.php بگذارید — نه در چت، نه در GitHub.');
 } elseif ($model === '') {
     add($checks, 'اتصال به سرویس هوش مصنوعی', 'bad',
         'کلید موجود است ولی نام مدل تعیین نشده.',
