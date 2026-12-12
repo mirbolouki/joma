@@ -53,9 +53,9 @@ $uicss = file_get_contents($ROOT . '/assets/javad.css');
 // چهره واقعی حالا در ui.php و javad.js است
 $face = $uif . $uijs . $uicss;
 ok(str_contains($uif, 'jw-launcher'), 'دکمه شناور جغد وجود دارد');
-ok(str_contains($uif, 'jw-top-avatar'), 'آواتار جغد در سربرگ');
+ok(str_contains($uif, 'jw-head-owl'), 'آواتار جغد در سربرگ');
 ok(str_contains($uif, 'JAVAD_NAME') || str_contains($uif, 'دستیار هوشمند'), 'نام نمایشی از ثابت رسمی');
-ok(str_contains($uif, 'jw-status-dot'), 'نشانگر وضعیت');
+ok(str_contains($uif, 'jw-dot'), 'نشانگر وضعیت');
 ok(str_contains($uif, 'jw-launcher-sub'), 'زیرنویس دعوت به پرسیدن');
 ok(str_contains($uijs, 'owl-poses') || str_contains($uif, 'owl-poses'), 'تصویر جغد با اکسسوری پاسخگویی');
 ok(str_contains($uif, 'JAVAD_INTRO'), 'جملهٔ معرفی از ثابت خوانده می‌شود');
@@ -68,7 +68,7 @@ ok(str_contains($uif, 'JAVAD_DISCLOSURE'), 'افشا از ثابت رسمی');
 ok(str_contains($uif, 'JAVAD_DISCLOSURE') || str_contains($uijs, 'نه خود دکتر'), 'عدم جعل هویت');
 ok(str_contains($uif, 'JAVAD_DISCLOSURE') || str_contains($uijs, 'هوش مصنوعی'), 'هوش مصنوعی بودن اعلام شده');
 ok(str_contains($uif, '۱۲۳'), 'شمارهٔ بحران در پانویس');
-ok(str_contains($uif, 'jw-top-title'), 'هویت رسمی در سربرگ');
+ok(str_contains($uif, 'jw-head-title'), 'هویت رسمی در سربرگ');
 
 // ══════════════════════════════════════════════════════════════
 group('۳. امنیت ماژول');
@@ -191,13 +191,13 @@ ok(!str_contains($uijs, 'JomaJavadOwlActs'), 'بدون وابستگی به با�
 group('۱۱. هم‌خوانی با ماژول اصلی');
 
 ok(str_contains($uif, 'دستیار جواد'), 'برچسب شناور');
-ok(str_contains($uif, 'jw-top-title'), 'عنوان پنل');
-ok(str_contains($uif, 'jw-top-sub'), 'زیرنویس سربرگ');
+ok(str_contains($uif, 'jw-head-title'), 'عنوان پنل');
+ok(str_contains($uif, 'jw-head-sub'), 'زیرنویس سربرگ');
 ok(str_contains($uicss, '#f7f5f1'), 'پس‌زمینهٔ استخوانی');
 ok(str_contains($uicss, '#0f766e'), 'فیروزه‌ای اصلی');
 ok(str_contains($uicss, '#b08d57'), 'طلایی مات');
 ok(str_contains($uicss, 'border-radius: 999px'), 'دکمهٔ شناور قرصی‌شکل');
-ok(str_contains($uicss, 'border-radius: 22px'), 'شعاع پوستهٔ اصلی');
+ok(str_contains($uicss, 'border-radius: 20px'), 'شعاع پنل');
 
 
 // ══════════════════════════════════════════════════════════════
@@ -210,11 +210,11 @@ ok(str_contains(JAVAD_INTRO, 'سؤالی داری بپرس') || str_contains(JAV
 ok(mb_strpos(JAVAD_INTRO, 'من ') === 0, 'جمله با «من» شروع می‌شود — صریح و انسانی');
 ok(!str_contains(JAVAD_INTRO, 'هوش مصنوعی'), 'جملهٔ کوتاه کوتاه است (افشا جای دیگری هست)');
 
-ok(str_contains($uif, 'jw-top-btn'), 'دکمه‌های سربرگ');
+ok(str_contains($uif, 'jw-close'), 'دکمهٔ بستن سربرگ');
 ok(str_contains($uif, 'JAVAD_INTRO'), 'جملهٔ معرفی دسترس‌پذیر');
 ok(str_contains($css, 'jvowl-floaty') || str_contains($uicss, 'jw-pulse'), 'حرکت نرم');
 ok(str_contains($uicss, 'jw-rise'), 'پوسته با انیمیشن ظاهر می‌شود');
-ok(str_contains($uicss, '--jw-shadow'), 'سایهٔ شناور');
+ok(str_contains($uicss, '0 30px 70px'), 'سایهٔ پنل');
 ok(str_contains($uicss, 'is-open'), 'وضعیت باز/بسته');
 
 $js2 = file_get_contents($ROOT . '/assets/owl.js');
