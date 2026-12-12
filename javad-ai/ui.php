@@ -63,7 +63,8 @@ $jvBase = htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8');
 <!-- ═══════════ Javad AI — شروع ═══════════ -->
 <link rel="stylesheet" href="<?= $jvBase ?>/javad.css">
 <style>
-  .jw-root { bottom: <?= 22 + (int)$jv['lift'] ?>px; z-index: <?= (int)$jv['z'] ?>; }
+  .jw-root { bottom: <?= 22 + (int)$jv['lift'] ?>px; z-index: <?= (int)$jv['z'] ?>;
+             --jw-lift: <?= (int)$jv['lift'] ?>px; }
 <?php if ($jv['hide'] !== []): ?>
   <?= implode(",\n  ", array_map(static fn($x) => htmlspecialchars($x, ENT_QUOTES, 'UTF-8'), $jv['hide'])) ?> { display: none !important; }
 <?php endif; ?>

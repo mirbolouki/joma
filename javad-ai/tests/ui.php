@@ -205,7 +205,7 @@ ok(str_contains($css, 'env(safe-area-inset-bottom)'), 'حاشیهٔ ایمن آ�
 ok(str_contains($css, 'font-size: 16px'), 'جلوگیری از زوم iOS');
 ok(str_contains($css, 'width: min(268px, calc(100vw - 100px))'), 'کارت خوش‌آمد در موبایل');
 ok(str_contains($css, 'max-width: 408px') || str_contains($css, 'width: 408px'), 'عرض پنل دسکتاپ');
-ok(str_contains($css, 'max-width: calc(100vw - 32px)'), 'پنل در صفحهٔ باریک');
+ok(str_contains($css, 'max-width: calc(100vw - 24px)'), 'پنل در صفحهٔ باریک');
 ok(str_contains($css, '@media print'), 'پنهان در چاپ');
 ok(str_contains($css, 'prefers-reduced-motion'), 'احترام به کاهش حرکت');
 
@@ -325,6 +325,29 @@ ok(preg_match('/\.jw-msg--bot \{[^}]*max-inline-size/s', $css) === 1,
 ok(str_contains($css, 'inset-inline-end: clamp('), 'فاصله از لبه در صفحه‌های باریک کم می‌شود');
 ok(str_contains($css, 'min(408px, calc(100vw - 24px))'), 'عرض پنل از عرض صفحه بیشتر نمی‌شود');
 ok(str_contains($css, 'max-width: 100vw'), 'حالت تمام‌صفحه موبایل هم مهار شده');
+
+
+// ── پنل باید به «کل صفحه» دوخته باشد، نه به جعبهٔ دکمه ─────────────────
+$css2 = (string)file_get_contents($ROOT . '/assets/javad.css');
+// استخراج قاعدهٔ اصلی .jw-panel (نه override ها)
+$m2 = null;
+preg_match_all('/\.jw-panel \{([^}]*)\}/s', $css2, $m2);
+$panelRule = '';
+foreach ($m2[1] as $body) {
+    if (str_contains($body, 'width: 408px')) { $panelRule = $body; break; }
+}
+ok($panelRule !== '', 'قاعدهٔ اصلی پنل پیدا شد');
+ok(str_contains($panelRule, 'position: fixed'),
+   'پنل fixed است — با absolute از جعبهٔ دکمه بیرون می‌زد');
+ok(!str_contains($panelRule, 'inset-inline-end: 0'),
+   'پنل به لبهٔ جعبهٔ کوچک دوخته نشده');
+ok(str_contains($panelRule, 'clamp('), 'فاصلهٔ لبه متحرک است');
+ok(str_contains($panelRule, 'max-width: calc(100vw'), 'عرض از صفحه بیشتر نمی‌شود');
+ok(str_contains($css2, '--jw-lift'), 'بلندکردن ویجت روی پنل اثر می‌گذارد');
+
+$laySrc = (string)file_get_contents($ROOT . '/layout.php');
+ok(str_contains($laySrc, 'v-rw'), 'صفحهٔ اندازه‌گیری عرض جعبهٔ مرجع را نشان می‌دهد');
+ok(str_contains($laySrc, "posVal === 'fixed'"), 'صفحهٔ اندازه‌گیری نوع جای‌گذاری را می‌سنجد');
 
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";

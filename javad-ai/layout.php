@@ -74,6 +74,8 @@ $cssVer = is_file(__DIR__ . '/assets/javad.css')
   <table id="tbl">
     <tr><th>عرض پنجرهٔ مرورگر</th><td id="v-vw">—</td></tr>
     <tr><th>عرض پنل گفت‌وگو</th><td id="v-pw">—</td></tr>
+    <tr><th>عرض جعبهٔ مرجع (<code>.jw-root</code>)</th><td id="v-rw">—</td></tr>
+    <tr><th>نوع جای‌گذاری پنل (<code>position</code>)</th><td id="v-pos">—</td></tr>
     <tr><th>لبهٔ راست پنل</th><td id="v-pr">—</td></tr>
     <tr><th>لبهٔ چپ پنل</th><td id="v-pl">—</td></tr>
     <tr><th>میزان بیرون‌زدگی از راست</th><td id="v-or">—</td></tr>
@@ -119,6 +121,8 @@ $cssVer = is_file(__DIR__ . '/assets/javad.css')
     // پنل را باز می‌کنیم تا اندازه‌اش واقعی باشد
     root.classList.add('is-open');
 
+    var cs = getComputedStyle(panel);
+    var csRoot = getComputedStyle(root);
     var vw = window.innerWidth;
     var r = panel.getBoundingClientRect();
     var overRight = Math.max(0, r.right - vw);
@@ -131,11 +135,14 @@ $cssVer = is_file(__DIR__ . '/assets/javad.css')
       widest = Math.max(widest, msgs[i].getBoundingClientRect().width);
     }
 
-    var cs = getComputedStyle(panel);
-    var csRoot = getComputedStyle(root);
-
     set('v-vw', px(vw));
     set('v-pw', px(r.width));
+    var rr = root.getBoundingClientRect();
+    set('v-rw', px(rr.width) + ' × ' + px(rr.height));
+    // 🔒 اگر پنل fixed نباشد، عرض جعبهٔ مرجع تعیین می‌کند کجا بیفتد.
+    //    این همان چیزی است که علت ۲۰.۹ پیکسل بیرون‌زدگی را لو داد.
+    var posVal = cs.position;
+    set('v-pos', posVal, posVal === 'fixed' ? 'ok' : 'warn');
     set('v-pr', px(r.right) + '  (از لبهٔ راست صفحه: ' + px(vw - r.right) + ')');
     set('v-pl', px(r.left));
     set('v-or', overRight > 0 ? px(overRight) : 'صفر ✅', overRight > 0 ? 'bad' : 'ok');

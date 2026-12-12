@@ -252,11 +252,18 @@
 
 /* ── ۳. پوستهٔ پنل — 🔒 قفل ────────────────────────────────────────── */
 .jw-panel {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: 8px;
+  /* 🔒 position: fixed، نه absolute — و این علت واقعی بیرون‌زدگی بود.
+     .jw-root با position: fixed فقط به اندازهٔ دکمهٔ شناور است (حدود
+     ۵۴ پیکسل)، نه به اندازهٔ صفحه. پنل ۴۰۸ پیکسلی با absolute از
+     لبهٔ همان جعبهٔ کوچک شروع می‌شد و ۳۵۴ پیکسل از صفحه بیرون می‌زد.
+     اندازه‌گیری روی مرورگر واقعی: پنجرهٔ ۱۹۲۰، لبهٔ راست پنل ۱۹۴۰.۹.
+
+     با fixed، جعبهٔ مرجع «کل صفحه» است و ۴۰۸ پیکسل همیشه جا می‌شود. */
+  position: fixed;
+  inset-inline-end: clamp(12px, 3vw, 24px);
+  bottom: calc(22px + var(--jw-lift, 0px) + 58px);
   width: 408px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 24px);
   height: 650px;
   max-height: calc(100vh - 44px);
   display: flex;
