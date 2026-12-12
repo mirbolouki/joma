@@ -13,7 +13,9 @@ Options -Indexes
 # پوشه‌های غیرعمومی
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(knowledge|data|lib|tests|admin|diagnostics)/ - [F,L]
+  RewriteRule ^(knowledge|data|lib|tests|admin)/ - [F,L]
+  # ⚠️ diagnostics/ عامدانه مسدود نشده — صفحهٔ عیب‌یابی باید برای مدیر باز باشد.
+  #    آن صفحه در PHP با نقش admin یا JAVAD_DIAG_KEY محافظت می‌شود.
   RewriteRule ^(config\.php|README\.txt) - [F,L]
 </IfModule>
 

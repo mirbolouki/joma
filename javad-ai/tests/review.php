@@ -341,7 +341,10 @@ ok(str_contains($hta, 'RewriteRule .* - [F,L]'), 'لایهٔ rewrite هم ۴۰۳
 // .htaccess پوشهٔ عمومی
 $hta2 = (string)file_get_contents($ROOT . '/.htaccess');
 ok(str_contains($hta2, 'knowledge'), 'مسیر knowledge در قواعد عمومی مسدود شده');
-ok(str_contains($hta2, 'diagnostics'), 'پوشهٔ عیب‌یابی هم در قواعد مسدود شده');
+ok(!preg_match('/RewriteRule[^\n]*diagnostics/', $hta2),
+   'پوشهٔ عیب‌یابی در rewrite مسدود نشده (در PHP محافظت می‌شود)');
+ok(str_contains($hta2, 'JAVAD_DIAG_KEY') || str_contains($hta2, 'در PHP محافظت'),
+   'دلیل باز بودن عیب‌یابی مستند شده');
 ok(str_contains($hta2, 'clinic'), 'فایل‌های دانش‌مانند با نام مشابه بسته شده');
 ok(str_contains($hta2, 'bak'), 'پشتیبان‌ها بسته شده‌اند');
 
