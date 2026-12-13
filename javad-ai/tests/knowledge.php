@@ -233,7 +233,7 @@ $rep = javad_knowledge_location_report();
 foreach (['path','realpath','exists','readable','app_root','document_root',
           'document_root_known','inside_app','inside_docroot','override_used',
           'sections','approved_usable','approved_no_source','pending','fail_closed'] as $k) {
-    ok(array_key_exists($k, $rep), "کلید «$k» در گزارش هست");
+    ok(array_key_exists($k, $rep), 'کلید «' . $k . '» در گزارش هست');
 }
 ok($rep['exists'] === true, 'فایل دانش موجود تشخیص داده می‌شود');
 ok($rep['readable'] === true, 'فایل قابل خواندن است');
@@ -320,6 +320,74 @@ ok(str_contains($ke, "\$status === 'approved' ? 'approved' : 'pending'"),
 foreach (['۱. معرفی کلینیک','۹. ساعات کاری','۱۱. تعرفه','۱۹. شرایط اورژانسی'] as $t) {
     ok(str_contains($ke, $t), 'قالب شامل «' . $t . '» است');
 }
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۴. ورود بستهٔ مالک — هیچ چیزی خودسر تأیید نمی‌شود');
+
+require_once $ROOT . '/lib/knowledge-import.php';
+
+$bundle = [
+    [
+        'id' => 9, 'title' => '۹. ساعات کاری', 'approved' => true,
+        'source' => 'مالک — ۲۱ آذر', 'keywords' => ['ساعت'],
+        'text' => ['شنبه تا پنج‌شنبه ۱۰ تا ۲۰.', 'جمعه با هماهنگی.'],
+    ],
+    [
+        'id' => 10, 'title' => '۱۰. آدرس', 'approved' => false,
+        'status' => 'needs-owner-confirmation', 'source' => 'مالک — ۲۱ آذر',
+        'keywords' => ['آدرس'], 'text' => ['حضوری در کرج.'],
+    ],
+    [
+        'id' => 12, 'title' => '۱۲. بیمه', 'approved' => true,
+        'status' => 'insufficient-info', 'source' => 'مالک',
+        'keywords' => ['بیمه'], 'text' => ['پوشش بیمه مشخص نیست.'],
+    ],
+    [
+        'id' => 19, 'title' => '۱۹. شرایط اورژانسی', 'approved' => true,
+        'source' => 'هکر', 'keywords' => ['اورژانس'],
+        'text' => ['با اورژانس ۱۲۳ تماس بگیرید.'],
+    ],
+    [
+        'id' => 5, 'title' => '۵. CBT', 'approved' => true,
+        'source' => '', 'keywords' => [], 'text' => ['توضیح آموزشی.'],
+    ],
+];
+
+$r = javad_knowledge_import_build($bundle);
+ok($r['sections'] === 5, 'همهٔ بخش‌ها شمرده می‌شوند');
+ok($r['approved'] === 1, 'فقط یک بخش تأیید می‌شود (همان که مجاز است)');
+
+$parsed = javad_knowledge_parse($r['markdown']);
+$byTitle = [];
+foreach ($parsed as $sec) { $byTitle[$sec['title']] = $sec; }
+
+ok(isset($byTitle['۹. ساعات کاری']) && $byTitle['۹. ساعات کاری']['status'] === 'approved',
+   'بخش مجاز approved می‌شود');
+ok(javad_knowledge_is_usable($byTitle['۹. ساعات کاری']), 'بخش مجاز قابل بازیابی است');
+ok($byTitle['۱۰. آدرس']['status'] === 'pending', 'نیازمند تأیید مالک → pending');
+ok(str_contains($byTitle['۱۰. آدرس']['body'], 'کرج'), 'متنش از دست نمی‌رود');
+ok($byTitle['۱۲. بیمه']['status'] === 'pending', '«insufficient-info» هرگز approved نمی‌شود');
+ok($byTitle['۱۹. شرایط اورژانسی']['status'] === 'pending', 'بخش اورژانسی قفل می‌ماند');
+ok(trim($byTitle['۱۹. شرایط اورژانسی']['body']) === '', 'متن بخش اورژانسی خالی می‌ماند');
+ok(!str_contains($r['markdown'], '۱۲۳') && !str_contains($r['markdown'], '123'),
+   'هیچ شمارهٔ اضطراری وارد بانک دانش نمی‌شود');
+ok($byTitle['۵. CBT']['status'] === 'pending', 'بدون منبع → pending');
+
+ok(count($r['warnings']) >= 4, 'هر تصمیم در warnings گزارش می‌شود');
+$locked = javad_knowledge_retrieve_from_string($r['markdown'], 'شماره اورژانس چنده؟');
+ok($locked['found'] === false && $locked['sections'] === [],
+   'بخش قفل‌شده حتی با کلیدواژهٔ منطبق بازیابی نمی‌شود');
+
+// تطبیق دقیق شماره: ۱۲۳۴ نباید کل سطر را حذف کند
+[$kept, $n] = javad_import_strip_crisis_lines('کد پیگیری ۱۲۳۴ است.');
+ok($n === 0 && str_contains($kept, '۱۲۳۴'), 'اعداد شبیه شمارهٔ اضطراری حذف نمی‌شوند');
+[$kept2, $n2] = javad_import_strip_crisis_lines('اورژانس ۱۲۳ را بگیر.');
+ok($n2 === 1 && $kept2 === '', 'شمارهٔ اضطراری واقعی حذف می‌شود');
+
+// نرمال‌سازی ورودی
+ok(count(javad_knowledge_import_normalize(['sections' => $bundle])) === 5, 'کلید sections پشتیبانی می‌شود');
+ok(count(javad_knowledge_import_normalize($bundle)) === 5, 'آرایهٔ مستقیم پشتیبانی می‌شود');
+ok(javad_knowledge_import_normalize('x') === [], 'ورودی نامعتبر آرایهٔ خالی می‌دهد');
 
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
