@@ -25,6 +25,7 @@ $ROOT = dirname(__DIR__);
 // فقط تابع‌های دانش لازم است — config کامل به Gateway وابسته است
 if (!defined('JAVAD_ROOT')) { define('JAVAD_ROOT', $ROOT); }
 require_once $ROOT . '/lib/knowledge.php';
+require_once $ROOT . '/lib/knowledge-import.php';
 
 echo "Javad AI — آزمون بانک دانش\n";
 
@@ -322,9 +323,42 @@ foreach (['۱. معرفی کلینیک','۹. ساعات کاری','۱۱. تعر�
 }
 
 // ══════════════════════════════════════════════════════════════════
+group('۱۳. راهنمای نویسنده بخش نمی‌شود — ویرایشگر باید دقیقاً ۲۰ کارت بدهد');
+
+$tplRaw = (string)@file_get_contents(dirname($ROOT, 1) . '/javad-ai-secure/knowledge/clinic.md');
+$tpl = javad_knowledge_parse($tplRaw);
+ok(count($tpl) === 20, 'قالب بانک دانش دقیقاً ۲۰ بخش دارد (نه ۲۲)');
+ok(!in_array('قواعد نوشتن — برای تیم کلینیک', array_column($tpl, 'title'), true),
+   'راهنمای نویسنده به‌عنوان بخش خوانده نمی‌شود');
+ok(!in_array('عنوان موضوع', array_column($tpl, 'title'), true),
+   'نمونهٔ درون بلوک کد بخش نمی‌شود');
+
+$fence = "## الف\nوضعیت: pending\nمنبع: —\nکلیدواژه: x\n---\n\n"
+       . "```\n## عنوان موضوع\nوضعیت: approved\n---\n```\n\n"
+       . "## ب\nوضعیت: pending\nمنبع: —\nکلیدواژه: y\n---\n\nمتن ب\n";
+$fp = javad_knowledge_parse($fence);
+ok(count($fp) === 2, 'بلوک کد بخش اضافه نمی‌سازد');
+ok($fp[0]['status'] === 'pending', 'وضعیت جعلی داخل بلوک کد خوانده نمی‌شود');
+
+$cm = "## الف\nوضعیت: pending\nمنبع: —\nکلیدواژه: x\n---\n\n"
+    . "<!--\n## عنوان ساختگی\nوضعیت: approved\n-->\n\n"
+    . "## ب\nوضعیت: pending\nمنبع: —\nکلیدواژه: y\n---\n\nمتن ب\n";
+$cp = javad_knowledge_parse($cm);
+ok(count($cp) === 2, 'بلوک کامنت بخش اضافه نمی‌سازد');
+ok($cp[0]['status'] === 'pending', 'وضعیت جعلی داخل کامنت خوانده نمی‌شود');
+
+// ورودکننده هم نباید کامنت پایانی در بدنهٔ بخش ۱۹ بگذارد
+$only = javad_knowledge_import_build([
+    ['id' => 19, 'title' => '۱۹. شرایط اورژانسی', 'approved' => true,
+     'source' => 'x', 'keywords' => ['اورژانس'], 'text' => []],
+]);
+$o = javad_knowledge_parse($only['markdown']);
+ok(count($o) === 1, 'ورودکننده یک بخش می‌سازد');
+ok(trim((string)($o[0]['body'] ?? '')) === '', 'بدنهٔ بخش اورژانسی پس از ورود خالی است');
+
+// ══════════════════════════════════════════════════════════════════
 group('۱۴. ورود بستهٔ مالک — هیچ چیزی خودسر تأیید نمی‌شود');
 
-require_once $ROOT . '/lib/knowledge-import.php';
 
 $bundle = [
     [

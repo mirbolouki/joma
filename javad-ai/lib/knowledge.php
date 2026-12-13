@@ -266,7 +266,35 @@ function javad_knowledge_parse(?string $raw = null): array
     $sections = [];
     $cur = null;
 
+    $inFence = false;   // داخل بلوک ``` هستیم؟
+    $inComment = false; // داخل <!-- --> هستیم؟
+
     foreach ($lines as $i => $line) {
+        // 🔒 بلوک HTML کامنت: راهنمای نویسنده نباید «بخش» شود.
+        //    متادیتا هم از آن خوانده نمی‌شود؛ نادیده گرفته می‌شود.
+        $probe = ltrim($line);
+        if ($inComment) {
+            if (str_contains($probe, '-->')) { $inComment = false; }
+            if ($cur !== null) { $cur['body'] .= $line . "\n"; }
+            continue;
+        }
+        if (str_starts_with($probe, '<!--')) {
+            if (!str_contains($probe, '-->')) { $inComment = true; }
+            if ($cur !== null) { $cur['body'] .= $line . "\n"; }
+            continue;
+        }
+
+        // 🔒 بلوک کد را رد کن. نمونهٔ قالب درون ``` است و نباید بخش شود.
+        if (preg_match('/^\s*(```|~~~)/u', $line) === 1) {
+            $inFence = !$inFence;
+            if ($cur !== null) { $cur['body'] .= $line . "\n"; }
+            continue;
+        }
+        if ($inFence) {
+            if ($cur !== null) { $cur['body'] .= $line . "\n"; }
+            continue;
+        }
+
         // سرسطر موضوع: ## عنوان   (اما نه ### و نه ## داخل بلوک کد)
         if (preg_match('/^##\s+(?!##)(.+?)\s*$/u', $line, $m) === 1) {
             if ($cur !== null) { $sections[] = $cur; }
