@@ -231,6 +231,7 @@ function javad_knowledge_tokens(string $text): array
             'من','تو','او','ما','شما','آنها','خود','خودم','یک','دو','سه','بر','اما','ولی',
             'بیشتر','خیلی','بسیار','لطفا','لطفاً','بگو','بگویید','می‌خواهم','میخوام',
             'دارم','داری','دارد','دارید','بود','باشد','باشه','باشم','کردن','هستم','هستی',
+            'هستید','هستند','هستیم','بودم','بودید','شوم','شود','شوم',
             'درباره','مورد','باره','سوال','سؤال','پرسش','می‌کنم','کنم','می‌کنید','می‌کند',
         ]);
     }
@@ -446,9 +447,10 @@ function javad_knowledge_retrieve_from_string(?string $raw, string $question, in
     }
 
     $q = javad_knowledge_tokens($question);
-    if ($q === []) {
-        return ['found' => false, 'sections' => [], 'reason' => 'no_query_terms'];
-    }
+    // 🔑 پرسشی که همه‌اش ایست‌واژه است («کجا هستید؟») توکن ندارد، ولی
+    //    می‌تواند با تطبیق عبارت کامل کلیدواژه جواب بگیرد. پس اینجا
+    //    زود برنمی‌گردیم.
+    $qNormForPhrase = javad_knowledge_normalize($question);
 
     $scored = [];
     foreach ($all as $sec) {
@@ -460,6 +462,24 @@ function javad_knowledge_retrieve_from_string(?string $raw, string $question, in
 
         $kwText = implode(' ', $sec['keywords']);
         $kwTokens = javad_knowledge_tokens($kwText);
+
+        // 🔑 تطبیق عبارت کامل: کلیدواژه‌ای مثل «درباره ما» یا «کتاب عشق و رابطه»
+        //    وقتی همهٔ واژه‌هایش ایست‌واژه باشند، با توکن هیچ‌وقت تطبیق نمی‌خورد.
+        //    پس پرسش نرمال‌شده را با هر کلیدواژهٔ نرمال‌شده مقایسه می‌کنیم.
+        $qNorm = javad_knowledge_normalize($question);
+        $phraseScore = 0;
+        foreach ($sec['keywords'] as $kw) {
+            $kNorm = javad_knowledge_normalize((string)$kw);
+            if ($kNorm === '' || mb_strlen($kNorm, 'UTF-8') < 3) { continue; }
+            if (str_contains($qNorm, $kNorm)) {
+                // کلیدواژهٔ طولانی‌تر = دقیق‌تر
+                $phraseScore = max($phraseScore, 4 + (int)min(4, mb_strlen($kNorm, 'UTF-8') / 4));
+            }
+        }
+        if ($phraseScore > 0) {
+            $score += $phraseScore;
+            $anchors += 2;
+        }
         $titleTokens = javad_knowledge_tokens((string)$sec['title']);
         $bodyTokens = javad_knowledge_tokens((string)$sec['body']);
 
@@ -481,7 +501,8 @@ function javad_knowledge_retrieve_from_string(?string $raw, string $question, in
     }
 
     if ($scored === []) {
-        return ['found' => false, 'sections' => [], 'reason' => 'no_match'];
+        $reason = ($q === []) ? 'no_query_terms' : 'no_match';
+        return ['found' => false, 'sections' => [], 'reason' => $reason];
     }
 
     usort($scored, static fn($a, $b) => $b['score'] <=> $a['score']);
