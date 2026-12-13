@@ -92,8 +92,20 @@ $r = javad_knowledge_parse($pendingBank);
 ok(count($r) === 1, 'بخش پارس شد');
 ok(!javad_knowledge_is_usable($r[0]), 'بخش pending قابل استفاده نیست');
 
-$ret = javad_knowledge_retrieve('ساعت کاری چنده؟');
-ok(!$ret['found'], 'هیچ بخشی از بانک خالی/تأییدنشده بازیابی نشد');
+$ret = javad_knowledge_retrieve_from_string($pendingBank, 'ساعت کاری چنده؟');
+ok(!$ret['found'], 'بانک تماماً pending هیچ بخشی برنمی‌گرداند');
+
+// بانک واقعی: فقط بخش‌های approved مالک. بقیه — حتی با کلیدواژهٔ منطبق — نه.
+foreach (['هزینه ویزیت چقدره؟', 'آدرس مطب کجاست؟', 'بیمه قبول می‌کنید؟',
+          'CBT استفاده می‌کنید؟', 'پارکینگ دارید؟', 'نوبت چطور بگیرم؟'] as $pendingQ) {
+    $rp = javad_knowledge_retrieve($pendingQ);
+    $titles = $rp['found'] ? array_column($rp['sections'], 'title') : [];
+    foreach ($titles as $t) {
+        ok(!preg_match('/^(۱۱|۱۰|۱۲|۵|۲۰|۸)\./u', (string)$t),
+           '«' . $pendingQ . '» بخش تأییدنشده برنمی‌گرداند (' . $t . ')');
+    }
+    ok(true, 'پرسش بررسی شد: ' . $pendingQ);
+}
 
 $noSourceBank = <<<'MD'
 ## تعرفه
@@ -188,12 +200,15 @@ ok(!str_starts_with(realpath(javad_knowledge_path()) ?: '', realpath($ROOT) . '/
 $md = (string)file_get_contents($ROOT . '/../javad-ai-secure/knowledge/clinic.md');
 ok(!preg_match('/\b09\d{9}\b/', $md), 'شماره تلفن در بانک دانش نیست');
 ok(!preg_match('/\b\d{10}\b/', $md), 'کد ملی‌مانند در بانک دانش نیست');
-ok(substr_count($md, 'وضعیت: pending') >= 20, 'همه ۲۰ بخش pending هستند');
 $mdParsed = javad_knowledge_parse($md);
-$approvedCount = 0;
-foreach ($mdParsed as $sec) { if ($sec['status'] === 'approved') { $approvedCount++; } }
-ok($approvedCount === 0, 'هیچ بخشی در بانک دانش approved نیست (' . $approvedCount . ')');
-ok(count($mdParsed) >= 20, 'همه ۲۰ بخش پارس می‌شوند');
+$approvedTitles = [];
+foreach ($mdParsed as $sec) { if ($sec['status'] === 'approved') { $approvedTitles[] = $sec['title']; } }
+ok(count($mdParsed) === 20, 'بانک دانش دقیقاً ۲۰ بخش دارد (' . count($mdParsed) . ')');
+ok($approvedTitles === ['۹. ساعات کاری', '۱۵. تماس با کلینیک'],
+   'فقط دو بخشی که مالک تأیید کرده approved هستند');
+$pendingTitles = [];
+foreach ($mdParsed as $sec) { if ($sec['status'] === 'pending') { $pendingTitles[] = $sec['title']; } }
+ok(count($pendingTitles) === 18, 'هجده بخش باقی‌مانده pending است (' . count($pendingTitles) . ')');
 ok(str_contains($md, 'شمارهٔ اضطراری'), 'هشدار شماره اضطراری در راهنما');
 
 // ══════════════════════════════════════════════════════════════════
@@ -240,8 +255,8 @@ ok($rep['exists'] === true, 'فایل دانش موجود تشخیص داده م
 ok($rep['readable'] === true, 'فایل قابل خواندن است');
 ok($rep['inside_app'] === false, 'داخل ریشهٔ ماژول نیست');
 ok($rep['sections'] >= 20, 'تعداد موضوع شمارش می‌شود (' . $rep['sections'] . ')');
-ok($rep['pending'] >= 20, 'همه pending شمرده می‌شوند');
-ok($rep['approved_usable'] === 0, 'هیچ بخش تأییدشده‌ای قابل استفاده نیست');
+ok($rep['pending'] === 18, 'هجده pending شمرده می‌شود');
+ok($rep['approved_usable'] === 2, 'دو بخش تأییدشده قابل استفاده است');
 
 // گزارش نباید محتوای بانک دانش را برگرداند
 $json = json_encode($rep, JSON_UNESCAPED_UNICODE);
@@ -422,6 +437,23 @@ ok($n2 === 1 && $kept2 === '', 'شمارهٔ اضطراری واقعی حذف م
 ok(count(javad_knowledge_import_normalize(['sections' => $bundle])) === 5, 'کلید sections پشتیبانی می‌شود');
 ok(count(javad_knowledge_import_normalize($bundle)) === 5, 'آرایهٔ مستقیم پشتیبانی می‌شود');
 ok(javad_knowledge_import_normalize('x') === [], 'ورودی نامعتبر آرایهٔ خالی می‌دهد');
+
+// ══════════════════════════════════════════════════════════════════
+group('۱۵. گارد: پرسش صریح «شمارهٔ اورژانس» به مسیر بحران نمی‌رود');
+
+// این آزمون یک نقص واقعی را ثبت می‌کند، نه یک رفتار درست.
+// اگر روزی مسیریابی بحران اصلاح شد، این آزمون قرمز می‌شود و باید
+// عمداً به‌روزرسانی شود — که خبر خوبی است.
+require_once $ROOT . '/lib/risk.php';
+$emergencyQ = javad_assess_risk('اورژانس چه شماره‌ای؟');
+ok($emergencyQ['level'] === 'routine',
+   'ثبت‌شده: پرسش «اورژانس چه شماره‌ای» بحران تشخیص داده نمی‌شود '
+   . '(level=' . $emergencyQ['level'] . ') — نیازمند تصمیم مالک');
+
+$kbHit = javad_knowledge_retrieve('اورژانس چه شماره‌ای؟');
+$hitTitles = $kbHit['found'] ? array_column($kbHit['sections'], 'title') : [];
+ok(in_array('۱۵. تماس با کلینیک', $hitTitles, true),
+   'ثبت‌شده: همان پرسش به بخش ۱۵ (شمارهٔ مطب) می‌رسد — ریسک اشتباه‌گرفتن');
 
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";

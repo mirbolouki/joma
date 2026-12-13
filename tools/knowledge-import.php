@@ -3,9 +3,13 @@
  * ابزار توسعه — ورود بستهٔ محتوای مالک به بانک دانش.
  * روی هاست اجرا نمی‌شود؛ فقط در مخزن.
  *
- *   node tools/php-wasm-driver.mjs tools/knowledge-import.php <input.json> [--write]
+ * php-wasm آرگومان خط فرمان نمی‌گیرد، پس مسیر ورودی از ثابت
+ * JAVAD_KB_INPUT خوانده می‌شود. برای اجرا یک اسکریپت کوچک بنویسید:
  *
- * بدون --write فقط گزارش می‌دهد و چیزی را تغییر نمی‌دهد.
+ *   <?php define('JAVAD_KB_INPUT', '/tmp/kb/bundle.json'); define('JAVAD_KB_WRITE', true);
+ *         require '/home/user/joma/tools/knowledge-import.php';
+ *
+ * بدون JAVAD_KB_WRITE فقط گزارش می‌دهد و چیزی را تغییر نمی‌دهد.
  */
 
 declare(strict_types=1);
@@ -13,11 +17,8 @@ declare(strict_types=1);
 define('JAVAD_ROOT', dirname(__DIR__) . '/javad-ai');
 require __DIR__ . '/../javad-ai/lib/knowledge-import.php';
 
-$args = array_slice($argv, 1);
-$write = in_array('--write', $args, true);
-$args = array_values(array_filter($args, static fn($a) => $a !== '--write'));
-
-$in = $args[0] ?? '';
+$write = defined('JAVAD_KB_WRITE') && JAVAD_KB_WRITE === true;
+$in = defined('JAVAD_KB_INPUT') ? (string)JAVAD_KB_INPUT : '';
 if ($in === '' || !is_file($in)) {
     fwrite(STDERR, "input json not found: {$in}\n");
     exit(2);
