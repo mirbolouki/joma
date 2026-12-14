@@ -89,6 +89,7 @@ function javad_online_recent_live(): ?bool
         $mode = (string)($r['execution_mode'] ?? '');
         if (in_array($mode, ['crisis_library', 'blocked', ''], true)) { continue; }
         if (($r['provider'] ?? '') === 'crisis_library') { continue; }
+        // «آزمون اتصال» هم درخواست واقعی به Provider است و شاهد معتبر می‌سازد.
         $ts = strtotime((string)($r['ts'] ?? ''));
         if ($ts === false) { continue; }
         if ($ts >= $lastAt) {

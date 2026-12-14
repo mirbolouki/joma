@@ -22,7 +22,7 @@ function javad_log_call(array $entry): void
 {
     $allowed = ['ts', 'request_id', 'provider', 'model', 'execution_mode',
         'latency_ms', 'risk_level', 'country', 'guard_actions', 'tokens_in',
-        'tokens_out', 'error_code', 'fallback_reason'];
+        'tokens_out', 'error_code', 'fallback_reason', 'purpose'];
     $clean = [];
     foreach ($allowed as $k) {
         if (array_key_exists($k, $entry)) {

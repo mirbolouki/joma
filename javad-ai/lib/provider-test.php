@@ -192,6 +192,20 @@ function javad_provider_test_run(): array
     $verdict = javad_provider_test_verdict($res, $primary, $model);
     $servedBy = (string)($res['provider'] ?? $primary);
 
+    // 🔒 ثبت شاهد واقعی در متریک: نشانگر سبز جغد فقط با همین شاهد سبز می‌شود
+    //    (درخواست واقعی از خود سایت به Provider اصلی). متن پیام ذخیره نمی‌شود.
+    if (function_exists('javad_log_call')) {
+        javad_log_call([
+            'request_id' => 'jv-test-' . bin2hex(random_bytes(4)),
+            'provider' => (string)($res['provider'] ?? $primary),
+            'model' => (string)($res['model'] ?? $model),
+            'execution_mode' => $verdict['live'] ? 'live' : (string)($res['execution_mode'] ?? 'none'),
+            'latency_ms' => $latency,
+            'error_code' => $verdict['error_code'],
+            'purpose' => 'provider_test',
+        ]);
+    }
+
     return array_merge($base, [
         'ran'      => true,
         'live'     => $verdict['live'],
