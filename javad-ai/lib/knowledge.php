@@ -62,6 +62,19 @@ function javad_knowledge_path(): string
         }
     }
 
+    // 🔒 آخرین چاره: قالب خالی (همهٔ بخش‌ها pending → هیچ پاسخ اختصاصی).
+    //    محتوای واقعی کلینیک در مخزن عمومی نیست؛ روی هاست فایل clinic.md
+    //    در یکی از مسیرهای بالا گذاشته می‌شود و بر قالب اولویت دارد.
+    foreach ($candidates as $c) {
+        $tplReal = realpath(str_replace('/clinic.md', '/clinic.template.md', $c));
+        if ($tplReal !== false && is_file($tplReal)) {
+            $root = realpath(JAVAD_ROOT);
+            if ($root === false || !str_starts_with($tplReal, $root . DIRECTORY_SEPARATOR)) {
+                return $tplReal;
+            }
+        }
+    }
+
     // هیچ مسیر ایمنی پیدا نشد — مسیر پیش‌فرض برگردانده می‌شود که is_file
     // آن false است. رفتار نتیجه: بانک دانش خالی، نه خواندن فایل عمومی.
     return dirname(JAVAD_ROOT, 2) . '/javad-ai-secure/knowledge/clinic.md';

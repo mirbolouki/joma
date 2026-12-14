@@ -306,7 +306,8 @@ $runSrc = (string)file_get_contents($ROOT . '/tests/run.php');
 preg_match_all('/\b09\d{9}\b/', $runSrc, $mm);
 $onlyFake = array_unique($mm[0]) === ['09123456789'];
 ok($onlyFake, 'run.php فقط شمارهٔ جعلی آزمون Redactor را دارد');
-$md = (string)file_get_contents($ROOT . '/../javad-ai-secure/knowledge/clinic.md');
+$mdFile = $ROOT . '/../javad-ai-secure/knowledge/clinic.md';
+$md = is_file($mdFile) ? (string)file_get_contents($mdFile) : '';
 ok(!preg_match('/\b\d{10}\b/', $md), 'بانک دانش بدون کد ملی‌مانند');
 ok(!preg_match('/\b09\d{9}\b/', $md), 'بانک دانش بدون شماره تلفن');
 
@@ -350,7 +351,8 @@ ok(str_contains($hta2, 'bak'), 'پشتیبان‌ها بسته شده‌اند')
 
 // gitignore پوشهٔ امن پشتیبان را وارد مخزن نمی‌کند
 $gi = (string)file_get_contents(dirname($ROOT) . '/javad-ai-secure/.gitignore');
-ok(str_contains($gi, '!knowledge/clinic.md'), 'فقط فایل دانش مجاز است');
+ok(str_contains($gi, '!knowledge/clinic.template.md'), 'قالب خالی مجاز است');
+ok(!preg_match('/!knowledge\/clinic\.md\b/', $gi), 'بانک دانش واقعی هرگز مجاز نمی‌شود');
 ok(str_contains($gi, '*'), 'بقیهٔ فایل‌ها رد می‌شوند');
 
 // ══════════════════════════════════════════════════════════════════

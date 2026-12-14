@@ -2,7 +2,9 @@
 # (کلید، پشتیبان، دادهٔ مراجع)
 *
 !knowledge/
-!knowledge/clinic.md
+# 🔒 محتوای واقعی کلینیک هرگز در مخزن عمومی نیست؛ فقط قالب خالی
+!knowledge/clinic.template.md
+!knowledge/.htaccess
 !.htaccess
 !.gitignore
 !README.md

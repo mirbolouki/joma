@@ -27,6 +27,7 @@
   var countEl = $('[data-jw="count"]');
   var statusEl = $('[data-jw="status"]');
   var dot = $('[data-jw="dot"]');
+  var onlineDot = $('[data-jw="online"]');
   var bar = $('[data-jw="bar"]');
 
   var busy = false;
@@ -349,6 +350,44 @@
       launcher.focus();
     }
   }
+
+  /* ── نشانگر آنلاین روی جغد ──────────────────────────────────────
+     🔒 سبز فقط وقتی سرویس واقعاً آمادهٔ پاسخگویی زنده است.
+        وضعیت از api/status.php می‌آید — هیچ پاسخ ساختگی سبز نمی‌شود.
+     ⚠️ اگر endpoint اصلاً جواب ندهد، وضعیت «نامشخص» می‌ماند (خنثی).
+     ⚠️ این فقط نمایش است؛ هیچ تصمیمی دربارهٔ پاسخ‌ها نمی‌گیرد. */
+
+  function setOnline(state, label) {
+    if (!onlineDot) { return; }
+    var allowed = { online: 1, degraded: 1, offline: 1, unknown: 1 };
+    var st = allowed[state] ? state : 'unknown';
+    onlineDot.setAttribute('data-state', st);
+    onlineDot.setAttribute('aria-hidden', 'true');
+    if (label) { onlineDot.setAttribute('title', label); }
+  }
+
+  function refreshOnline() {
+    if (!CFG.statusEndpoint) { setOnline('unknown', ''); return; }
+    fetch(CFG.statusEndpoint, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ csrf: CFG.csrf })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || typeof data.state !== 'string') { setOnline('unknown', ''); return; }
+        setOnline(data.state, typeof data.label === 'string' ? data.label : '');
+      })
+      .catch(function () { setOnline('unknown', ''); });
+  }
+
+  refreshOnline();
+  setInterval(refreshOnline, 60000);
 
   /* ── رویدادها ──────────────────────────────────────────────────── */
 

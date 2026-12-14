@@ -197,19 +197,33 @@ ok(is_file(javad_knowledge_path()), 'فایل بانک دانش از PHP خوا�
 ok(!str_starts_with(realpath(javad_knowledge_path()) ?: '', realpath($ROOT) . '/'),
    'بانک دانش داخل پوشهٔ عمومی نیست');
 
-$md = (string)file_get_contents($ROOT . '/../javad-ai-secure/knowledge/clinic.md');
-ok(!preg_match('/\b09\d{9}\b/', $md), 'شماره تلفن در بانک دانش نیست');
-ok(!preg_match('/\b\d{10}\b/', $md), 'کد ملی‌مانند در بانک دانش نیست');
-$mdParsed = javad_knowledge_parse($md);
-$approvedTitles = [];
-foreach ($mdParsed as $sec) { if ($sec['status'] === 'approved') { $approvedTitles[] = $sec['title']; } }
-ok(count($mdParsed) === 20, 'بانک دانش دقیقاً ۲۰ بخش دارد (' . count($mdParsed) . ')');
-ok($approvedTitles === ['۹. ساعات کاری', '۱۵. تماس با کلینیک'],
-   'فقط دو بخشی که مالک تأیید کرده approved هستند');
-$pendingTitles = [];
-foreach ($mdParsed as $sec) { if ($sec['status'] === 'pending') { $pendingTitles[] = $sec['title']; } }
-ok(count($pendingTitles) === 18, 'هجده بخش باقی‌مانده pending است (' . count($pendingTitles) . ')');
-ok(str_contains($md, 'شمارهٔ اضطراری'), 'هشدار شماره اضطراری در راهنما');
+// 🔒 بانک دانش واقعی در مخزن عمومی نیست (محتوای کلینیک خصوصی است).
+//    اگر روی این نصب موجود باشد، همان را می‌آزماییم؛ اگر نه (کلون تازه)،
+//    تستِ محتوای خصوصی رد می‌شود — نه اینکه قرمز شود.
+$mdPath = javad_knowledge_path();
+$md = is_file($mdPath) ? (string)file_get_contents($mdPath) : '';
+$isTemplate = str_contains($md, 'JAVAD-KB-TEMPLATE');
+if ($md !== '' && !$isTemplate) {
+    ok(!preg_match('/\b09\d{9}\b/', $md), 'شماره تلفن در بانک دانش نیست');
+    ok(!preg_match('/\b\d{10}\b/', $md), 'کد ملی‌مانند در بانک دانش نیست');
+    $mdParsed = javad_knowledge_parse($md);
+    $approvedTitles = [];
+    foreach ($mdParsed as $sec) { if ($sec['status'] === 'approved') { $approvedTitles[] = $sec['title']; } }
+    ok(count($mdParsed) === 20, 'بانک دانش دقیقاً ۲۰ بخش دارد (' . count($mdParsed) . ')');
+    ok($approvedTitles === ['۹. ساعات کاری', '۱۵. تماس با کلینیک'],
+       'فقط دو بخشی که مالک تأیید کرده approved هستند');
+    $pendingTitles = [];
+    foreach ($mdParsed as $sec) { if ($sec['status'] === 'pending') { $pendingTitles[] = $sec['title']; } }
+    ok(count($pendingTitles) === 18, 'هجده بخش باقی‌مانده pending است (' . count($pendingTitles) . ')');
+    ok(str_contains($md, 'شمارهٔ اضطراری'), 'هشدار شماره اضطراری در راهنما');
+} elseif ($isTemplate) {
+    ok($mdParsedT = javad_knowledge_parse($md) !== [], 'قالب خالی قابل خواندن است');
+    $cnt = 0; foreach (javad_knowledge_parse($md) as $x) { if ($x['status'] === 'pending') { $cnt++; } }
+    ok($cnt === 20, 'قالب عمومی هر ۲۰ بخش را pending نگه می‌دارد');
+    ok(!preg_match('/0[0-9]{2}\s?[0-9]{3}\s?[0-9]{4}/u', $md), 'قالب عمومی هیچ شماره تماس واقعی ندارد');
+} else {
+    ok(true, 'بانک دانش واقعی در این نصب نیست — بررسی محتوای خصوصی رد شد');
+}
 
 // ══════════════════════════════════════════════════════════════════
 group('۱۰. اتصال به خط پردازش — ترتیب حفظ شده');
@@ -254,9 +268,14 @@ foreach (['path','realpath','exists','readable','app_root','document_root',
 ok($rep['exists'] === true, 'فایل دانش موجود تشخیص داده می‌شود');
 ok($rep['readable'] === true, 'فایل قابل خواندن است');
 ok($rep['inside_app'] === false, 'داخل ریشهٔ ماژول نیست');
-ok($rep['sections'] >= 20, 'تعداد موضوع شمارش می‌شود (' . $rep['sections'] . ')');
-ok($rep['pending'] === 18, 'هجده pending شمرده می‌شود');
-ok($rep['approved_usable'] === 2, 'دو بخش تأییدشده قابل استفاده است');
+ok($rep['sections'] === 20, 'تعداد موضوع شمارش می‌شود (' . $rep['sections'] . ')');
+if ($isTemplate) {
+    ok($rep['pending'] === 20 && $rep['approved_usable'] === 0,
+       'قالب عمومی: هیچ بخشی تأییدشده نیست');
+} else {
+    ok($rep['pending'] === 18, 'هجده pending شمرده می‌شود');
+    ok($rep['approved_usable'] === 2, 'دو بخش تأییدشده قابل استفاده است');
+}
 
 // گزارش نباید محتوای بانک دانش را برگرداند
 $json = json_encode($rep, JSON_UNESCAPED_UNICODE);
@@ -340,7 +359,15 @@ foreach (['۱. معرفی کلینیک','۹. ساعات کاری','۱۱. تعر�
 // ══════════════════════════════════════════════════════════════════
 group('۱۳. راهنمای نویسنده بخش نمی‌شود — ویرایشگر باید دقیقاً ۲۰ کارت بدهد');
 
+// فیکسچر: اگر فایل واقعی موجود نیست، قالب ۲۰ بخشی خودمان می‌سازیم تا
+// منطق پارسر (بلوک کد/کامنت و شمارش) مستقل از فایل خصوصی آزموده شود.
 $tplRaw = (string)@file_get_contents(dirname($ROOT, 1) . '/javad-ai-secure/knowledge/clinic.md');
+if (trim($tplRaw) === '') {
+    $tplRaw = "<!--\n## قواعد نوشتن — برای تیم کلینیک\n## عنوان موضوع\n-->\n\n";
+    for ($i = 1; $i <= 20; $i++) {
+        $tplRaw .= '## ' . $i . ". عنوان آزمون\nوضعیت: pending\nمنبع: —\nکلیدواژه: آزمون" . $i . "\n---\n\nمتن آزمون " . $i . "\n\n";
+    }
+}
 $tpl = javad_knowledge_parse($tplRaw);
 ok(count($tpl) === 20, 'قالب بانک دانش دقیقاً ۲۰ بخش دارد (نه ۲۲)');
 ok(!in_array('قواعد نوشتن — برای تیم کلینیک', array_column($tpl, 'title'), true),
@@ -458,13 +485,41 @@ ok(javad_is_crisis($emergencyQ['level']),
 // ══════════════════════════════════════════════════════════════════
 group('۱۶. کیفیت بازیابی — کلیدواژه‌ها واقعاً کار می‌کنند');
 
-// بانک را موقتاً کامل تأیید می‌کنیم تا *کیفیت* بازیابی سنجیده شود،
-// نه وضعیت تأیید. (وضعیت تأیید در بخش ۱۳ آزموده شد.)
-$allApproved = str_replace(
-    ['وضعیت: pending', 'منبع: —'],
-    ['وضعیت: approved', 'منبع: آزمون'],
-    $tplRaw
-);
+// 🔒 تست کیفیت بازیابی نباید به محتوای خصوصی بانک وابسته باشد.
+//    یک فیکسچر ۲۰ بخشی با کلیدواژه‌های مورد انتظار می‌سازیم و کامل تأییدش
+//    می‌کنیم تا *کیفیت* موتور بازیابی مستقل سنجیده شود.
+$fixture = "<!--\n## قواعد نوشتن — برای تیم کلینیک\n-->\n\n";
+$kwFixture = [
+    1 => 'معرفی کلینیک، درباره ما، درباره کلینیک',
+    2 => 'خدمات فردی، روان‌درمانی، درمان افسردگی، درمان اضطراب، وسواس، طرحواره‌درمانی، کوچینگ',
+    3 => 'زوج‌درمانی، مشاوره ازدواج، مشاوره رابطه',
+    4 => 'خانواده‌درمانی، مشاوره کودک، بچه ام',
+    5 => 'CBT، شناختی رفتاری',
+    6 => 'ACT، پذیرش و تعهد',
+    7 => 'جلسه اول، شروع درمان',
+    8 => 'گرفتن نوبت، وقت گرفتن، فرم رزرو',
+    9 => 'ساعات کاری، ساعت کار، جمعه، پنج‌شنبه، روزهای کاری، ساعت مطب',
+    10 => 'آدرس، دسترسی، کرج، نشانی، کجا هستید، پارکینگ',
+    11 => 'تعرفه، هزینه، قیمت، تومان، هزینه جلسه، قیمت جلسه، چند می شود، مبلغ جلسه',
+    12 => 'بیمه، بیمه تکمیلی',
+    13 => 'لغو نوبت، کنسل کردن، تغییر نوبت',
+    14 => 'حریم خصوصی، محرمانه، رازداری',
+    15 => 'تماس، راه تماس، شماره تماس، پیامک، بله',
+    16 => 'دیدگاه دکتر میربلوکی، مدارک، APA، تحصیلات، سکس تراپی، درباره دکتر',
+    17 => 'مقالات، مقاله، تحلیل فیلم',
+    18 => 'جوما، اپلیکیشن، تمرین بین جلسات',
+    19 => 'اورژانس',
+    20 => 'سوالات متداول، نوبت قطعی',
+];
+$faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+$faNum = static function (int $n) use ($faDigits): string {
+    return strtr((string)$n, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+};
+for ($i = 1; $i <= 20; $i++) {
+    $fixture .= '## ' . $faNum($i) . ". بخش آزمون\nوضعیت: approved\nمنبع: آزمون\nکلیدواژه: "
+        . $kwFixture[$i] . "\n---\n\nمتن آزمایشی بخش " . $i . "\n\n";
+}
+$allApproved = $fixture;
 
 $cases = [
     'ساعت کاری چنده؟' => '۹', 'جمعه باز هستید؟' => '۹', 'روزهای کاری' => '۹', 'ساعت مطب' => '۹',
@@ -522,7 +577,8 @@ foreach (['اورژانس بیمارستان کجاست؟', 'شماره تلفن
 $crisisReply = javad_crisis_response('iran');
 ok(str_contains($crisisReply, '۱۲۳'), 'پاسخ بحران شمارهٔ اورژانس اجتماعی ۱۲۳ را دارد');
 ok(str_contains($crisisReply, '۱۴۸۰'), 'پاسخ بحران شمارهٔ صدای مشاور ۱۴۸۰ را دارد');
-ok(!str_contains($crisisReply, '[phone]') && !str_contains($crisisReply, '[شمارهٔ تماس کلینیک]'),
+// شمارهٔ مطب نباید در پاسخ بحران بیاید — با الگوی عمومی، نه عدد واقعی
+ok(!preg_match('/\b09\d{9}\b/u', $crisisReply),
    'پاسخ بحران هرگز شمارهٔ مطب را جای شمارهٔ اورژانس نمی‌دهد');
 
 $total = $PASS + $FAIL;

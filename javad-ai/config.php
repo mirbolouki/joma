@@ -151,3 +151,4 @@ require_once JAVAD_ROOT . '/lib/rate-limit.php';
 require_once JAVAD_ROOT . '/lib/pipeline.php';
 require_once JAVAD_ROOT . '/lib/joma-bridge.php';
 require_once JAVAD_ROOT . '/lib/coexistence.php';
+require_once JAVAD_ROOT . '/lib/online.php';

@@ -45,6 +45,7 @@ $jv = [
     //    پوشهٔ assets. با /../ مرورگر ممکن است آن را نرمال نکند و
     //    درخواست به مسیر اشتباه برود.
     'api'    => javad_api_url(),
+    'status' => rtrim(dirname(javad_api_url()), '/') . '/status.php',
     'maint'  => JAVAD_ACCESS_MODE === 'maintenance',
     'maxlen' => (int)JAVAD_MAX_INPUT_CHARS,
     'name'   => JAVAD_NAME,
@@ -83,7 +84,7 @@ $jvBase = htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8');
 
     <button type="button" class="jw-launcher" aria-label="<?= htmlspecialchars($jv['intro'], ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="jw-panel">
       <img class="jw-launcher-owl" src="<?= $jvBase ?>/owl-poses/avatar.png" alt="" width="40" height="40" decoding="async">
-      <span class="jw-launcher-dot" aria-hidden="true"></span>
+      <span class="jw-launcher-dot" data-jw="online" data-state="unknown" aria-hidden="true"></span>
     </button>
 
   </div>
@@ -146,6 +147,7 @@ $jvBase = htmlspecialchars($jv['base'], ENT_QUOTES, 'UTF-8');
 <script>
 window.JAVAD_UI = {
   endpoint: <?= json_encode($jv['api'], JSON_UNESCAPED_SLASHES) ?>,
+  statusEndpoint: <?= json_encode($jv['status'], JSON_UNESCAPED_SLASHES) ?>,
   csrf: <?= json_encode(javad_csrf_token(), JSON_UNESCAPED_SLASHES) ?>,
   base: <?= json_encode($jv['base'] . '/', JSON_UNESCAPED_SLASHES) ?>,
   avatar: <?= json_encode($jv['base'] . '/owl-poses/avatar.png', JSON_UNESCAPED_SLASHES) ?>,

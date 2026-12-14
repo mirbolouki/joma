@@ -26,3 +26,9 @@ tools/node_modules
 tools/benchmark/results/
 javad-ai/config.local.php
 javad-ai/data/
+
+# ── محتوای محرمانه و بسته‌های نصبی هرگز در مخزن عمومی ──────────────────
+# بانک دانش واقعی کلینیک بیرون از Document Root نگهداری می‌شود.
+javad-ai-secure/knowledge/*.md
+javad-ai-secure/knowledge/*.bak*
+downloads/

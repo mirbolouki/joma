@@ -238,16 +238,51 @@
   pointer-events: none;
 }
 
+/* ── نشانگر آنلاین روی جغد — Overlay روی Wrapper، بدون دست‌زدن به تصویر ──
+   🔒 تصویر جغد (jw-launcher-owl) دست‌نخورده است؛ این فقط یک نقطهٔ
+      کوچک روی گوشهٔ بالایی دکمهٔ شناور است.
+   🔒 سبز فقط در data-state="online"؛ در آفلاین/نامشخص، خنثی یا خاکستری.
+   🔒 prefers-reduced-motion رعایت می‌شود — پالس فقط نرم و کوتاه. */
 .jw-launcher-dot {
   position: absolute;
-  inset-inline-end: 3px;
-  bottom: 3px;
-  width: 12px;
-  height: 12px;
+  top: 7px;
+  inset-inline-end: 7px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--jw-blue);
-  border: 2.5px solid var(--jw-ivory);
-  box-shadow: 0 0 0 3px rgba(30, 79, 122, .12);
+  background: #a8b3c2;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px rgba(14, 34, 51, .07);
+  transition: background .35s ease, box-shadow .35s ease;
+  pointer-events: none;
+}
+
+.jw-launcher-dot[data-state="online"] {
+  background: #3fa86b;
+  box-shadow:
+    0 0 0 1.5px rgba(63, 168, 107, .22),
+    0 2px 6px rgba(63, 168, 107, .35);
+  animation: jw-online-pulse 1.9s var(--jw-ease) 1;
+}
+
+.jw-launcher-dot[data-state="degraded"] {
+  background: #b9b2a4;
+}
+
+.jw-launcher-dot[data-state="offline"] {
+  background: #c2b6ac;
+}
+
+/* پالس نرم و کوتاه — فقط یک بار در شروع display. */
+@keyframes jw-online-pulse {
+  0%   { box-shadow: 0 0 0 1.5px rgba(63, 168, 107, .22), 0 0 0 0 rgba(63, 168, 107, .38); }
+  60%  { box-shadow: 0 0 0 1.5px rgba(63, 168, 107, .22), 0 0 0 8px rgba(63, 168, 107, 0); }
+  100% { box-shadow: 0 0 0 1.5px rgba(63, 168, 107, .22), 0 2px 6px rgba(63, 168, 107, .35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jw-launcher-dot { animation: none !important; transition: none !important; }
+  .jw-launcher-dot[data-state="online"] { animation: none; }
 }
 
 /* ── ۳. پوستهٔ پنل — 🔒 قفل ────────────────────────────────────────── */
