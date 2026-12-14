@@ -239,14 +239,22 @@ function redactor_to_latin(string $s): string
 
 /**
  * પાલایش یک درخواست کامل پیش از ارسال.
- * پیام‌های system و assistant هم پالایش می‌شوند — ممکن است حاوی داده
- * مراجع باشند.
+ * پیام‌های user و assistant پالایش می‌شوند — ممکن است حاوی داده
+ * مراجع باشند. پیام system (پرامپت + متن مرجع بانک دانش) پالایش نمی‌شود.
  */
 function redactor_request(array $request, string $profile = 'strict'): array
 {
     $findings = [];
     $counts = [];
     foreach ($request['messages'] as $i => $m) {
+        // 🔒 پیام system پالایش نمی‌شود: فقط پرامپت سیستم و متن مرجع
+        //    تأییدشدهٔ بانک دانش است و دادهٔ مراجع هرگز وارد آن نمی‌شود.
+        //    پالایشِ آن شمارهٔ تماس تأییدشدهٔ کلینیک (بخش ۱۵) را به
+        //    «[موبایل حذف‌شده]» تبدیل می‌کرد و دستیار هرگز شمارهٔ مطب
+        //    را نمی‌توانست به مراجع بدهد.
+        if ((string)($m['role'] ?? '') === 'system') {
+            continue;
+        }
         $r = redactor((string)$m['content'], $profile);
         $request['messages'][$i]['content'] = $r['text'];
         $findings = array_merge($findings, $r['findings']);
@@ -256,6 +264,9 @@ function redactor_request(array $request, string $profile = 'strict'): array
     }
     // آرگومان‌های ابزار هم می‌توانند داده حساس داشته باشند
     foreach ($request['messages'] as $i => $m) {
+        if ((string)($m['role'] ?? '') === 'system') {
+            continue;
+        }
         if (!empty($m['tool_calls'])) {
             foreach ($m['tool_calls'] as $j => $tc) {
                 if (isset($tc['arguments_raw']) && is_string($tc['arguments_raw'])) {
