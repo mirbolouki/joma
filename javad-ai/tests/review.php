@@ -589,6 +589,8 @@ ok($demo !== '', 'صفحهٔ آزمایش موجود است');
 ok(str_contains($demo, "require __DIR__ . '/ui.php'"), 'رابط واقعی را بار می‌کند');
 ok(!str_contains($demo, 'llm_call'), 'منطق مدل را تکرار نمی‌کند');
 ok(str_contains($demo, 'اطلاعات مطمئنی ندارم'), 'انتظار fail-closed را توضیح می‌دهد');
+ok(!preg_match('/ساعت کاری کلینیک چنده[^\n]*اطلاعات مطمئنی ندارم/u', $demo),
+   'راهنمای آزمایش با وضعیت تأییدشدهٔ ساعات کاری هم‌خوان است');
 ok(str_contains($demo, 'اورژانس'), 'مسیر بحران را در مثال نشان می‌دهد');
 
 $emb = (string)file_get_contents($ROOT . '/embed.php');

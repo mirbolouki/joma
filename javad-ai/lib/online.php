@@ -5,13 +5,14 @@
  * 🔒 این ماژول فقط «آماده بودنِ واقعی Provider اصلی» را می‌سنجد:
  *
  *    Provider اصلی پیکربندی‌شده + کلید + مدل + Gateway آماده
- *        → online   (نقطهٔ سبز)
- *    آخرین تلاش واقعی در ۱۵ دقیقهٔ گذشته شکست خورده
+ *    و آخرین درخواست واقعی (کمتر از ۱۵ دقیقه پیش) با موفقیت پاسخ داده
+ *        → online   (نقطهٔ سبز)  — شواهد واقعی، نه فقط تنظیمات
+ *    آخرین درخواست واقعی ناموفق / جایگزین بوده
  *        → degraded (نقطهٔ خنثی — نه سبز)
  *    Provider خاموش / کلید یا مدل ناقص
  *        → offline  (نقطهٔ خاکستری)
- *    هر تردید دیگر
- *        → unknown
+ *    تنظیمات هست ولی هنوز هیچ درخواست واقعی ثبت نشده
+ *        → unknown  (نقطهٔ خنثی — «صرف آماده بودن تنظیمات» سبز نمی‌شود)
  *
  * ⚠️ Provider جایگزین، «local» و «mock» هرگز online اعلام نمی‌شوند.
  * ⚠️ «صرف باز بودن صفحه» = آنلاین نیست. این تابع وضعیت واقعی سرویس را
@@ -58,16 +59,17 @@ function javad_online_verdict(array $cfg, ?bool $recentLive = null): array
         return ['state' => 'offline', 'label' => 'آفلاین', 'evidence' => 'config'];
     }
 
-    // ۴. شواهد واقعی: اگر آخرین تلاش واقعی شکست خورده، سبز نده
-    if ($recentLive === false) {
-        return ['state' => 'degraded', 'label' => 'نامشخص — آخرین درخواست ناموفق بود', 'evidence' => 'metrics'];
-    }
+    // ۴. 🔒 سبز فقط با شواهد واقعی: آخرین درخواست واقعی باید موفق بوده باشد.
+    //    «تنظیمات کامل است» یا «صفحه باز است» هیچ‌وقت به‌تنهایی سبز نمی‌شود.
     if ($recentLive === true) {
         return ['state' => 'online', 'label' => 'آنلاین', 'evidence' => 'metrics'];
     }
+    if ($recentLive === false) {
+        return ['state' => 'degraded', 'label' => 'نامشخص — آخرین درخواست ناموفق بود', 'evidence' => 'metrics'];
+    }
 
-    // ۵. پیکربندی آماده است و سابقهٔ شکستی هم نیست
-    return ['state' => 'online', 'label' => 'آنلاین', 'evidence' => 'config'];
+    // ۵. پیکربندی آماده است ولی هنوز هیچ درخواست واقعی ثبت نشده
+    return ['state' => 'unknown', 'label' => 'وضعیت نامشخص — هنوز درخواست واقعی ثبت نشده', 'evidence' => 'config'];
 }
 
 /** آخرین تلاش واقعی در ۱۵ دقیقهٔ اخیر — آیا Provider واقعاً جواب داد؟ */
@@ -82,11 +84,16 @@ function javad_online_recent_live(): ?bool
     while (($line = fgets($fh)) !== false) {
         $r = json_decode(trim($line), true);
         if (!is_array($r)) { continue; }
+        // 🔒 فقط تماس‌های واقعی با Provider حساب می‌شوند.
+        //    بحران/مسدود/محلی هیچ شاهدی بر زنده بودن Provider نیستند.
+        $mode = (string)($r['execution_mode'] ?? '');
+        if (in_array($mode, ['crisis_library', 'blocked', ''], true)) { continue; }
+        if (($r['provider'] ?? '') === 'crisis_library') { continue; }
         $ts = strtotime((string)($r['ts'] ?? ''));
         if ($ts === false) { continue; }
-        if ($ts > $lastAt) {
+        if ($ts >= $lastAt) {
             $lastAt = $ts;
-            $lastLive = (($r['execution_mode'] ?? '') === 'live');
+            $lastLive = ($mode === 'live');
         }
     }
     fclose($fh);

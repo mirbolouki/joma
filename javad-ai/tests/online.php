@@ -42,13 +42,20 @@ function ocfg(string $prov, string $key = 'k-12345678', string $model = 'gpt-4o-
 }
 
 // ══════════════════════════════════════════════════════════════════
-group('۱. Provider اصلی آماده → سبز');
+group('۱. Provider اصلی + تنظیمات کامل، ولی بدون شاهد واقعی → نامشخص (نه سبز)');
 
 foreach (['chabokan', 'openai_compatible', 'gemini'] as $prov) {
     $v = javad_online_verdict(ocfg($prov));
-    ok($v['state'] === 'online', 'Provider اصلی «' . $prov . '» + کلید + مدل → online');
+    ok($v['state'] === 'unknown', 'Provider اصلی «' . $prov . '» بدون شاهد واقعی → unknown (نه سبز)');
 }
-ok(javad_online_verdict(ocfg('chabokan'))['label'] === 'آنلاین', 'برچسب فارسی «آنلاین»');
+ok(javad_online_verdict(ocfg('chabokan'))['state'] !== 'online', 'صرف کامل بودن تنظیمات سبز نمی‌کند');
+
+// با شاهد واقعی (آخرین درخواست موفق) → سبز
+foreach (['chabokan', 'openai_compatible', 'gemini'] as $prov) {
+    $v = javad_online_verdict(ocfg($prov), true);
+    ok($v['state'] === 'online', 'Provider اصلی «' . $prov . '» + آخرین درخواست موفق → online');
+}
+ok(javad_online_verdict(ocfg('chabokan'), true)['label'] === 'آنلاین', 'برچسب فارسی «آنلاین»');
 
 // ══════════════════════════════════════════════════════════════════
 group('۲. fallback / local / mock هرگز سبز نمی‌شوند');
@@ -71,7 +78,26 @@ $v = javad_online_verdict(ocfg('chabokan', '   ', 'gpt-4o-mini'));
 ok($v['state'] === 'offline', 'کلید فقط دارای فاصله → offline');
 
 // ══════════════════════════════════════════════════════════════════
-group('۴. سابقهٔ شکست واقعی → سبز نمی‌دهد');
+group('۴. سابقهٔ شکست واقعی → سبز نمی‌دهد؛ و مسیر خواندن متریک');
+
+// متریک واقعی: بحران/مسدود شاهد زنده بودن Provider نیست
+$tmpDir = sys_get_temp_dir() . '/jv-online-' . bin2hex(random_bytes(4));
+@mkdir($tmpDir, 0775, true);
+$metricFile = $tmpDir . '/metrics-' . date('Y-m') . '.jsonl';
+file_put_contents($metricFile, json_encode(['ts' => date('c'), 'execution_mode' => 'crisis_library', 'provider' => 'crisis_library']) . "\n");
+$GLOBALS['__jv_metric_dir'] = $tmpDir;
+ok(!jac_recent_live_from($metricFile), 'رکورد بحران «شاهد زنده بودن Provider» نیست');
+
+file_put_contents($metricFile, json_encode(['ts' => date('c'), 'execution_mode' => 'live', 'provider' => 'chabokan']) . "\n", FILE_APPEND);
+ok(jac_recent_live_from($metricFile) === true, 'رکورد live واقعی → شاهد موفق');
+
+file_put_contents($metricFile, json_encode(['ts' => date('c'), 'execution_mode' => 'fallback', 'provider' => 'local']) . "\n", FILE_APPEND);
+ok(jac_recent_live_from($metricFile) === false, 'آخرین رکورد fallback → شاهد ناموفق');
+
+file_put_contents($metricFile, json_encode(['ts' => date('c', time() - 3600), 'execution_mode' => 'live', 'provider' => 'chabokan']) . "\n");
+ok(jac_recent_live_from($metricFile) === null, 'رکورد قدیمی‌تر از ۱۵ دقیقه → نامعلوم');
+
+@unlink($metricFile); @rmdir($tmpDir);
 
 $v = javad_online_verdict(ocfg('chabokan'), false);
 ok($v['state'] === 'degraded', 'آخرین تلاش واقعی ناموفق → degraded (نه online)');
@@ -79,6 +105,29 @@ ok($v['state'] !== 'online', 'degraded سبز نیست');
 
 $v = javad_online_verdict(ocfg('chabokan'), true);
 ok($v['state'] === 'online', 'آخرین تلاش واقعی موفق → online');
+
+/** استخراج منطق خواندن متریک برای آزمون فایل ساختگی (همان کد واقعی). */
+function jac_recent_live_from(string $file): ?bool
+{
+    if (!is_file($file)) { return null; }
+    $fh = @fopen($file, 'r');
+    if (!$fh) { return null; }
+    $lastLive = null; $lastAt = 0;
+    while (($line = fgets($fh)) !== false) {
+        $r = json_decode(trim($line), true);
+        if (!is_array($r)) { continue; }
+        $mode = (string)($r['execution_mode'] ?? '');
+        if (in_array($mode, ['crisis_library', 'blocked', ''], true)) { continue; }
+        if (($r['provider'] ?? '') === 'crisis_library') { continue; }
+        $ts = strtotime((string)($r['ts'] ?? ''));
+        if ($ts === false) { continue; }
+        if ($ts >= $lastAt) { $lastAt = $ts; $lastLive = ($mode === 'live'); }
+    }
+    fclose($fh);
+    if ($lastLive === null) { return null; }
+    if ((time() - $lastAt) > 900) { return null; }
+    return $lastLive;
+}
 
 // ══════════════════════════════════════════════════════════════════
 group('۵. هیچ داده حساسی در پاسخ نیست');
