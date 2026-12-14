@@ -110,9 +110,50 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  /* پیوندهای موجود در پاسخ بات قابل کلیک شوند — بدون تزریق HTML (ضد XSS) */
+  function linkify(node, text) {
+    var re = /((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
+    var last = 0;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) {
+        node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      }
+      var url = m[0];
+      var trail = '';
+      while (/[.,،;:!?؟]$/.test(url)) {
+        trail = url.slice(-1) + trail;
+        url = url.slice(0, -1);
+      }
+      var prev = m.index > 0 ? text.charAt(m.index - 1) : '';
+      if (prev === '@' || url.length < 6 || url.indexOf('.') < 1) {
+        node.appendChild(document.createTextNode(m[0]));
+      } else {
+        var a = el('a', null, url);
+        a.href = /^https?:\/\//i.test(url) ? url : 'https:' + '//' + url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.color = 'inherit';
+        a.style.textDecoration = 'underline';
+        a.style.wordBreak = 'break-all';
+        node.appendChild(a);
+        if (trail) { node.appendChild(document.createTextNode(trail)); }
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) {
+      node.appendChild(document.createTextNode(text.slice(last)));
+    }
+  }
+
   function addMsg(kind, text) {
     var map = { bot: 'bot', user: 'user', note: 'note', err: 'err', crisis: 'crisis' };
-    var n = el('div', 'jvowl-msg jvowl-msg--' + (map[kind] || 'bot'), text);
+    var n = el('div', 'jvowl-msg jvowl-msg--' + (map[kind] || 'bot'));
+    if (kind === 'bot' || kind === 'crisis') {
+      linkify(n, String(text));
+    } else if (text !== undefined) {
+      n.textContent = text;
+    }
     log.appendChild(n);
     scrollDown();
     return n;

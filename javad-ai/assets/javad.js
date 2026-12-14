@@ -64,16 +64,47 @@
     if (input) { input.disabled = on; }
   }
 
-  /* **پررنگ** به <b> — با textContent، پس HTML تزریق نمی‌شود */
+  /* **پررنگ** به <b> و پیوند URL به <a> — همه با textContent، پس HTML تزریق نمی‌شود.
+     مراجع باید بتوانند روی لینک‌های پاسخ (فرم نوبت، بله و…) کلیک کنند. */
   function inline(node, str) {
-    String(str).split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
-      if (!part) { return; }
-      if (/^\*\*[^*]+\*\*$/.test(part)) {
+    str = String(str);
+    var re = /(\*\*[^*]+\*\*)|((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
+    var last = 0;
+    var m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) {
+        node.appendChild(document.createTextNode(str.slice(last, m.index)));
+      }
+      var part = m[0];
+      if (m[1]) {
         node.appendChild(el('b', null, part.slice(2, -2)));
       } else {
-        node.appendChild(document.createTextNode(part));
+        var url = part;
+        var trail = '';
+        while (/[.,،;:!?؟]$/.test(url)) {
+          trail = url.slice(-1) + trail;
+          url = url.slice(0, -1);
+        }
+        var prev = m.index > 0 ? str.charAt(m.index - 1) : '';
+        if (prev === '@' || url.length < 6 || url.indexOf('.') < 1) {
+          node.appendChild(document.createTextNode(part));
+        } else {
+          var a = el('a', null, url);
+          a.href = /^https?:\/\//i.test(url) ? url : 'https:' + '//' + url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.style.color = 'inherit';
+          a.style.textDecoration = 'underline';
+          a.style.wordBreak = 'break-all';
+          node.appendChild(a);
+          if (trail) { node.appendChild(document.createTextNode(trail)); }
+        }
       }
-    });
+      last = m.index + part.length;
+    }
+    if (last < str.length) {
+      node.appendChild(document.createTextNode(str.slice(last)));
+    }
   }
 
   function isBullet(line) {
