@@ -1,0 +1,84 @@
+# Javad AI — به‌روزرسانی یک‌کلیکی از cPanel → Terminal
+# این بلوک را کامل کپی کن، در Terminal بچسبان و Enter بزن.
+# ابتدا فقط «بررسی» انجام می‌شود؛ نوشتن فقط بعد از تایپ yes.
+
+bash -c '
+set -u
+MY="$HOME/my"; SRC="$MY/JAVAD-AI-MY"
+BK="$HOME/backup-javad-update-$(date +%Y%m%d-%H%M%S)"
+[ -d "$SRC/javad-ai" ] || { echo "ERROR: temp folder not found: $SRC"; exit 1; }
+cd "$SRC" || exit 1
+echo "== 1) verify source package =="
+sha256sum -c --quiet <<"SIGS" || { echo "STOP: source folder is not the new package"; exit 1; }
+73209865efd9717795bb4a50a8823dacea054feedd490042764d47b37c61bc7b  javad-ai/api/chat.php
+a74cff7c19b5c36e8c8715452b258a88dc0bd5858a03c4f3dce19e26e6d3a672  javad-ai/api/status.php
+d31db89a6e95efca949c39b23cd65b5e1bf90a78ab5c3b9d2914c8a63fab129e  javad-ai/assets/javad.js
+3d41b7ce69ff8a59ffbc42c55a281cc83ef97187ec74c909b887260ac8deb6d4  javad-ai/install.php
+d25f146e7dacdabdb5c520a735306f43f4cc8037778f50427cdb1243d5155505  javad-ai/lib/knowledge.php
+d40a1464b5492c6fdd858daa53675a701708a50c0559d4cc5e5fa07c25199d42  javad-ai/lib/online.php
+SIGS
+echo "OK: source package matches."
+LIST="$(find . -type f | sed "s|^\./||" | grep -v "^README.txt$" | sort)"
+
+cd "$MY" || exit 1
+NEW=""; CHG=""; SAME=0; SKIP=0
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  case "$rel" in
+    javad-ai/config.local.php|javad-ai/data/*|javad-ai-secure/knowledge/clinic.md|*.bak-*|javad-ai/javad-safe-update.php) SKIP=$((SKIP+1)); continue;;
+  esac
+  if [ ! -f "$SRC/$rel" ]; then echo "MISSING in source: $rel"; continue; fi
+  if [ ! -f "$rel" ]; then NEW="$NEW$rel\n"; continue; fi
+  if cmp -s "$SRC/$rel" "$rel"; then SAME=$((SAME+1)); else CHG="$CHG$rel\n"; fi
+done <<< "$LIST"
+
+echo "== 2) DRY RUN - nothing changed yet =="
+echo "New files: $(printf "$NEW" | grep -c .)"
+printf "$NEW" | grep . | sed "s/^/  + /"
+echo "Replace files: $(printf "$CHG" | grep -c .)"
+printf "$CHG" | grep . | sed "s/^/  ~ /"
+echo "Already identical: $SAME"
+echo "Files left untouched by rule (settings/data/bank): $SKIP"
+
+echo "== 3) confirm =="
+printf "Type yes and press Enter to apply: "
+read -r ANS || true
+case "${ANS:-}" in yes|YES|بله) ;; *) echo "CANCELLED - nothing changed."; exit 0;; esac
+
+G="$MY/javad-ai/config.local.php $MY/javad-ai/data/install.key $MY/javad-ai-secure/knowledge/clinic.md"
+BEFORE="$(for f in $G; do [ -f "$f" ] && sha256sum "$f"; done)"
+mkdir -p "$BK/files" || exit 1
+printf "$CHG" | grep . > "$BK/replaced-list.txt" || true
+printf "$NEW" | grep . > "$BK/new-list.txt" || true
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  mkdir -p "$BK/files/$(dirname "$rel")" && cp -p "$rel" "$BK/files/$rel" || { echo "STOP: backup failed for $rel"; exit 1; }
+done < "$BK/replaced-list.txt"
+echo "Backup saved outside web root: $BK"
+
+FAIL=0
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  mkdir -p "$(dirname "$rel")" || { FAIL=$((FAIL+1)); echo "FAIL $rel"; continue; }
+  cp "$SRC/$rel" "$rel.tmp-update" && mv -f "$rel.tmp-update" "$rel" || { FAIL=$((FAIL+1)); echo "FAIL $rel"; rm -f "$rel.tmp-update"; continue; }
+  cmp -s "$SRC/$rel" "$rel" || { FAIL=$((FAIL+1)); echo "FAIL verify $rel"; }
+done <<< "$(printf "$NEW$CHG")"
+
+AFTER="$(for f in $G; do [ -f "$f" ] && sha256sum "$f"; done)"
+echo "== 4) result =="
+[ "$FAIL" = "0" ] && echo "All files written and verified." || echo "PROBLEM: $FAIL file(s) failed - run rollback."
+[ "$BEFORE" = "$AFTER" ] && echo "PROTECTED FILES: unchanged (OK)" || echo "PROTECTED FILES: CHANGED - run rollback now!"
+{
+  echo "#!/bin/bash"; echo "set -e"; echo "MY=\"$MY\"; BK=\"$BK\""
+  echo "cd \"\$MY\""
+  echo "while read -r f; do [ -n \"\$f\" ] && rm -f \"\$f\"; done < \"\$BK/new-list.txt\""
+  echo "cd \"\$BK/files\" && find . -type f | while read -r f; do mkdir -p \"\$MY/\$(dirname \"\$f\")\" && cp -p \"\$f\" \"\$MY/\$f\"; done"
+  echo "echo ROLLBACK-DONE"
+} > "$BK/rollback.sh"; chmod +x "$BK/rollback.sh"
+echo "Rollback: bash $BK/rollback.sh"
+
+echo "== 5) health =="
+command -v curl >/dev/null 2>&1 && echo "home page HTTP: $(curl -s -o /dev/null -w "%{http_code}" https://my.mirbolouki.com/ || true)"
+command -v php >/dev/null 2>&1 && for f in $(printf "$NEW$CHG" | grep "php$"); do php -l "$f" >/dev/null 2>&1 || echo "PHP SYNTAX PROBLEM: $f"; done
+echo "DONE. Refresh the site with Ctrl+F5."
+'
