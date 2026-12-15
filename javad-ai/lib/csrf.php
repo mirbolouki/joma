@@ -42,6 +42,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/cors.php';
+
 /** کلید امضای توکن — از رمز نصب، هرگز چاپ نمی‌شود. */
 function javad_csrf_secret(): string
 {
@@ -109,6 +111,9 @@ function javad_same_origin_hint(): bool
     $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
     if ($origin === '') {
         return true;   // مرورگرهای قدیمی یا درخواست same-origin بدون هدر
+    }
+    if (javad_origin_allowed($origin)) {
+        return true;   // دامنهٔ مجاز سایت اصلی (embed) — لیست در lib/cors.php
     }
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
     if ($host === '') {

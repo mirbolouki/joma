@@ -62,13 +62,15 @@ function javad_current_user(): ?array
 /** شناسه ناشناس پایدار برای محدودیت نرخ کاربران مهمان. */
 function javad_anon_id(): string
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        if (empty($_SESSION['javad_anon'])) {
-            $_SESSION['javad_anon'] = 'anon-' . bin2hex(random_bytes(8));
-        }
-        return (string)$_SESSION['javad_anon'];
-    }
-    return 'anon-' . substr(hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . ($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 16);
+    // 🔒 شناسه مهمان باید «بین درخواست‌ها پایدار» بماند تا سقف روزانه
+    //    اعمال شود — حتی وقتی مرورگر کوکی نشست نمی‌فرستد (ویجتِ
+    //    embed از سایت اصلی) یا نشستِ سرور قابل‌نوشتن نباشد.
+    //    بر اساس IP + مرورگر؛ بدون ذخیره در نشست.
+    return 'anon-' . substr(
+        hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+        0,
+        16
+    );
 }
 
 /** شناسه کاربر برای محدودیت نرخ. */

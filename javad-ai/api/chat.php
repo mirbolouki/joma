@@ -25,6 +25,12 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('X-Frame-Options: SAMEORIGIN');
 
+// 🔗 embed از سایت اصلی (دامنهٔ دیگر): پاسخ به پرس‌وجوی مرورگر و
+//    صدور مجوز فقط برای دامنه‌های مجاز — قبل از بررسی «فقط POST».
+require_once __DIR__ . '/../lib/cors.php';
+javad_cors_preflight();
+javad_cors_send();
+
 /** پاسخ JSON و خروج. */
 function javad_json(array $payload, int $status = 200): void
 {

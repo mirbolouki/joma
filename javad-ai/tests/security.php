@@ -210,7 +210,27 @@ $_SERVER['HTTP_ORIGIN'] = 'https://my.mirbolouki.com';
 ok(javad_same_origin_hint() === true, 'درخواست همین دامنه پذیرفته می‌شود');
 $_SERVER['HTTP_ORIGIN'] = 'https://evil.example.org';
 ok(javad_same_origin_hint() === false, 'درخواست دامنهٔ دیگر رد می‌شود');
+$_SERVER['HTTP_ORIGIN'] = 'https://mirbolouki.com';
+ok(javad_same_origin_hint() === true, 'دامنهٔ سایت اصلی (مجاز) پذیرفته می‌شود');
+ok(javad_origin_allowed('https://mirbolouki.com') === true, 'لیست مجاز شامل سایت اصلی است');
+ok(javad_origin_allowed('https://www.mirbolouki.com') === true, 'پیشوند www سایت اصلی مجاز است');
+ok(javad_origin_allowed('https://evil.example.org') === false, 'دامنهٔ غیرمجاز در لیست نیست');
+ok(javad_origin_allowed('https://mirbolouki.com.evil.org') === false, 'دامنهٔ جعلی با پسوند مشابه رد می‌شود');
+ok(javad_origin_allowed('') === false, '-Origin خالی مجاز نیست');
 unset($_SERVER['HTTP_ORIGIN']);
+
+// ── شناسهٔ مهمان پایدار (سقف روزانه بدون نشست) ─────────────────────
+$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+$_SERVER['HTTP_USER_AGENT'] = 'javad-test';
+$anonA = javad_anon_id();
+$anonB = javad_anon_id();
+ok($anonA === $anonB && str_starts_with($anonA, 'anon-'), 'شناسهٔ مهمان بین درخواست‌ها پایدار است');
+$_SERVER['HTTP_USER_AGENT'] = 'another-browser';
+ok(javad_anon_id() !== $anonA, 'با مرورگر دیگر شناسه فرق می‌کند');
+$_SERVER['REMOTE_ADDR'] = '10.0.0.2';
+ok(javad_anon_id() !== $anonA, 'با IP دیگر شناسه فرق می‌کند');
+$_SERVER['HTTP_USER_AGENT'] = 'javad-test';
+$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
 // کلید امضا هرگز چاپ نمی‌شود
 $src = (string)file_get_contents(dirname(__DIR__) . '/lib/csrf.php');

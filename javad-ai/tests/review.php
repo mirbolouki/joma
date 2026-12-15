@@ -616,6 +616,20 @@ ok(str_contains($chat, 'javad_same_origin_hint()'), 'همین‌دامنه بو�
 ok(substr_count($chat, '@session_start(') === 0,
    'خود endpoint نشست را مستقیم شروع نمی‌کند (فقط تابع مشترک)');
 
+// ── ارتباط بین دامنه‌ها (embed روی سایت اصلی) ────────────────────────
+$corsSrc = (string)file_get_contents($ROOT . '/lib/cors.php');
+ok($corsSrc !== '', 'ماژول مجوز دو دامنه موجود است');
+ok(str_contains($corsSrc, 'https://mirbolouki.com'), 'سایت اصلی در لیست مجاز پیش‌فرض است');
+ok(str_contains($corsSrc, 'hash_equals'), 'مقایسهٔ دامنه‌ها ضد زمان‌سنجی است');
+ok(str_contains($chat, 'javad_cors_preflight()'), 'chat پرس‌وجوی پیش‌فرستادهٔ مرورگر را پاسخ می‌دهد');
+ok(str_contains($chat, 'javad_cors_send()'), 'chat هدر مجوز را فقط برای دامنهٔ مجاز می‌فرستد');
+$stSrc = (string)file_get_contents($ROOT . '/api/status.php');
+ok(str_contains($stSrc, 'javad_cors_preflight()'), 'status پرس‌وجوی مرورگر را پاسخ می‌دهد');
+ok(str_contains($stSrc, 'javad_cors_send()'), 'status هدر مجوز می‌فرستد');
+ok(str_contains($emb, 'JAVAD_ASSET_BASE'), 'embed مسیرهای دارایی را مطلق می‌سازد');
+ok(str_contains($emb, 'javad_api_url()'), 'embed آدرس endpoint را بدون /../ می‌سازد');
+ok(!str_contains($emb, "'/../api/chat.php'"), 'embed دیگر endpoint نسبی با /../ نمی‌سازد');
+
 $ab = (string)file_get_contents($ROOT . '/lib/auth-bridge.php');
 ok(str_contains($ab, 'function javad_session_start'), 'تابع مشترک شروع نشست هست');
 ok(str_contains($ab, "'samesite' => 'Lax'"), 'کوکی SameSite دارد');

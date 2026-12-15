@@ -23,6 +23,24 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/config.php';
 
+// 🔗 بارگذاری روی دامنهٔ دیگر (سایت اصلی): همهٔ مسیرها باید «مطلق»
+//    باشند تا مرورگر فایل‌ها را از همین سرور بخواهد، نه از سایت اصلی.
+//    در محیط بدون HTTP_HOST (آزمون‌ها) رفتار قبلی (نسبی) حفظ می‌شود.
+if (isset($_SERVER['HTTP_HOST'], $_SERVER['SCRIPT_NAME'])
+    && (string)$_SERVER['HTTP_HOST'] !== ''
+    && (string)$_SERVER['SCRIPT_NAME'] !== ''
+) {
+    $jvScheme = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')) ? 'https' : 'http';
+    $jvDir = str_replace('\\', '/', dirname((string)$_SERVER['SCRIPT_NAME']));
+    if ($jvDir === '/' || $jvDir === '.' || $jvDir === '') {
+        $jvDir = '';
+    }
+    if (!defined('JAVAD_ASSET_BASE')) {
+        define('JAVAD_ASSET_BASE', $jvScheme . '://' . $_SERVER['HTTP_HOST'] . $jvDir . '/assets');
+    }
+}
+
 if (!JAVAD_ENABLED) {
     header('Content-Type: application/javascript; charset=utf-8');
     header('Cache-Control: public, max-age=60');
@@ -56,7 +74,7 @@ require __DIR__ . '/ui.php';
 $html = (string)ob_get_clean();
 
 $cfg = [
-    'endpoint' => $jv['base'] . '/../api/chat.php',
+    'endpoint' => javad_api_url(),
     'base'     => $jv['base'] . '/',
     'avatar'   => $jv['base'] . '/owl-poses/avatar.png',
     'csrf'     => javad_csrf_token(),

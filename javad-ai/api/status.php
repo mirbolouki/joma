@@ -32,6 +32,11 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('X-Frame-Options: SAMEORIGIN');
 
+// 🔗 نشانگر آنلاین از سایت اصلی (دامنهٔ دیگر) — همان مجوز chat.php.
+require_once __DIR__ . '/../lib/cors.php';
+javad_cors_preflight();
+javad_cors_send();
+
 function jst_json(array $payload, int $status = 200): void
 {
     http_response_code($status);
