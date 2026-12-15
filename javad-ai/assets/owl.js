@@ -112,12 +112,38 @@
 
   /* پیوندهای موجود در پاسخ بات قابل کلیک شوند — بدون تزریق HTML (ضد XSS) */
   function linkify(node, text) {
-    var re = /((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
+    var re = /(\[[^\]\n]+\]\([^)\s]+\))|((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
     var last = 0;
     var m;
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) {
         node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      }
+      if (m[1]) {
+        var mdPart = m[0];
+        var mm = /^\[([^\]\n]+)\]\(([^)\s]+)\)$/.exec(mdPart);
+        var lText = mm ? mm[1] : '';
+        var lRaw = mm ? mm[2] : '';
+        var lHref = '';
+        if (/^https?:\/\//i.test(lRaw)) {
+          lHref = lRaw;
+        } else if (/^(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(lRaw)) {
+          lHref = 'https:' + '//' + lRaw;
+        }
+        if (lText && lHref) {
+          var la = el('a', null, lText);
+          la.href = lHref;
+          la.target = '_blank';
+          la.rel = 'noopener noreferrer';
+          la.style.color = 'inherit';
+          la.style.textDecoration = 'underline';
+          la.style.wordBreak = 'break-all';
+          node.appendChild(la);
+        } else {
+          node.appendChild(document.createTextNode(mdPart));
+        }
+        last = m.index + mdPart.length;
+        continue;
       }
       var url = m[0];
       var trail = '';

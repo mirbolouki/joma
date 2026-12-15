@@ -68,7 +68,7 @@
      مراجع باید بتوانند روی لینک‌های پاسخ (فرم نوبت، بله و…) کلیک کنند. */
   function inline(node, str) {
     str = String(str);
-    var re = /(\*\*[^*]+\*\*)|((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
+    var re = /(\*\*[^*]+\*\*)|(\[[^\]\n]+\]\([^)\s]+\))|((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()«»"'،؛:]*)?)/gi;
     var last = 0;
     var m;
     while ((m = re.exec(str)) !== null) {
@@ -78,6 +78,28 @@
       var part = m[0];
       if (m[1]) {
         node.appendChild(el('b', null, part.slice(2, -2)));
+      } else if (m[2]) {
+        var mm = /^\[([^\]\n]+)\]\(([^)\s]+)\)$/.exec(part);
+        var lText = mm ? mm[1] : '';
+        var lRaw = mm ? mm[2] : '';
+        var lHref = '';
+        if (/^https?:\/\//i.test(lRaw)) {
+          lHref = lRaw;
+        } else if (/^(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(lRaw)) {
+          lHref = 'https:' + '//' + lRaw;
+        }
+        if (lText && lHref) {
+          var la = el('a', null, lText);
+          la.href = lHref;
+          la.target = '_blank';
+          la.rel = 'noopener noreferrer';
+          la.style.color = 'inherit';
+          la.style.textDecoration = 'underline';
+          la.style.wordBreak = 'break-all';
+          node.appendChild(la);
+        } else {
+          node.appendChild(document.createTextNode(part));
+        }
       } else {
         var url = part;
         var trail = '';
