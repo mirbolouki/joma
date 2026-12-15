@@ -31,12 +31,20 @@ function javad_handle_message(string $message, array $sessionHistory = []): arra
     // ── ۱. احراز هویت و کنترل دسترسی
     $access = javad_check_access();
     if (!$access['allowed']) {
-        $msg = match ($access['reason']) {
-            'disabled' => 'دستیار موقتاً غیرفعال است.',
-            'maintenance' => 'دستیار در حال به‌روزرسانی است. لطفاً بعداً تلاش کنید.',
-            'login_required' => 'برای استفاده از دستیار، ابتدا وارد حساب خود شوید.',
-            default => 'دسترسی مجاز نیست.',
-        };
+        switch ($access['reason']) {
+            case 'disabled':
+                $msg = 'دستیار موقتاً غیرفعال است.';
+                break;
+            case 'maintenance':
+                $msg = 'دستیار در حال به‌روزرسانی است. لطفاً بعداً تلاش کنید.';
+                break;
+            case 'login_required':
+                $msg = 'برای استفاده از دستیار، ابتدا وارد حساب خود شوید.';
+                break;
+            default:
+                $msg = 'دسترسی مجاز نیست.';
+                break;
+        }
         return ['ok' => false, 'reply' => $msg, 'risk' => '', 'execution_mode' => 'blocked', 'error' => $access['reason']];
     }
 

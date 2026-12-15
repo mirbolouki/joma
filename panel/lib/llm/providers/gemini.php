@@ -42,11 +42,13 @@ function llm_provider_gemini(array $req, array $cfg): array
         $bodyArr['system_instruction'] = ['parts' => [['text' => $system]]];
     }
     if (!empty($req['tools'])) {
-        $bodyArr['tools'] = [['functionDeclarations' => array_map(static fn($t) => [
-            'name' => (string)$t['name'],
-            'description' => (string)($t['description'] ?? ''),
-            'parameters' => $t['parameters'] ?? ['type' => 'object', 'properties' => new stdClass()],
-        ], $req['tools'])]];
+        $bodyArr['tools'] = [['functionDeclarations' => array_map(static function ($t) {
+            return [
+                'name' => (string)$t['name'],
+                'description' => (string)($t['description'] ?? ''),
+                'parameters' => $t['parameters'] ?? ['type' => 'object', 'properties' => new stdClass()],
+            ];
+        }, $req['tools'])]];
     }
 
     $url = $base . '/models/' . rawurlencode($model) . ':generateContent?key=' . urlencode($key);

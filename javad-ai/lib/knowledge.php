@@ -356,7 +356,7 @@ function javad_knowledge_parse(?string $raw = null): array
         }
         if (preg_match('/^کلیدواژه\s*:\s*(.+?)\s*$/u', $line, $m) === 1) {
             $kw = preg_split('/[،,]/u', $m[1]) ?: [];
-            $cur['keywords'] = array_values(array_filter(array_map('trim', $kw), static fn($x) => $x !== ''));
+            $cur['keywords'] = array_values(array_filter(array_map('trim', $kw), static function ($x) { return $x !== ''; }));
             continue;
         }
 
@@ -518,7 +518,7 @@ function javad_knowledge_retrieve_from_string(?string $raw, string $question, in
         return ['found' => false, 'sections' => [], 'reason' => $reason];
     }
 
-    usort($scored, static fn($a, $b) => $b['score'] <=> $a['score']);
+    usort($scored, static function ($a, $b) { return $b['score'] <=> $a['score']; });
     $scored = array_slice($scored, 0, max(1, $maxSections));
 
     // محدودیت حجم — از باارزش‌ترین بخش شروع می‌کنیم

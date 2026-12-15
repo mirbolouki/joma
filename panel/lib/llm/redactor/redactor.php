@@ -121,7 +121,7 @@ function redactor_classify_digits(string $raw): ?string
     }
 
     // موبایل ایران: 11 رقم، شروع 09
-    if ($len === 11 && str_starts_with($latin, '09')) {
+    if ($len === 11 && substr($latin, 0, 2) === '09') {
         return 'mobile';
     }
     // کارت بانکی: 16 رقم
@@ -133,13 +133,13 @@ function redactor_classify_digits(string $raw): ?string
         if (preg_match('/^(\d)\1{9}$/', $latin)) {
             return null; // عدد تکراری — احتمالاً شناسه نیست
         }
-        if (str_starts_with($latin, '0')) {
+        if (substr($latin, 0, 1) === '0') {
             return 'national_id';
         }
         return 'postal'; // عدد ۱۰ رقمی بدون صفر ابتدایی → کد پستی احتمالی
     }
     // تلفن ثابت/شماره با کد شهر: 10-12 رقم با صفر ابتدایی
-    if ($len >= 10 && $len <= 12 && str_starts_with($latin, '0')) {
+    if ($len >= 10 && $len <= 12 && substr($latin, 0, 1) === '0') {
         return 'landline';
     }
     // شماره گروه‌بندی‌شده کوتاه‌تر (مثل 88776655 = 8 رقم)

@@ -98,16 +98,18 @@ function llm_to_openai_messages(array $messages): array
             $item['tool_call_id'] = (string)$m['tool_call_id'];
         }
         if ($role === 'assistant' && !empty($m['tool_calls'])) {
-            $item['tool_calls'] = array_map(static fn($tc) => [
-                'id' => (string)($tc['id'] ?? ''),
-                'type' => 'function',
-                'function' => [
-                    'name' => (string)($tc['name'] ?? ''),
-                    'arguments' => is_string($tc['arguments_raw'] ?? null)
-                        ? $tc['arguments_raw']
-                        : json_encode($tc['arguments'] ?? [], JSON_UNESCAPED_UNICODE),
-                ],
-            ], (array)$m['tool_calls']);
+            $item['tool_calls'] = array_map(static function ($tc) {
+                return [
+                    'id' => (string)($tc['id'] ?? ''),
+                    'type' => 'function',
+                    'function' => [
+                        'name' => (string)($tc['name'] ?? ''),
+                        'arguments' => is_string($tc['arguments_raw'] ?? null)
+                            ? $tc['arguments_raw']
+                            : json_encode($tc['arguments'] ?? [], JSON_UNESCAPED_UNICODE),
+                    ],
+                ];
+            }, (array)$m['tool_calls']);
         }
         $out[] = $item;
     }
@@ -117,14 +119,16 @@ function llm_to_openai_messages(array $messages): array
 /** ترجمه ابزارهای داخلی به قالب OpenAI. */
 function llm_tools_to_openai(array $tools): array
 {
-    return array_map(static fn($t) => [
-        'type' => 'function',
-        'function' => [
-            'name' => (string)$t['name'],
-            'description' => (string)($t['description'] ?? ''),
-            'parameters' => $t['parameters'] ?? ['type' => 'object', 'properties' => new stdClass()],
-        ],
-    ], $tools);
+    return array_map(static function ($t) {
+        return [
+            'type' => 'function',
+            'function' => [
+                'name' => (string)$t['name'],
+                'description' => (string)($t['description'] ?? ''),
+                'parameters' => $t['parameters'] ?? ['type' => 'object', 'properties' => new stdClass()],
+            ],
+        ];
+    }, $tools);
 }
 
 /** نگاشت کد HTTP به کد خطای داخلی. */
@@ -136,14 +140,26 @@ function llm_map_http_error(int $status, string $netError = ''): string
         }
         return 'network';
     }
-    return match (true) {
-        $status === 401, $status === 403 => 'auth',
-        $status === 402 => 'quota',
-        $status === 404 => 'model_unavailable',
-        $status === 408 => 'timeout',
-        $status === 429 => 'rate_limit',
-        $status >= 500 => 'server_error',
-        $status >= 400 => 'bad_request',
-        default => 'invalid_response',
-    };
+    if ($status === 401 || $status === 403) {
+        return 'auth';
+    }
+    if ($status === 402) {
+        return 'quota';
+    }
+    if ($status === 404) {
+        return 'model_unavailable';
+    }
+    if ($status === 408) {
+        return 'timeout';
+    }
+    if ($status === 429) {
+        return 'rate_limit';
+    }
+    if ($status >= 500) {
+        return 'server_error';
+    }
+    if ($status >= 400) {
+        return 'bad_request';
+    }
+    return 'invalid_response';
 }

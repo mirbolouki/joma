@@ -49,7 +49,7 @@ $jvBottom = 20 + $jvLift;
 <?php endif; ?>
 <?php if ($jvHide !== []): ?>
   /* پنهان‌سازی انتخابی ویجت قدیمی — فقط در صفحاتی که این ماژول بار شده */
-  <?= implode(",\n  ", array_map(static fn($x) => htmlspecialchars($x, ENT_QUOTES, 'UTF-8'), $jvHide)) ?> { display: none !important; }
+  <?= implode(",\n  ", array_map(static function ($x) { return htmlspecialchars($x, ENT_QUOTES, 'UTF-8'); }, $jvHide)) ?> { display: none !important; }
 <?php endif; ?>
 </style>
 

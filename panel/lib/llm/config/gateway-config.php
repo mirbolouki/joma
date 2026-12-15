@@ -28,19 +28,26 @@ declare(strict_types=1);
  */
 function llm_config(): array
 {
-    $env = static fn(string $k, string $d = ''): string => (string)(getenv($k) ?: $d);
+    $env = static function (string $k, string $d = ''): string { return (string)(getenv($k) ?: $d); };
 
     // ── نگاشت سازگاری: JOMA_AI_MODE قدیمی → نام Provider جدید
     $legacyMode = defined('JOMA_AI_MODE') ? (string)JOMA_AI_MODE : $env('JOMA_AI_MODE', 'offline');
     // اولویت: ثابت تعریف‌شده در config.php ← متغیر محیطی
     $provider = defined('JOMA_LLM_PROVIDER') ? (string)JOMA_LLM_PROVIDER : $env('JOMA_LLM_PROVIDER', '');
     if ($provider === '') {
-        $provider = match ($legacyMode) {
-            'offline' => 'offline',       // موتور محلی — هیچ Provider لازم نیست
-            'gemini' => 'gemini',
-            'openai', 'custom' => 'openai_compatible',
-            default => 'offline',
-        };
+        switch ($legacyMode) {
+            case 'gemini':
+                $provider = 'gemini';
+                break;
+            case 'openai':
+            case 'custom':
+                $provider = 'openai_compatible';
+                break;
+            case 'offline':
+            default:
+                $provider = 'offline'; // موتور محلی — هیچ Provider لازم نیست
+                break;
+        }
     }
 
     $baseUrl = defined('JOMA_AI_BASE_URL') ? (string)JOMA_AI_BASE_URL : $env('JOMA_AI_BASE_URL', '');

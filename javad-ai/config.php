@@ -10,6 +10,9 @@
 
 declare(strict_types=1);
 
+// ── سازگاری PHP 7 — باید قبل از هر فایل دیگری بار شود ────────────────
+require_once __DIR__ . '/lib/php7-compat.php';
+
 // ── تنظیمات محلی (کلیدها و مسیرها) ────────────────────────────────────
 // این فایل در .gitignore است و هرگز کامیت نمی‌شود.
 // اولویت: javad-ai/config.local.php  ←  panel/config.local.php

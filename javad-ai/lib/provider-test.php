@@ -66,34 +66,51 @@ function javad_provider_test_verdict(array $res, string $primary, string $model)
  */
 function javad_provider_test_http_from_code(string $code): ?int
 {
-    return match ($code) {
-        'auth' => 401,
-        'quota' => 402,
-        'model_unavailable' => 404,
-        'timeout' => 408,
-        'rate_limit' => 429,
-        'server_error' => 503,
-        'bad_request' => 400,
-        'missing_key' => null,
-        'missing_model' => null,
-        default => null,
-    };
+    switch ($code) {
+        case 'auth':
+            return 401;
+        case 'quota':
+            return 402;
+        case 'model_unavailable':
+            return 404;
+        case 'timeout':
+            return 408;
+        case 'rate_limit':
+            return 429;
+        case 'server_error':
+            return 503;
+        case 'bad_request':
+            return 400;
+        case 'missing_key':
+        case 'missing_model':
+        default:
+            return null;
+    }
 }
 
 /** توضیح انسانی هر کد خطا — بدون افشای هیچ جزئیات حساسی. */
 function javad_provider_test_explain(?string $code): string
 {
-    return match ($code) {
-        'auth' => 'کلید API رد شد (۴۰۱/۴۰۳). کلید را در پنل Provider بررسی و در صورت نیاز جایگزین کنید.',
-        'quota' => 'اعتبار حساب صفر یا کافی نیست (۴۰۲). بدون شارژ، پاسخ‌ها برنمی‌گردند.',
-        'model_unavailable' => 'نام مدل شناخته نشد (۴۰۴). نام دقیق مدل را از داشبورد Provider کپی کنید.',
-        'timeout' => 'پاسخ در زمان مجاز نرسید. اتصال شبکه یا بار Provider را بررسی کنید.',
-        'rate_limit' => 'محدودیت نرخ Provider فعال شد (۴۲۹). چند دقیقه بعد دوباره تست کنید.',
-        'server_error' => 'خطای سمت Provider (۵xx). مشکل موقت است؛ بعداً تکرار کنید.',
-        'bad_request' => 'درخواست پذیرفته نشد (۴۰۰). معمولاً به نام مدل یا پارامتر نامعتبر مربوط است.',
-        'network' => 'اتصال شبکه برقرار نشد. خروجی HTTPS سرور را بررسی کنید.',
-        default => 'اتصال برقرار نشد. کد خطا را برای عیب‌یابی ببینید.',
-    };
+    switch ($code) {
+        case 'auth':
+            return 'کلید API رد شد (۴۰۱/۴۰۳). کلید را در پنل Provider بررسی و در صورت نیاز جایگزین کنید.';
+        case 'quota':
+            return 'اعتبار حساب صفر یا کافی نیست (۴۰۲). بدون شارژ، پاسخ‌ها برنمی‌گردند.';
+        case 'model_unavailable':
+            return 'نام مدل شناخته نشد (۴۰۴). نام دقیق مدل را از داشبورد Provider کپی کنید.';
+        case 'timeout':
+            return 'پاسخ در زمان مجاز نرسید. اتصال شبکه یا بار Provider را بررسی کنید.';
+        case 'rate_limit':
+            return 'محدودیت نرخ Provider فعال شد (۴۲۹). چند دقیقه بعد دوباره تست کنید.';
+        case 'server_error':
+            return 'خطای سمت Provider (۵xx). مشکل موقت است؛ بعداً تکرار کنید.';
+        case 'bad_request':
+            return 'درخواست پذیرفته نشد (۴۰۰). معمولاً به نام مدل یا پارامتر نامعتبر مربوط است.';
+        case 'network':
+            return 'اتصال شبکه برقرار نشد. خروجی HTTPS سرور را بررسی کنید.';
+        default:
+            return 'اتصال برقرار نشد. کد خطا را برای عیب‌یابی ببینید.';
+    }
 }
 
 /** متن ثابت و بی‌خطر تست — هیچ داده‌ای از کلینیک یا مراجع ندارد. */

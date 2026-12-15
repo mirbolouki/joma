@@ -123,7 +123,7 @@ function javad_same_origin_hint(): bool
     $oPort = parse_url($origin, PHP_URL_PORT);
     $hHost = $host;
     $hPort = null;
-    if (str_contains($host, ':')) {
+    if (strpos($host, ':') !== false) {
         [$hHost, $hPort] = explode(':', $host, 2);
     }
     if (strcasecmp($oHost, $hHost) !== 0) {

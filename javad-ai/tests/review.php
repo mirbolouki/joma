@@ -657,6 +657,32 @@ ok(str_contains($lay, 'filemtime'), 'نسخهٔ فایل CSS نشان داده �
 ok(!preg_match('/fetch\(|XMLHttpRequest|sendBeacon/', $lay), 'هیچ داده‌ای جایی فرستاده نمی‌شود');
 ok(str_contains($lay, "require __DIR__ . '/ui.php'"), 'همان ویجت واقعی را بار می‌کند');
 
+// ── سازگاری PHP 7 — ساختارهای فقط-PHP8 (قابل polyfill نیستند) ممنوع ──
+$compatSrc = (string)file_get_contents($ROOT . '/lib/php7-compat.php');
+ok(str_contains($compatSrc, 'function_exists'), 'لایهٔ سازگاری PHP 7 موجود است');
+ok(str_contains($compatSrc, 'str_contains') && str_contains($compatSrc, 'str_starts_with')
+   && str_contains($compatSrc, 'str_ends_with'), 'سه تابع کلیدی PHP 8 پوشش داده شده‌اند');
+ok(str_contains((string)file_get_contents($ROOT . '/config.php'), 'php7-compat.php'),
+   'config.php لایهٔ سازگاری را قبل از هر فایل دیگری بار می‌کند');
+
+$php7bad = [];
+$it = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($ROOT, FilesystemIterator::SKIP_DOTS)
+);
+foreach ($it as $f) {
+    if ($f->getExtension() !== 'php') { continue; }
+    $p = $f->getPathname();
+    if (strpos($p, DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR) !== false) { continue; }
+    if (strpos($p, DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR) !== false) { continue; }
+    $src = (string)file_get_contents($p);
+    $rel = substr($p, strlen($ROOT) + 1);
+    if (preg_match('/[^a-z_$]match\s*\(/', $src)) { $php7bad[] = $rel . ':match'; }
+    if (preg_match('/\?->/', $src)) { $php7bad[] = $rel . ':nullsafe'; }
+    if (preg_match('/\bfn\s*\([^)]*\)\s*=>/', $src)) { $php7bad[] = $rel . ':fn'; }
+}
+ok($php7bad === [], 'هیچ فایل ماژولی ساختار فقط-PHP8 ندارد'
+    . ($php7bad === [] ? '' : ' — ' . implode(', ', $php7bad)));
+
 $total = $PASS + $FAIL;
 echo "\n" . str_repeat('═', 60) . "\n";
 echo "PASS=$PASS FAIL=$FAIL TOTAL=$total\n";

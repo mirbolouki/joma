@@ -240,22 +240,49 @@ function jv_num($v, string $suffix = ''): string
     <?php if ($testResult !== null): ?>
       <?php
         $tr = $testResult;
-        $badge = match ($tr['state']) {
-            'live' => 'ok',
-            'offline_engine' => 'warn',
-            'throttled', 'no_key', 'no_model', 'fallback_only' => 'warn',
-            default => 'no',
-        };
-        $label = match ($tr['state']) {
-            'live' => 'اتصال زنده',
-            'offline_engine' => 'موتور محلی',
-            'no_key' => 'کلید تنظیم نشده',
-            'no_model' => 'مدل تعیین نشده',
-            'fallback_only' => 'فقط مسیر جایگزین',
-            'throttled' => 'کمی صبر کنید',
-            'failed' => 'شکست اتصال',
-            default => 'اجرا نشد',
-        };
+        $badge = 'no';
+        switch ($tr['state']) {
+            case 'live':
+                $badge = 'ok';
+                break;
+            case 'offline_engine':
+            case 'throttled':
+            case 'no_key':
+            case 'no_model':
+            case 'fallback_only':
+                $badge = 'warn';
+                break;
+            default:
+                $badge = 'no';
+                break;
+        }
+        $label = 'اجرا نشد';
+        switch ($tr['state']) {
+            case 'live':
+                $label = 'اتصال زنده';
+                break;
+            case 'offline_engine':
+                $label = 'موتور محلی';
+                break;
+            case 'no_key':
+                $label = 'کلید تنظیم نشده';
+                break;
+            case 'no_model':
+                $label = 'مدل تعیین نشده';
+                break;
+            case 'fallback_only':
+                $label = 'فقط مسیر جایگزین';
+                break;
+            case 'throttled':
+                $label = 'کمی صبر کنید';
+                break;
+            case 'failed':
+                $label = 'شکست اتصال';
+                break;
+            default:
+                $label = 'اجرا نشد';
+                break;
+        }
       ?>
       <table style="margin-bottom:10px">
         <tr><th>نتیجه</th><td><span class="badge <?= $badge ?>"><?= jv_h($label) ?></span></td></tr>

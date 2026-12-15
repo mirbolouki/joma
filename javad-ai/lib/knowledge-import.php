@@ -117,7 +117,7 @@ function javad_knowledge_import_build(array $sections): array
 
         $text = $section['text'] ?? $section['body'] ?? '';
         if (is_array($text)) {
-            $text = implode("\n", array_map(static fn($t) => trim((string)$t), $text));
+            $text = implode("\n", array_map(static function ($t) { return trim((string)$t); }, $text));
         }
         $body = trim((string)$text);
 
@@ -145,7 +145,7 @@ function javad_knowledge_import_build(array $sections): array
 
         $keywords = $section['keywords'] ?? [];
         if (is_array($keywords)) {
-            $keywords = array_values(array_filter(array_map(static fn($k) => trim((string)$k), $keywords), static fn($k) => $k !== ''));
+            $keywords = array_values(array_filter(array_map(static function ($k) { return trim((string)$k); }, $keywords), static function ($k) { return $k !== ''; }));
         } else {
             $keywords = [];
         }
