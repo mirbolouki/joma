@@ -29,11 +29,17 @@ import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.join(REPO, 'javad-ai')
-OUT = os.path.join(REPO, 'downloads', 'JAVAD-MODULE-UPDATE-FIXED.zip')
+# نام خروجی با آرگومان قابل تغییر است: python3 tools/build-update-zip.py [out.zip]
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+    REPO, 'downloads', 'JAVAD-MODULE-UPDATE-FIXED.zip')
+if not os.path.isabs(OUT):
+    OUT = os.path.join(REPO, OUT)
 
 ENTRIES = [
     'embed.php', 'config.php', 'api/chat.php', 'api/status.php',
     'ui.php', 'owl.php', 'widget.php', 'admin/index.php',
+    # صفحهٔ تنظیمات مدیریتی (با کلید نصب) — برای دسترسی مراجعین و provider
+    'settings.php',
 ]
 # فایل‌های build که هیچ‌جا در کد اجراشدنی ارجاع ندارند
 ASSET_EXCLUDE = {'owl.svg', 'owl.datauri.txt'}
@@ -74,11 +80,20 @@ README = """================================================================
   ۲) این فایل را در پوشهٔ my.mirbolouki.com استخراج کنید و
      گزینهٔ «جایگزینی / Overwrite» را بزنید.
      (هیچ فایلی حذف نمی‌شود — فقط جایگزین و اضافه می‌شود.)
-  ۳) تست خودِ بسته: آدرس زیر در مرورگر باید «JavaScript»
+  ۳) دسترسی مراجعین: صفحهٔ «تنظیمات دستیار» را با کلید نصب باز
+     کنید (همان کلیدی که data/install.key نام دارد و صفحهٔ نصب
+     به شما داده است):
+       my.mirbolouki.com/javad-ai/settings.php?k=کلید-شما
+     و «دسترسی مراجعین» را روی «عمومی» بگذارید و ذخیره کنید.
+     (بدون این قدم، پیام‌های بیماران «ابتدا وارد حساب شوید»
+     نشان داده می‌شود.)
+  ۴) تست خودِ بسته: آدرس زیر در مرورگر باید «JavaScript»
      نشان دهد، نه خطای 500:
      my.mirbolouki.com/javad-ai/embed.php
-  ۴) تست نهایی: صفحهٔ اصلی سایت را باز کنید — حباب دستیار
+  ۵) تست نهایی: صفحهٔ اصلی سایت را باز کنید — حباب دستیار
      باید گوشهٔ صفحه بیاید و با یک سؤال جواب دهد.
+     نکته: نسخهٔ PHP زیردامنه my باید بین ۷.۱ تا ۸.x باشد
+     (در cPanel بخش «Select PHP Version» قابل مشاهده است).
 
 بازگردانی به حالت قبل:
   پوشهٔ پشتیبانِ مرحلهٔ ۱ را دوباره روی my/ استخراج کنید.

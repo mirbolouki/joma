@@ -23,6 +23,8 @@ function group(string $t): void { echo "\n══ $t\n"; }
 
 $ROOT = dirname(__DIR__);
 if (!defined('JAVAD_ROOT')) { define('JAVAD_ROOT', $ROOT); }
+// پلی‌فیل PHP 7 — knowledge.php بدون config هم بارگذاری می‌شود (در این آزمون)
+require_once $ROOT . '/lib/php7-compat.php';
 require_once $ROOT . '/lib/knowledge.php';
 require_once $ROOT . '/lib/provider-test.php';
 

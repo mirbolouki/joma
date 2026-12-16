@@ -52,7 +52,7 @@ define('JOMA_IMAGE_MODEL', getenv('JOMA_IMAGE_MODEL') ?: '');
 
 // ---- تحلیل سئو ----
 // واکشی آدرس‌های خارجی به‌صورت پیش‌فرض خاموش است (فقط تحلیل HTML ورودی).
-define('JOMA_SEO_ALLOW_FETCH', filter_var(getenv('JOMA_SEO_ALLOW_FETCH') ?: '0', FILTER_VALIDATE_BOOL));
+define('JOMA_SEO_ALLOW_FETCH', filter_var(getenv('JOMA_SEO_ALLOW_FETCH') ?: '0', FILTER_VALIDATE_BOOLEAN));
 define('JOMA_SEO_FETCH_HOSTS', 'mirbolouki.com,www.mirbolouki.com,test.mirbolouki.com,joma.mirbolouki.com');
 define('JOMA_SEO_FETCH_TIMEOUT', 8);
 define('JOMA_SEO_FETCH_MAX_BYTES', 1572864);

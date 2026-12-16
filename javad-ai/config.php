@@ -59,7 +59,9 @@ if (!defined('JAVAD_LIB_ROOT')) {
 // false = دستیار برای همه غیرفعال است
 // true  = فعال (طبق حالت دسترسی پایین)
 if (!defined('JAVAD_ENABLED')) {
-    define('JAVAD_ENABLED', filter_var(getenv('JAVAD_ENABLED') ?: '1', FILTER_VALIDATE_BOOL));
+    // FILTER_VALIDATE_BOOLEAN از PHP 5.2 موجود است؛ FILTER_VALIDATE_BOOL
+    // فقط از PHP 8.0 — استفاده از آن روی 7.x فاتال می‌شد (خطای 500).
+    define('JAVAD_ENABLED', filter_var(getenv('JAVAD_ENABLED') ?: '1', FILTER_VALIDATE_BOOLEAN));
 }
 
 // ── حالت دسترسی ───────────────────────────────────────────────────────
@@ -119,7 +121,7 @@ if (!defined('JAVAD_SUPPRESS_SELECTORS')) {
 // خاموش کردن این پرچم، دستیار را به دانش عمومی مدل برمی‌گرداند —
 // که برای اطلاعات اختصاصی کلینیک توصیه نمی‌شود.
 if (!defined('JAVAD_KNOWLEDGE_ENABLED')) {
-    define('JAVAD_KNOWLEDGE_ENABLED', filter_var(getenv('JAVAD_KNOWLEDGE_ENABLED') ?: '1', FILTER_VALIDATE_BOOL));
+    define('JAVAD_KNOWLEDGE_ENABLED', filter_var(getenv('JAVAD_KNOWLEDGE_ENABLED') ?: '1', FILTER_VALIDATE_BOOLEAN));
 }
 if (!defined('JAVAD_KNOWLEDGE_MAX_SECTIONS')) {
     define('JAVAD_KNOWLEDGE_MAX_SECTIONS', (int)(getenv('JAVAD_KNOWLEDGE_MAX_SECTIONS') ?: 4));

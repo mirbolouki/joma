@@ -16,6 +16,10 @@
 
 declare(strict_types=1);
 
+// پلی‌فیل توابع PHP 8 (str_*) — تا این فایل بدون config.php هم
+// روی PHP 7.x قابل بارگذاری باشد. (require_once — بدون اثر تکراری)
+require_once __DIR__ . '/php7-compat.php';
+
 /**
  * مسیر فایل دانش — بیرون از مسیر عمومی وب.
  *
