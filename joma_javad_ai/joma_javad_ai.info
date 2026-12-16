@@ -1,0 +1,7 @@
+name = Javad AI Assistant
+description = دستیار هوش مصنوعی دکتر میربلوکی را در همه صفحات سایت نمایش می‌دهد. گفت‌وگو از طریق my.mirbolouki.com انجام می‌شود.
+core = 7.x
+package = JOMA
+version = 7.x-1.0
+php = 5.6
+configure = admin/config/system/joma-javad-ai

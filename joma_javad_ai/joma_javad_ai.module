@@ -1,0 +1,117 @@
+<?php
+/**
+ * @file
+ * نمایش دستیار هوش مصنوعی جواد (Javad AI) در صفحات سایت اصلی.
+ *
+ * این ماژول فقط «اسکریپت بارگذاری» را به صفحات اضافه می‌کند؛
+ * خودِ گفت‌وگو، امنیت و پاسخ‌ها در سمت my.mirbolouki.com/javad-ai
+ * انجام می‌شود و هیچ داده‌ای در پایگاه داده دروپال ذخیره نمی‌شود.
+ *
+ * سازگار با Drupal 7 — از APIهای پایدار هسته استفاده شده است.
+ */
+
+/**
+ * پیاده‌سازی hook_init — افزودن اسکریپت بارگذاری به صفحات.
+ */
+function joma_javad_ai_init() {
+  // تنظیم روشن/خاموش از پنل مدیریت
+  if (!variable_get('joma_javad_ai_enabled', TRUE)) {
+    return;
+  }
+
+  // در صفحات مدیریت لود نشود
+  if (function_exists('path_is_admin') && function_exists('current_path') && path_is_admin(current_path())) {
+    return;
+  }
+
+  // فقط روی دامنه اصلی سایت؛ زیردامنه‌های برنامه/آزمون لود نشوند
+  $raw_host = isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : '';
+  $host = strtolower(preg_replace('/:\d+$/', '', $raw_host));
+  $blocked = array(
+    'my.mirbolouki.com',
+    'test.mirbolouki.com',
+    'joma.mirbolouki.com',
+    '3-joma.mirbolouki.com',
+    'studio.mirbolouki.com',
+  );
+  if ($host === '' || in_array($host, $blocked, TRUE)) {
+    return;
+  }
+
+  $url = variable_get('joma_javad_ai_embed_url', 'https://my.mirbolouki.com/javad-ai/embed.php');
+  drupal_add_js($url, array(
+    'type' => 'external',
+    'defer' => TRUE,
+    'scope' => 'footer',
+    'weight' => 50,
+  ));
+}
+
+/**
+ * پیاده‌سازی hook_menu — صفحه تنظیمات در پنل مدیریت.
+ */
+function joma_javad_ai_menu() {
+  $items = array();
+
+  $items['admin/config/system/joma-javad-ai'] = array(
+    'title' => 'Javad AI Assistant',
+    'description' => 'تنظیمات نمایش دستیار هوش مصنوعی در سایت',
+    'page callback' => 'drupal_get_form',
+    'page arguments' => array('joma_javad_ai_settings_form'),
+    'access arguments' => array('configure joma javad ai'),
+  );
+
+  return $items;
+}
+
+/**
+ * پیاده‌سازی hook_permission — دسترسی اختصاصی به تنظیمات.
+ */
+function joma_javad_ai_permission() {
+  return array(
+    'configure joma javad ai' => array(
+      'title' => t('پیکربندی دستیار Javad AI'),
+      'description' => t('دسترسی به صفحه تنظیمات نمایش دستیار هوش مصنوعی.'),
+    ),
+  );
+}
+
+/**
+ * فرم تنظیمات ماژول (ذخیره با system_settings_form).
+ */
+function joma_javad_ai_settings_form($form, &$form_state) {
+  $form['joma_javad_ai_enabled'] = array(
+    '#type' => 'checkbox',
+    '#title' => t('نمایش دستیار در سایت'),
+    '#default_value' => variable_get('joma_javad_ai_enabled', TRUE),
+    '#description' => t('با برداشتن تیک، دستیار از همه صفحات حذف می‌شود (بدون حذف تنظیمات).'),
+  );
+
+  $form['joma_javad_ai_embed_url'] = array(
+    '#type' => 'textfield',
+    '#title' => t('آدرس بارگذاری دستیار'),
+    '#default_value' => variable_get('joma_javad_ai_embed_url', 'https://my.mirbolouki.com/javad-ai/embed.php'),
+    '#description' => t('فقط آدرس‌های https پذیرفته می‌شوند. در حالت عیب‌یابی تغییر ندهید.'),
+    '#required' => TRUE,
+    '#element_validate' => array('joma_javad_ai_settings_validate'),
+  );
+
+  return system_settings_form($form);
+}
+
+/**
+ * اعتبارسنجی آدرس بارگذاری — فقط https مجاز است.
+ */
+function joma_javad_ai_settings_validate($element, &$form_state) {
+  $url = $form_state['values']['joma_javad_ai_embed_url'];
+  if ($url === '' || $url === NULL) {
+    return;
+  }
+  if (!valid_url($url, TRUE)) {
+    form_set_error('joma_javad_ai_embed_url', t('آدرس واردشده معتبر نیست.'));
+    return;
+  }
+  if (strpos($url, 'https://') !== 0) {
+    form_set_error('joma_javad_ai_embed_url', t('فقط آدرس‌های https مجاز هستند.'));
+  }
+}

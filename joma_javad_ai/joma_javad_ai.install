@@ -1,0 +1,37 @@
+<?php
+/**
+ * @file
+ * نصب و حذف ماژول Javad AI Assistant.
+ *
+ * هنگام فعال‌سازی، مقادیر پیش‌فرض تنظیمات ثبت می‌شود؛
+ * هنگام حذف ماژول، همه متغیرهای آن پاک می‌شوند (بازگشت کامل).
+ */
+
+/**
+ * پیاده‌سازی hook_install — ثبت مقادیر پیش‌فرض.
+ */
+function joma_javad_ai_install() {
+  variable_set('joma_javad_ai_enabled', 1);
+  variable_set('joma_javad_ai_embed_url', 'https://my.mirbolouki.com/javad-ai/embed.php');
+}
+
+/**
+ * پیاده‌سازی hook_uninstall — پاک‌سازی کامل تنظیمات.
+ */
+function joma_javad_ai_uninstall() {
+  variable_del('joma_javad_ai_enabled');
+  variable_del('joma_javad_ai_embed_url');
+}
+
+/**
+ * پیاده‌سازی hook_update_N — برای نسخه‌های آینده.
+ */
+function joma_javad_ai_update_7001(&$sandbox) {
+  if (!variable_get('joma_javad_ai_enabled', NULL)) {
+    variable_set('joma_javad_ai_enabled', 1);
+  }
+  if (!variable_get('joma_javad_ai_embed_url', NULL)) {
+    variable_set('joma_javad_ai_embed_url', 'https://my.mirbolouki.com/javad-ai/embed.php');
+  }
+  return t('تنظیمات پیش‌فرض دستیار ثبت شد.');
+}
