@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@php-wasm/node": "3.1.54",
-    "@php-wasm/universal": "3.1.54"
+    "@php-wasm/universal": "3.1.54",
+    "jsdom": "^31.3.0"
   }
 }

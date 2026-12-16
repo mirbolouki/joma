@@ -73,15 +73,21 @@ ob_start();
 require __DIR__ . '/ui.php';
 $html = (string)ob_get_clean();
 
+// 🔒 کلیدها باید دقیقاً همان‌هایی باشند که javad.js می‌خواند
+//    (maxlen با حروف کوچک، statusEndpoint و maintenance برای نشانگر آنلاین).
+//    این آرایه «پشتیبان» است؛ اسکریپت درون‌خطی ui.php هنگام اجرا روی همین
+//    window.JAVAD_UI می‌نشیند و مقدار نهایی را او می‌دهد.
 $cfg = [
-    'endpoint' => javad_api_url(),
-    'base'     => $jv['base'] . '/',
-    'avatar'   => $jv['base'] . '/owl-poses/avatar.png',
-    'csrf'     => javad_csrf_token(),
-    'intro'    => (string)JAVAD_INTRO,
-    'disc'     => (string)JAVAD_DISCLOSURE,
-    'maxLen'   => (int)JAVAD_MAX_INPUT_CHARS,
-    'errors'   => [
+    'endpoint'       => javad_api_url(),
+    'statusEndpoint' => rtrim(dirname(javad_api_url()), '/') . '/status.php',
+    'base'           => $jv['base'] . '/',
+    'avatar'         => $jv['base'] . '/owl-poses/avatar.png',
+    'csrf'           => javad_csrf_token(),
+    'maintenance'    => JAVAD_ACCESS_MODE === 'maintenance',
+    'intro'          => (string)JAVAD_INTRO,
+    'disc'           => (string)JAVAD_DISCLOSURE,
+    'maxlen'         => (int)JAVAD_MAX_INPUT_CHARS,
+    'errors'         => [
         'offline' => 'ارتباط برقرار نشد. لطفاً دوباره تلاش کنید.',
         'rate'    => 'تعداد پیام‌ها زیاد شد. یک دقیقه صبر کنید.',
     ],
@@ -99,20 +105,42 @@ echo "  var html = " . json_encode($html, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
 echo "  var cfg  = " . json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ";\n";
 echo "  window.JAVAD_UI = cfg;\n";
 echo "  function jwMount(){\n";
-// ⚠️ تگ‌های <script> داخل innerHTML اجرا نمی‌شوند — باید جدا ساخته شوند.
+// 🔒 جلوگیری از نصب دوباره یا بارگذاری چندبارهٔ ویجت
+echo "    if (window.__javadMounted) { return; }\n";
+echo "    if (document.querySelector('.jw-root[data-javad]')) { window.__javadMounted = true; return; }\n";
+echo "    window.__javadMounted = true;\n";
 echo "    var tmp = document.createElement('div');\n";
 echo "    tmp.innerHTML = html;\n";
-echo "    var scripts = [];\n";
+// ۱) عکس‌برداری از فهرست «زنده» قبل از هر حذفی — وگرنه حذف هر تگ، فهرست را
+//    جمع می‌کند و تگ بعدی جا می‌افتد (باگ قبلی: javad.js هرگز جمع‌آوری نمی‌شد).
 echo "    var found = tmp.getElementsByTagName('script');\n";
-echo "    for (var i = 0; i < found.length; i++) {\n";
+echo "    var snapshot = [];\n";
+echo "    for (var i = 0; i < found.length; i++) { snapshot.push(found[i]); }\n";
+// ۲) بازسازی هر تگ: درون‌خطی = کپی محتوا، خارجی = آدرس واقعی فایل
+echo "    var inlines = [];\n";
+echo "    var externals = [];\n";
+echo "    for (var k = 0; k < snapshot.length; k++) {\n";
+echo "      var old = snapshot[k];\n";
 echo "      var s = document.createElement('script');\n";
-echo "      s.src = found[i].src;\n";
-echo "      s.defer = true;\n";
-echo "      scripts.push(s);\n";
-echo "      found[i].parentNode.removeChild(found[i]);\n";
+echo "      if (old.getAttribute('src')) {\n";
+echo "        s.src = old.src;\n";
+echo "        s.async = false;\n"; // ترتیب اجرا حفظ شود (پیکربندی قبل از فایل اصلی)
+echo "        externals.push(s);\n";
+echo "      } else {\n";
+echo "        s.textContent = old.textContent;\n"; // محتوای درون‌خطی (JAVAD_UI) حفظ شود
+echo "        inlines.push(s);\n";
+echo "      }\n";
 echo "    }\n";
+// ۳) حذف تگ‌های اصلی از tmp (فهرست قبلاً عکس‌برداری شده — حذف امن است)
+echo "    for (var r = 0; r < snapshot.length; r++) {\n";
+echo "      if (snapshot[r].parentNode) { snapshot[r].parentNode.removeChild(snapshot[r]); }\n";
+echo "    }\n";
+// ۴) اول HTML (لینک استایل + ساختار ویجت)، بعد اسکریپت‌ها
 echo "    while (tmp.firstChild) { document.body.appendChild(tmp.firstChild); }\n";
-echo "    for (var j = 0; j < scripts.length; j++) { document.body.appendChild(scripts[j]); }\n";
+// ۵) اول اسکریپت‌های درون‌خطی (پیکربندی هنگام الحاق اجرا می‌شود)
+echo "    for (var a = 0; a < inlines.length; a++) { document.body.appendChild(inlines[a]); }\n";
+// ۶) بعد فایل خارجی (javad.js) — async=false یعنی «بعد از پیکربندی» اجرا شود
+echo "    for (var b = 0; b < externals.length; b++) { document.body.appendChild(externals[b]); }\n";
 echo "  }\n";
 echo "  if (document.body) { jwMount(); }\n";
 echo "  else { document.addEventListener('DOMContentLoaded', jwMount); }\n";

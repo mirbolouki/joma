@@ -79,6 +79,16 @@ ok(str_contains($out, 'دستیار دکتر میربلوکی'), 'متن فار�
 ok(!str_contains($out, 'system(') && !str_contains($out, 'shell_exec('),
    'هیچ اجرای دستوری در خروجی نیست');
 
+// ── باگ کلیک جغد (r51): حلقهٔ قدیمی تگ‌ها را جا می‌انداخت ──────────────
+ok(str_contains($out, 'snapshot'), 'فهرست زندهٔ تگ‌ها پیش از حذف عکس‌برداری می‌شود');
+ok(!str_contains($out, 'found[i].src'), 'الگوی خراب قدیمی (s.src = found[i].src) نیست');
+ok(!str_contains($out, 'src=""'), 'تگ script با src خالی ساخته نمی‌شود');
+ok(str_contains($out, '__javadMounted'), 'محافظ نصب تکراری ویجت موجود است');
+ok(str_contains($out, 'async = false'), 'ترتیب اجرای اسکریپت‌ها (پیکربندی قبل از فایل اصلی) حفظ می‌شود');
+ok(str_contains($out, 'textContent'), 'محتوای اسکریپت درون‌خطی کپی می‌شود');
+ok(str_contains($out, '"statusEndpoint"') && str_contains($out, '"maxlen"'),
+   'کلیدهای statusEndpoint و maxlen (همان‌هایی که javad.js می‌خواند) در پیکربندی هست');
+
 // ── رفتار بدون HTTP_HOST (آزمون‌های دیگر) حفظ می‌شود ─────────────────
 group('۳. بدون دامنه، رفتار قبلی');
 ok(defined('JAVAD_ASSET_BASE'), 'یک‌بار define شده (فرآیند جداگانه است)');

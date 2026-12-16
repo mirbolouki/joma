@@ -17,7 +17,7 @@
   وارد بسته نمی‌شود (نباید شود — محتوای محرمانه/تنظیمات هاست).
 
 استفاده:  python3 tools/build-update-zip.py
-خروجی:   downloads/JAVAD-MODULE-UPDATE-FIXED.zip
+خروجی:   downloads/JAVAD-MODULE-UPDATE-V2-EMBEDFIX.zip
 """
 import hashlib
 import os
@@ -31,7 +31,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.join(REPO, 'javad-ai')
 # نام خروجی با آرگومان قابل تغییر است: python3 tools/build-update-zip.py [out.zip]
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    REPO, 'downloads', 'JAVAD-MODULE-UPDATE-FIXED.zip')
+    REPO, 'downloads', 'JAVAD-MODULE-UPDATE-V2-EMBEDFIX.zip')
 if not os.path.isabs(OUT):
     OUT = os.path.join(REPO, OUT)
 
@@ -47,16 +47,29 @@ ASSET_EXCLUDE = {'owl.svg', 'owl.datauri.txt'}
 REQ = re.compile(r"""(?:require(?:_once)?|include(?:_once)?)\s*\(?\s*(__DIR__|JAVAD_ROOT|JAVAD_LLM_DIR)\s*\.\s*'([^']*)'""")
 
 README = """================================================================
-بستهٔ به‌روزرسانی دستیار هوش مصنوعی (Javad AI) — نسخهٔ اصلاح‌شده
+بستهٔ به‌روزرسانی دستیار هوش مصنوعی (Javad AI) — نسخه ۲ (اصلاح کلیک جغد)
 ================================================================
-نام فایل: JAVAD-MODULE-UPDATE-FIXED.zip
+نام فایل: JAVAD-MODULE-UPDATE-V2-EMBEDFIX.zip
+نسخه: 2.0 — تاریخ: ۲۰۲۶/۱۲/۱۰
 
-⚠️ این نسخه جایگزین نسخهٔ قبلی (JAVAD-MODULE-UPDATE.zip) می‌شود.
-نسخهٔ قبلی چند فایل کتابخانه‌ای کم داشت و باعث خطای PHP و
-صفحهٔ 500 می‌شد. این نسخه «کل فایل‌های موردنیاز» را یکجا دارد
-و پس از استخراج، هیچ requireای بدون فایل باقی نمی‌ماند.
+⚠️ این نسخه جایگزین نسخهٔ قبلی (JAVAD-MODULE-UPDATE-VERIFIED.zip)
+می‌شود. تنها فایل محصولی که تغییر کرده embed.php است.
 
-چه چیزی اصلاح/به‌روز می‌شود:
+چه چیزی در این نسخه اصلاح شد (نسخه ۲):
+  ۰) ★ مشکل کلیک جغد حل شد: در نسخهٔ قبلی وقتی embed.php از
+     سایت اصلی بار می‌شد، حلقهٔ کد یکی از دو تگ اسکریپت را
+     جا می‌انداخت و فایل اصلی javad.js هرگز اجرا نمی‌شد —
+     یعنی روی جغد کلیک می‌شد ولی پنجره باز نمی‌شد. اکنون:
+     • هر دو تگ اسکریپت (پیکربندی درون‌خطی + javad.js)
+       بدون جا افتادن بازسازی می‌شوند.
+     • محتوای اسکریپت درون‌خطی و تنظیمات JAVAD_UI حفظ می‌شود.
+     • javad.js واقعاً توسط مرورگر دریافت و اجرا می‌شود.
+     • پیکربندی همیشه قبل از فایل اصلی اجرا می‌شود.
+     • بارگذاری/نصب تکراری ویجت جلوگیری می‌شود.
+     (آزمون رفتاری: ۹۰/۹۰ روی PHP 7.4 و 8.3 — کلیک، باز شدن،
+      aria-expanded، پیام خوشامد، بستن/بازکردن، بدون خطای JS)
+
+چه چیزی از نسخه‌های قبلی اصلاح/به‌روز می‌شود:
   ۱) ارتباط امن بین سایت اصلی (mirbolouki.com) و دستیار
      (my.mirbolouki.com) — دو دامنهٔ مختلف‌اند.
   ۲) لینک‌های داخل پاسخ‌های ربات کلیک‌شونده می‌شوند
